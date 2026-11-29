@@ -214,6 +214,19 @@ const CURSOR_JS = () => {
     while (vnow() < vt) await page.waitForTimeout(Math.min(100, vt - vnow()));
   };
 
+  // Blur personal data (emails, phone numbers) before it is filmed.
+  const blurText = (src) =>
+    page.evaluate((src) => {
+      const re = new RegExp(src);
+      const style = document.getElementById("__demo_blur") || Object.assign(document.createElement("style"), { id: "__demo_blur" });
+      style.textContent = ".__demo_blurred{filter:blur(7px)!important}";
+      document.head.appendChild(style);
+      for (const el of document.querySelectorAll("main *")) {
+        if (el.children.length === 0 && re.test(el.textContent || "")) el.classList.add("__demo_blurred");
+        if (el instanceof HTMLInputElement && re.test(el.value || "")) el.classList.add("__demo_blurred");
+      }
+    }, src);
+
   async function run(a) {
     const T = a.optional ? 4000 : 20000;
     if (a.goto) {
@@ -221,6 +234,7 @@ const CURSOR_JS = () => {
       await page.goto(APP + a.goto.replace("{farm}", FARM), { waitUntil: "domcontentloaded" });
       if (a.waitFor) await loc(a.waitFor).waitFor({ timeout: 45000 });
       await settle();
+      if (a.blurAfter) await blurText(a.blurAfter);
       if (!a.pre) await resume(); // setup stays off-camera until the scene starts
     } else if (a.click) {
       const { l, x, y } = await centerOf(a.click, T);
@@ -231,6 +245,7 @@ const CURSOR_JS = () => {
       if (a.load) {
         if (a.waitFor) await loc(a.waitFor).waitFor({ timeout: 45000 });
         await settle();
+        if (a.blurAfter) await blurText(a.blurAfter);
         await resume();
       }
     } else if (a.hover) {
@@ -275,6 +290,8 @@ const CURSOR_JS = () => {
       await glide(x, y, a.ms ?? 600);
       await l.selectOption(a.label ? { label: a.label } : String(a.value));
       await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+    } else if (a.blur) {
+      await blurText(a.blur);
     } else if (a.press) {
       await page.keyboard.press(a.press);
     } else if (a.wait) {
