@@ -44,21 +44,33 @@
      "pre": true
     },
     {
-     "wait": 2500,
+     "wait": 2000,
      "pre": true
     },
     {
-     "at": 0.4,
-     "spot": {
-      "role": "application",
-      "name": "لوحة الشجرة التجريبية"
+     "click": {
+      "role": "button",
+      "name": "توسيع",
+      "exact": true
      },
-     "pad": 4,
+     "pre": true,
      "optional": true
     },
     {
-     "at": 0.9,
-     "unspot": true
+     "wait": 1500,
+     "pre": true
+    },
+    {
+     "click": {
+      "role": "button",
+      "name": "ملء العرض"
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 1500,
+     "pre": true
     }
    ]
   },
@@ -69,17 +81,18 @@
     {
      "at": 0.05,
      "spot": {
-      "text": "−12"
+      "text": "هل انخفضت الصغرى",
+      "nth": 0
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
      "at": 0.55,
      "spot": {
-      "text": "السعف الخارجي جف"
+      "text": "السعف الخارجي"
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
@@ -95,9 +108,10 @@
     {
      "at": 0.05,
      "spot": {
-      "text": "−6"
+      "text": "هل انخفضت الصغرى",
+      "nth": 1
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
@@ -105,7 +119,7 @@
      "spot": {
       "text": "أطراف الوريقات"
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
@@ -121,9 +135,9 @@
     {
      "at": 0.05,
      "spot": {
-      "text": "72 ساعة"
+      "text": "هل يُتوقع"
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
@@ -131,7 +145,7 @@
      "spot": {
       "text": "اروِ قبل البرد"
      },
-     "pad": 14,
+     "pad": 12,
      "optional": true
     },
     {
@@ -144,6 +158,10 @@
    "id": "d06-target",
    "say": "ويحدد تبويب الاستهداف أين تعمل الشجرة: نخيل المجدول في التربة الرملية، على مستوى كل قطعة.",
    "actions": [
+    {
+     "at": 0.0,
+     "press": "Escape"
+    },
     {
      "at": 0.1,
      "click": {
