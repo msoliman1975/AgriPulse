@@ -185,6 +185,7 @@ const CURSOR_JS = () => {
     if (typeof tg === "string") return page.getByText(tg, { exact: false }).first();
     if (tg.css) return page.locator(tg.css).nth(tg.nth ?? 0);
     if (tg.role) return page.getByRole(tg.role, { name: tg.name, exact: tg.exact ?? false }).nth(tg.nth ?? 0);
+    if (tg.label) return page.getByLabel(tg.label, { exact: tg.exact ?? false }).nth(tg.nth ?? 0);
     if (tg.text) return page.getByText(tg.text, { exact: tg.exact ?? false }).nth(tg.nth ?? 0);
     throw new Error("bad target " + JSON.stringify(tg));
   };
@@ -220,7 +221,7 @@ const CURSOR_JS = () => {
       await page.goto(APP + a.goto.replace("{farm}", FARM), { waitUntil: "domcontentloaded" });
       if (a.waitFor) await loc(a.waitFor).waitFor({ timeout: 45000 });
       await settle();
-      await resume();
+      if (!a.pre) await resume(); // setup stays off-camera until the scene starts
     } else if (a.click) {
       const { l, x, y } = await centerOf(a.click, T);
       await glide(x, y, a.ms ?? 700);
@@ -263,6 +264,10 @@ const CURSOR_JS = () => {
         await page.mouse.wheel(0, total / steps);
         await page.waitForTimeout((a.ms ?? 900) / steps);
       }
+    } else if (a.fill) {
+      await loc(a.fill).waitFor({ timeout: T });
+      await loc(a.fill).fill(String(a.value));
+      await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
     } else if (a.wait) {
       await page.waitForTimeout(a.wait);
     } else {
@@ -287,7 +292,20 @@ const CURSOR_JS = () => {
   for (const sc of sb.scenes) {
     const dur = (manifest.scenes[sc.id]?.dur ?? 0) * 1000 || sc.hold_ms || 2000;
     // Actions flagged pre:true (navigation) run before the narration starts.
-    for (const a of sc.actions || []) if (a.pre) await run(a);
+    // Setup before the narration (navigation, switching a layer) is not filmed.
+    if ((sc.actions || []).some((a) => a.pre)) {
+      pause();
+      for (const a of sc.actions) {
+        if (!a.pre) continue;
+        try {
+          await run(a);
+        } catch (e) {
+          if (!a.optional) throw e;
+          log(`  ! ${sc.id} (setup): ${e.message.split("\n")[0]}`);
+        }
+      }
+      await settle();
+    }
     await resume();
     const start = vnow();
     log(`scene ${sc.id} (${(dur / 1000).toFixed(1)}s)`);

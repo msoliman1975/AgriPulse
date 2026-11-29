@@ -2,7 +2,7 @@
  "id": "02-agri-operation-plan",
  "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
  "voice": "ar-EG-ShakirNeural",
- "rate": "+0%",
+ "rate": "+8%",
  "_safety": "Read-only. Never click حفظ التغييرات / تطبيق على القطع / حذف. The wizard is left with إلغاء.",
  "cards": {
   "clip_no": "2",

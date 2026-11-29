@@ -2,7 +2,7 @@
  "id": "01-overview",
  "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
  "voice": "ar-EG-ShakirNeural",
- "rate": "+0%",
+ "rate": "+8%",
  "cards": {
   "clip_no": "1",
   "title": "نظرة عامة على أجري بالس",
@@ -71,7 +71,24 @@
      "pre": true
     },
     {
-     "wait": 1500
+     "click": {
+      "role": "button",
+      "name": "المؤشر"
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "click": {
+      "text": "بدون",
+      "exact": true
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 1500,
+     "pre": true
     },
     {
      "at": 0.35,
@@ -183,11 +200,47 @@
      "pre": true
     },
     {
-     "at": 0.4,
-     "scroll": {
-      "y": 450
+     "fill": {
+      "label": "من",
+      "exact": true
      },
-     "ms": 1500
+     "value": "2026-07-01",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "fill": {
+      "label": "إلى",
+      "exact": true
+     },
+     "value": "2026-08-31",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "fill": {
+      "role": "slider",
+      "name": "اليوم في إعادة التشغيل"
+     },
+     "value": "8",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 2000,
+     "pre": true
+    },
+    {
+     "at": 0.35,
+     "spot": {
+      "css": "main aside, main [class*=rail]"
+     },
+     "pad": 6,
+     "optional": true
+    },
+    {
+     "at": 0.85,
+     "unspot": true
     }
    ]
   },
@@ -274,6 +327,26 @@
    "actions": [
     {
      "goto": "/labs/map-v2/{farm}",
+     "pre": true
+    },
+    {
+     "click": {
+      "role": "button",
+      "name": "المؤشر"
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "click": {
+      "text": "بدون",
+      "exact": true
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 1500,
      "pre": true
     }
    ]

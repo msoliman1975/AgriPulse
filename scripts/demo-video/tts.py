@@ -24,6 +24,27 @@ if os.path.exists(CA):
     _comm._SSL_CTX = ssl.create_default_context(cafile=CA)
 
 DEFAULT_VOICE = "ar-EG-ShakirNeural"
+DEFAULT_RATE = "+8%"  # house setting, shared with the slide-deck voice-over
+
+# What the voice says differs from what the captions show. The brand is an
+# English name: "Agri" as in agriculture, "Pulse" like a heart pulse. "Puhls"
+# is the spelling the owner picked from samples for this voice; written as
+# Arabic or as "Pulse" it comes out wrong. Acronyms are spoken as their Arabic
+# name, then the English letters. Order matters: longer keys first.
+SPOKEN = [
+    ("app.agripulse.cloud", "Agri Puhls دوت كلاود"),
+    ("agripulse.cloud", "Agri Puhls دوت كلاود"),
+    ("أجري بالس", "Agri Puhls"),
+    ("AgriPulse", "Agri Puhls"),
+    ("Agri Pulse", "Agri Puhls"),
+    ("ET₀", "إي تي صفر"),
+]
+
+
+def spoken(text):
+    for a, b in SPOKEN:
+        text = text.replace(a, b)
+    return text
 
 
 def duration(path):
@@ -55,7 +76,7 @@ async def synth(text, voice, rate, path):
         mode = "WordBoundary" if attempt % 2 == 0 else "SentenceBoundary"
         try:
             marks, audio = [], bytearray()
-            comm = edge_tts.Communicate(text, voice, rate=rate, boundary=mode)
+            comm = edge_tts.Communicate(spoken(text), voice, rate=rate, boundary=mode)
             async for ch in comm.stream():
                 if ch["type"] == "audio":
                     audio += ch["data"]
@@ -75,7 +96,7 @@ async def synth(text, voice, rate, path):
 async def main(sb_path, out_dir):
     sb = json.load(open(sb_path, encoding="utf-8"))
     voice = sb.get("voice", DEFAULT_VOICE)
-    rate = sb.get("rate", "+0%")
+    rate = sb.get("rate", DEFAULT_RATE)
     tdir = os.path.join(out_dir, "tts")
     os.makedirs(tdir, exist_ok=True)
     manifest = {"voice": voice, "scenes": {}}
