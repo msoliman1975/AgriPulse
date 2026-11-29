@@ -198,9 +198,9 @@ const CURSOR_JS = () => {
     }
     mouse = { x, y };
   };
-  const centerOf = async (tg) => {
+  const centerOf = async (tg, timeout = 20000) => {
     const l = loc(tg);
-    await l.waitFor({ state: "visible", timeout: 20000 });
+    await l.waitFor({ state: "visible", timeout });
     await l.scrollIntoViewIfNeeded();
     const b = await l.boundingBox();
     return { l, b, x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -214,6 +214,7 @@ const CURSOR_JS = () => {
   };
 
   async function run(a) {
+    const T = a.optional ? 4000 : 20000;
     if (a.goto) {
       pause();
       await page.goto(APP + a.goto.replace("{farm}", FARM), { waitUntil: "domcontentloaded" });
@@ -221,7 +222,7 @@ const CURSOR_JS = () => {
       await settle();
       await resume();
     } else if (a.click) {
-      const { l, x, y } = await centerOf(a.click);
+      const { l, x, y } = await centerOf(a.click, T);
       await glide(x, y, a.ms ?? 700);
       await page.waitForTimeout(150);
       if (a.load) pause();
@@ -232,12 +233,12 @@ const CURSOR_JS = () => {
         await resume();
       }
     } else if (a.hover) {
-      const { x, y } = await centerOf(a.hover);
+      const { x, y } = await centerOf(a.hover, T);
       await glide(x, y, a.ms ?? 700);
     } else if (a.move) {
       await glide(a.move[0], a.move[1], a.ms ?? 700);
     } else if (a.spot) {
-      const { b } = await centerOf(a.spot);
+      const { b } = await centerOf(a.spot, T);
       const pad = a.pad ?? 8;
       await page.evaluate(
         ([r, on]) => {

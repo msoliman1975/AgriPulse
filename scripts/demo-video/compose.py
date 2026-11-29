@@ -144,7 +144,7 @@ def main(sb_path, out_dir):
     )
     sh(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", vf + ";" + mix,
         "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.3f}",
-        "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-c:a", "aac", "-b:a", "192k", body])
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "192k", body])
 
     # 4. cards (voiced if the storyboard gives intro_say / outro_say)
     def card(kind):
@@ -162,7 +162,7 @@ def main(sb_path, out_dir):
             "-filter_complex",
             f"[0:v]scale={W}:{H},format=yuv420p,fade=t=in:st=0:d=0.5,fade=t=out:st={dur - 0.5}:d=0.5[v];"
             + af.format(d=dur),
-            "-map", "[v]", "-map", "[a]", "-t", f"{dur}", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+            "-map", "[v]", "-map", "[a]", "-t", f"{dur}", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
             "-c:a", "aac", "-b:a", "192k", out])
         return out, dur
 
@@ -173,7 +173,7 @@ def main(sb_path, out_dir):
     final = os.path.join(out_dir, f"{clip}.mp4")
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", intro, "-i", body, "-i", outro, "-filter_complex",
         "[0:v][0:a][1:v][1:a][2:v][2:a]concat=n=3:v=1:a=1[v][a];[a]loudnorm=I=-16:TP=-1.5:LRA=11[an]",
-        "-map", "[v]", "-map", "[an]", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+        "-map", "[v]", "-map", "[an]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", final])
 
     with open(os.path.join(out_dir, f"{clip}.ar.srt"), "w", encoding="utf-8") as f:
