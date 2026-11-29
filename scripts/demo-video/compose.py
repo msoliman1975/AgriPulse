@@ -136,15 +136,23 @@ def main(sb_path, out_dir):
             ms = int(sc["start"] * 1000)
             delays.append(f"[{k}:a]aresample=48000,adelay={ms}|{ms}[a{k}]")
             k += 1
-    mix = ";".join(delays) + ";" + "".join(f"[a{i}]" for i in range(1, k))
+    # Three passes (video, audio, mux): one graph mixing the frame stream with
+    # many delayed audio inputs stalls for tens of minutes; apart they take seconds.
+    mix = ";".join(d.replace(f"[{i}:a]", f"[{i - 1}:a]", 1) for i, d in enumerate(delays, 1)) + ";"
+    mix += "".join(f"[a{i}]" for i in range(1, k))
     mix += f"amix=inputs={k - 1}:normalize=0,apad,atrim=0:{total:.3f},aformat=channel_layouts=stereo[aout]"
     vf = (
-        f"[0:v]scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,"
-        f"subtitles={ass}:fontsdir={FONTS},fade=t=in:st=0:d=0.4[vout]"
+        f"scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,"
+        f"ass={ass}:shaping=complex:fontsdir={FONTS},fade=t=in:st=0:d=0.4"
     )
-    sh(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", vf + ";" + mix,
-        "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.3f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "192k", body])
+    body_v = os.path.join(out_dir, "body_v.mp4")
+    body_a = os.path.join(out_dir, "body_a.m4a")
+    sh(["ffmpeg", "-y", "-loglevel", "error", *inputs[:6], "-vf", vf, "-t", f"{total:.3f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17", body_v])
+    sh(["ffmpeg", "-y", "-loglevel", "error", *inputs[6:], "-filter_complex", mix,
+        "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", body_a])
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", body_v, "-i", body_a, "-map", "0:v", "-map", "1:a",
+        "-c", "copy", "-t", f"{total:.3f}", body])
 
     # 4. cards (voiced if the storyboard gives intro_say / outro_say)
     def card(kind):
