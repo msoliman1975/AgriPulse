@@ -102,6 +102,10 @@
     {
      "wait": 1200,
      "pre": true
+    },
+    {
+     "blur": "@|\\+?\\d[\\d\\s-]{6,}\\d",
+     "pre": true
     }
    ]
   },
@@ -133,7 +137,8 @@
       "text": "أحمد عبد الرحمن"
      },
      "load": true,
-     "optional": true
+     "optional": true,
+     "blurAfter": "@|\\+?\\d[\\d\\s-]{6,}\\d"
     },
     {
      "at": 0.5,
