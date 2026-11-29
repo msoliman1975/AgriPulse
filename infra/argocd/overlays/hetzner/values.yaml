@@ -4521,7 +4521,20 @@ global:
       #   8bfe412.
       #   Watch: the usage dashboard shows today's events.
       #   Rollback: api to dcc1744.
-      tag: "521c767"
+      # bd4a716 = #942, api only (521c767..bd4a716 touches backend/ in #939
+      #   and #942; #939 is demo_history code run only by the demo-build
+      #   CronJob, which pins its own imageTag). Saving a plan from either
+      #   Medjool 1.7 manual (POST .../plan-allocations) returned 500: their
+      #   activity windows run past 60 days (pollination is 63) and
+      #   ck_plan_activities_duration_days caps a plan activity at 60. A
+      #   one-off activity from a long window is now written with a 60-day
+      #   span; the preview's window_start/window_end still show the full
+      #   window. No migration, no new env. Frontend stays 869390e, workers
+      #   8bfe412.
+      #   Watch: Agri Operation's "Apply to blocks" saves a Medjool plan and
+      #   its activities show on the Plan board.
+      #   Rollback: api to 521c767.
+      tag: "bd4a716"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
