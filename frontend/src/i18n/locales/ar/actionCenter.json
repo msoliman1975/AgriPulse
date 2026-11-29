@@ -87,7 +87,8 @@
     "selectAllIn": "تحديد كل ما في {{group}}",
     "aggregated": "{{count}} مُجمَّع",
     "recurring": "{{count}} متكرر",
-    "spreading": "{{count}} في اتساع"
+    "spreading": "{{count}} في اتساع",
+    "all": "كل العناصر"
   },
   "row": {
     "select": "تحديد العنصر",

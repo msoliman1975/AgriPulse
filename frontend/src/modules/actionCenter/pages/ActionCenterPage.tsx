@@ -4,6 +4,7 @@ import { Navigate, useSearchParams } from "react-router-dom";
 
 import type {
   ActionItem,
+  ActionItemGroup,
   DateRange,
   GroupBy,
   ItemKind,
@@ -59,6 +60,14 @@ const NATIVE_STATUSES: ReadonlyArray<{ kind: ItemKind; values: readonly NativeSt
 export function ActionCenterPage(): ReactNode {
   const farmId = useActiveFarmId();
   const { t, i18n } = useTranslation("actionCenter");
+  // The api sends English group labels; the key is what to translate. A key
+  // with no translation (a new action type, a block code) keeps the label.
+  const groupLabel = (group: ActionItemGroup): string => {
+    if (group.key === "all") return t("group.all", { defaultValue: group.label });
+    if (groupBy === "action_type") return t(`action.${group.key}`, { defaultValue: group.label });
+    if (groupBy === "due") return t(`due.${group.key}`, { defaultValue: group.label });
+    return group.label;
+  };
   const dateLocale = useDateLocale();
   const isAr = i18n.language === "ar";
   const canDispatch = useCapability("plan.manage", { farmId });
@@ -433,7 +442,7 @@ export function ActionCenterPage(): ReactNode {
                   className="text-ap-muted"
                   aria-expanded={!shut}
                   aria-label={t(shut ? "group.expand" : "group.collapse", {
-                    group: group.label,
+                    group: groupLabel(group),
                   })}
                   onClick={() => toggleGroup(group.key)}
                 >
@@ -441,7 +450,7 @@ export function ActionCenterPage(): ReactNode {
                 </button>
                 <input
                   type="checkbox"
-                  aria-label={t("group.selectAllIn", { group: group.label })}
+                  aria-label={t("group.selectAllIn", { group: groupLabel(group) })}
                   checked={allSelected}
                   disabled={selectable.length === 0 || !canDispatch}
                   onChange={(e) =>
@@ -454,7 +463,7 @@ export function ActionCenterPage(): ReactNode {
                     })
                   }
                 />
-                <span className="text-card-title font-semibold">{group.label}</span>
+                <span className="text-card-title font-semibold">{groupLabel(group)}</span>
                 <span className="text-meta text-ap-muted">
                   {t("group.meta", {
                     count: group.count,
