@@ -1,8 +1,17 @@
-# Demo video pipeline (Arabic UI, Egyptian Arabic voice-over)
+# Demo video pipeline (Arabic UI, Arabic voice-over)
 
 Produces one 1080p clip per storyboard: branded intro card, the real app
-recorded in Arabic, Egyptian Arabic narration (`ar-EG-ShakirNeural`), Arabic
-captions burned in plus an `.ar.srt`, and an outro card.
+recorded in Arabic, Arabic narration, Arabic captions burned in plus an
+`.ar.srt`, and an outro card.
+
+House style for every clip (owner's decisions, 2026-11-29):
+
+- Scripts in Modern Standard Arabic (فصحى), professional tone. No Egyptian
+  colloquial wording. Use the app's own terms (القطع, not بلوك).
+- Voice `ar-EG-ShakirNeural` at +8%, shared with the slide-deck voice-over.
+- The brand is said in English, "Agri-Puhls" (Agri as in agriculture, Pulse
+  like a heart pulse). `tts.py` swaps it into the spoken text only; captions
+  keep the written name.
 
 ```bash
 bash scripts/demo-video/setup.sh                 # once per session: TTS client + fonts
