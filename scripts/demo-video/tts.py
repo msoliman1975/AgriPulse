@@ -27,16 +27,16 @@ DEFAULT_VOICE = "ar-EG-ShakirNeural"
 DEFAULT_RATE = "+8%"  # house setting, shared with the slide-deck voice-over
 
 # What the voice says differs from what the captions show. The brand is an
-# English name: "Agri" as in agriculture, "Pulse" like a heart pulse. "Puhls"
-# is the spelling the owner picked from samples for this voice; written as
-# Arabic or as "Pulse" it comes out wrong. Acronyms are spoken as their Arabic
+# English name: "Agri" as in agriculture, "Pulse" like a heart pulse.
+# "Agri-Puhls" is the spelling the owner picked from samples for this voice
+# (2026-11-29); written as Arabic or as "Pulse" it comes out wrong. Acronyms are spoken as their Arabic
 # name, then the English letters. Order matters: longer keys first.
 SPOKEN = [
-    ("app.agripulse.cloud", "Agri Puhls دوت كلاود"),
-    ("agripulse.cloud", "Agri Puhls دوت كلاود"),
-    ("أجري بالس", "Agri Puhls"),
-    ("AgriPulse", "Agri Puhls"),
-    ("Agri Pulse", "Agri Puhls"),
+    ("app.agripulse.cloud", "Agri-Puhls دوت كلاود"),
+    ("agripulse.cloud", "Agri-Puhls دوت كلاود"),
+    ("أجري بالس", "Agri-Puhls"),
+    ("AgriPulse", "Agri-Puhls"),
+    ("Agri Pulse", "Agri-Puhls"),
     ("ET₀", "إي تي صفر"),
 ]
 
