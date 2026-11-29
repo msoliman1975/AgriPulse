@@ -1,0 +1,194 @@
+{
+ "id": "09-farm-management",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never save, apply, assign, dispatch, publish, run on a farm, or delete.",
+ "cards": {
+  "clip_no": "9",
+  "title": "إدارة المزرعة",
+  "subtitle": "الخريطة الأساسية: الحدود والقطع والخلايا، وبطاقة كل قطعة، وإعدادات المزرعة.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "إدارة المزرعة.",
+  "outro_say": "أجري بالس: المزرعة كلها في خريطة واحدة."
+ },
+ "scenes": [
+  {
+   "id": "m01-map",
+   "say": "إدارة المزرعة هي الخريطة الأساسية: حدود المزرعة، والقطع، وشبكة الخلايا التي تُحلَّل عليها صور الأقمار الصناعية.",
+   "actions": [
+    {
+     "goto": "/labs/map-v2/{farm}",
+     "pre": true
+    },
+    {
+     "click": {
+      "role": "button",
+      "name": "المؤشر"
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "click": {
+      "text": "بدون",
+      "exact": true
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 1500,
+     "pre": true
+    },
+    {
+     "at": 0.5,
+     "spot": {
+      "text": "الوحدات الأرضية"
+     },
+     "pad": 10,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "m02-search",
+   "say": "ويمكن البحث عن أي قطعة بالاسم أو الرمز.",
+   "actions": [
+    {
+     "at": 0.1,
+     "fill": {
+      "label": "تصفية الوحدات بالاسم أو الرمز"
+     },
+     "value": "M5",
+     "optional": true
+    },
+    {
+     "at": 0.85,
+     "fill": {
+      "label": "تصفية الوحدات بالاسم أو الرمز"
+     },
+     "value": "",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "m03-dock",
+   "say": "وعند اختيار قطعة تفتح بطاقتها: المحصول والصنف، والحالة، والتنبيهات، ومؤشرات الأقمار الصناعية.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "button",
+      "name": "M5"
+     },
+     "optional": true
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "m04-tabs",
+   "say": "وتعرض التبويبات تفاصيل كل جانب: الحيوية والغطاء النباتي، والتغذية، والرطوبة، والإجهاد الحراري والمائي.",
+   "actions": [
+    {
+     "at": 0.15,
+     "click": {
+      "role": "tab",
+      "name": "الحيوية والغطاء النباتي"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.55,
+     "click": {
+      "role": "tab",
+      "name": "الرطوبة"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "m05-plan",
+   "say": "ويجمع تبويب الحقل والخطة الأنشطة المخططة والزيارات الميدانية لهذه القطعة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "tab",
+      "name": "الحقل والخطة"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "m06-add",
+   "say": "ومن قائمة الإضافة يمكن رسم قطعة جديدة، أو إنشاء شبكة قطع تلقائية، أو رفع ملفات الحدود.",
+   "actions": [
+    {
+     "at": 0.0,
+     "click": {
+      "role": "button",
+      "name": "إغلاق"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.15,
+     "click": {
+      "text": "＋ إضافة"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "press": "Escape"
+    }
+   ]
+  },
+  {
+   "id": "m07-settings",
+   "say": "وتضم إعدادات المزرعة بياناتها الأساسية، وإعدادات القطع، وأعضاء الفريق.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "css": "[title='إعدادات المزرعة']"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "click": {
+      "role": "tab",
+      "name": "الأعضاء"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "m08-close",
+   "say": "المزرعة كلها في خريطة واحدة، من الحدود إلى الخلية.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "button",
+      "name": "إغلاق"
+     },
+     "optional": true
+    }
+   ]
+  }
+ ]
+}

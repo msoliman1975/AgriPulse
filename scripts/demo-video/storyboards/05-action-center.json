@@ -1,0 +1,137 @@
+{
+ "id": "05-action-center",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never assign/dispatch, acknowledge, resolve, apply, dismiss, save, archive, create login, or delete. Dialogs are closed with إلغاء/Escape.",
+ "cards": {
+  "clip_no": "5",
+  "title": "مركز الإجراءات وتطبيق الكشف",
+  "subtitle": "كيف تتحول نتائج أشجار القرار إلى توصيات، ثم إلى مهام ميدانية.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "مركز الإجراءات.",
+  "outro_say": "أجري بالس: من البيانات إلى القرار، ومن القرار إلى الحقل."
+ },
+ "scenes": [
+  {
+   "id": "c01-intro",
+   "say": "يجمع مركز الإجراءات كل التوصيات والتنبيهات الصادرة عن محرك القرار في قائمة واحدة، مرتبة حسب نوع الإجراء المطلوب.",
+   "actions": [
+    {
+     "goto": "/action-center/{farm}",
+     "pre": true
+    },
+    {
+     "at": 0.3,
+     "spot": {
+      "role": "radiogroup",
+      "name": "الحالة"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "c02-filters",
+   "say": "ويمكن تصفية القائمة حسب النوع، أو القطعة، أو درجة الخطورة، أو تجميعها حسب القطعة أو موعد التنفيذ.",
+   "actions": [
+    {
+     "at": 0.2,
+     "spot": {
+      "role": "radiogroup",
+      "name": "التجميع حسب"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "c03-group",
+   "say": "وعند فتح مجموعة تظهر عناصرها: القطعة، ودرجة الخطورة، والشجرة التي أصدرت التوصية.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "css": "button[aria-label^='توسيع']",
+      "nth": 0
+     },
+     "optional": true
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "c04-why",
+   "say": "ولكل توصية سبب واضح: ما الذي رصدته الشجرة، ولماذا ظهرت هذه التوصية، ودرجة الثقة فيها.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "button",
+      "name": "السبب",
+      "exact": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "c05-path",
+   "say": "ويعرض المسار خطوات الشجرة واحدة تلو الأخرى، من البيانات المقروءة إلى القرار النهائي.",
+   "actions": [
+    {
+     "at": 0.1,
+     "spot": {
+      "text": "كيف وصلت الشجرة إلى هنا"
+     },
+     "pad": 40,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "c06-assign",
+   "say": "ومن هنا تُسند التوصية إلى أحد أفراد الفريق، فتتحول إلى مهمة ميدانية تصل إلى هاتفه عبر تطبيق الكشف.",
+   "actions": [
+    {
+     "at": 0.2,
+     "spot": {
+      "role": "button",
+      "name": "إسناد",
+      "exact": true
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "c07-close",
+   "say": "من البيانات إلى القرار، ومن القرار إلى مهمة في الحقل.",
+   "actions": []
+  }
+ ]
+}

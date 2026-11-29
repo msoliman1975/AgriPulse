@@ -268,6 +268,15 @@ const CURSOR_JS = () => {
       await loc(a.fill).waitFor({ timeout: T });
       await loc(a.fill).fill(String(a.value));
       await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+    } else if (a.select) {
+      const l = loc(a.select);
+      await l.waitFor({ timeout: T });
+      const { x, y } = await centerOf(a.select, T);
+      await glide(x, y, a.ms ?? 600);
+      await l.selectOption(a.label ? { label: a.label } : String(a.value));
+      await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+    } else if (a.press) {
+      await page.keyboard.press(a.press);
     } else if (a.wait) {
       await page.waitForTimeout(a.wait);
     } else {

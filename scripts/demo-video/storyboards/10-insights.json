@@ -1,0 +1,157 @@
+{
+ "id": "10-insights",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never save, apply, assign, dispatch, publish, run on a farm, or delete.",
+ "cards": {
+  "clip_no": "10",
+  "title": "الرؤى",
+  "subtitle": "نقطة البداية اليومية: المؤشرات الرئيسية والطقس وصحة الحقول.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "الرؤى.",
+  "outro_say": "أجري بالس: صورة المزرعة في شاشة واحدة."
+ },
+ "scenes": [
+  {
+   "id": "i01-intro",
+   "say": "صفحة الرؤى هي نقطة البداية اليومية لمدير المزرعة.",
+   "actions": [
+    {
+     "goto": "/insights/{farm}",
+     "pre": true,
+     "waitFor": {
+      "text": "نظرة عامة على صحة المزرعة"
+     }
+    }
+   ]
+  },
+  {
+   "id": "i02-kpis",
+   "say": "تلخص البطاقات العلوية عدد القطع، والتنبيهات النشطة، والتوصيات المفتوحة، والأنشطة القادمة. وكل بطاقة تنقل مباشرة إلى تفاصيلها.",
+   "actions": [
+    {
+     "at": 0.1,
+     "spot": {
+      "css": "main button:has-text('الوحدات الأرضية')"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.3,
+     "spot": {
+      "css": "main button:has-text('التنبيهات النشطة')"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.5,
+     "spot": {
+      "css": "main button:has-text('التوصيات المفتوحة')"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.7,
+     "spot": {
+      "css": "main button:has-text('الأنشطة القادمة')"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "i03-trend",
+   "say": "ويعرض الرسم اتجاه مؤشر الغطاء النباتي لكل قطعة خلال الفترة المختارة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "radio",
+      "name": "٩٠ يومًا"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.4,
+     "spot": {
+      "text": "اتجاه مؤشر الغطاء النباتي"
+     },
+     "pad": 60,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "i04-weather",
+   "say": "ويضم قسم الطقس الظروف الحالية والتوقعات، ومخاطر الأمراض والآفات المرتبطة بها.",
+   "actions": [
+    {
+     "at": 0.05,
+     "scroll": {
+      "y": 620
+     },
+     "ms": 1600
+    },
+    {
+     "at": 0.5,
+     "spot": {
+      "text": "خطر الأمراض والآفات"
+     },
+     "pad": 40,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "i05-scorecard",
+   "say": "وفي الأسفل بطاقة صحة الحقول، مرتبة حسب أولوية الانتباه.",
+   "actions": [
+    {
+     "at": 0.05,
+     "scroll": {
+      "y": 700
+     },
+     "ms": 1600
+    },
+    {
+     "at": 0.5,
+     "spot": {
+      "text": "بطاقة صحة الحقول"
+     },
+     "pad": 40,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "i06-close",
+   "say": "صورة المزرعة كاملة في شاشة واحدة، كل صباح.",
+   "actions": [
+    {
+     "at": 0.1,
+     "scroll": {
+      "y": -1400
+     },
+     "ms": 1500
+    }
+   ]
+  }
+ ]
+}
