@@ -434,6 +434,12 @@ class OpsLogEntry(BaseModel):
     block_name: str | None
     block_name_ar: str | None = None
     title: str
+    # Arabic title when the row has one (alert diagnosis_ar, recommendation
+    # text_ar, a plan activity's title_ar); the FE picks by language.
+    title_ar: str | None = None
+    # Activities only: the type code, so the FE can name it when the
+    # activity has no title of its own.
+    activity_type: str | None = None
     status: str | None = None
     severity: str | None = None
     detail: str | None = None

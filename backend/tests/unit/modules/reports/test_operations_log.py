@@ -47,6 +47,8 @@ async def test_operations_log_merges_sorts_counts(monkeypatch: pytest.MonkeyPatc
             {
                 "scheduled_date": date(2026, 5, 27),
                 "activity_type": "fertilize",
+                "title": "Spring feed",
+                "title_ar": "تسميد الربيع",
                 "status": "completed",
                 "product_name": "Urea",
                 "dosage": "50kg/ha",
@@ -71,6 +73,7 @@ async def test_operations_log_merges_sorts_counts(monkeypatch: pytest.MonkeyPatc
                 "severity": "warning",
                 "status": "open",
                 "diagnosis_en": "NDVI dropped",
+                "diagnosis_ar": "انخفض مؤشر الغطاء النباتي",
                 "block_name": "B1",
             },
             {
@@ -94,6 +97,7 @@ async def test_operations_log_merges_sorts_counts(monkeypatch: pytest.MonkeyPatc
                 "severity": "info",
                 "state": "applied",
                 "text_en": "Irrigate block now",
+                "text_ar": "اروِ القطعة الآن",
                 "dismissal_reason": None,
                 "block_name": "B1",
             }
@@ -115,8 +119,16 @@ async def test_operations_log_merges_sorts_counts(monkeypatch: pytest.MonkeyPatc
     # Most recent first; the fertilize activity (2026-05-27) is newest.
     assert out.entries[0].time >= out.entries[-1].time
 
-    fert = next(e for e in out.entries if e.title == "fertilize")
+    fert = next(e for e in out.entries if e.activity_type == "fertilize")
     assert fert.detail == "Urea · 50kg/ha"
+    # Each row carries its Arabic title when it has one, for the Arabic UI.
+    assert (fert.title, fert.title_ar) == ("Spring feed", "تسميد الربيع")
+    scout = next(e for e in out.entries if e.activity_type == "scout")
+    assert (scout.title, scout.title_ar) == ("scout", None)  # no title: the type
+    alert = next(e for e in out.entries if e.kind == "alert")
+    assert alert.title_ar == "انخفض مؤشر الغطاء النباتي"
+    rec = next(e for e in out.entries if e.kind == "recommendation")
+    assert rec.title_ar == "اروِ القطعة الآن"
 
     assert out.summary.activities_total == 2
     assert out.summary.activities_completed == 1

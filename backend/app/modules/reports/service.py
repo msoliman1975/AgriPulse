@@ -768,7 +768,9 @@ class ReportsService:
                     kind="activity",
                     block_name=a.get("block_name"),
                     block_name_ar=a.get("block_name_ar"),
-                    title=a["activity_type"],
+                    title=a.get("title") or a["activity_type"],
+                    title_ar=a.get("title_ar") or None,
+                    activity_type=a["activity_type"],
                     status=a.get("status"),
                     detail=" · ".join(detail_bits) if detail_bits else None,
                 )
@@ -786,6 +788,7 @@ class ReportsService:
                     block_name=al.get("block_name"),
                     block_name_ar=al.get("block_name_ar"),
                     title=al.get("diagnosis_en") or al["rule_code"],
+                    title_ar=al.get("diagnosis_ar") or None,
                     status=al.get("status"),
                     severity=al.get("severity"),
                 )
@@ -799,6 +802,7 @@ class ReportsService:
                     block_name=rc.get("block_name"),
                     block_name_ar=rc.get("block_name_ar"),
                     title=_truncate(rc["text_en"], 140) or rc["action_type"],
+                    title_ar=_truncate(rc.get("text_ar"), 140) or None,
                     status=rc.get("state"),
                     severity=rc.get("severity"),
                     detail=rc.get("dismissal_reason"),
@@ -1516,6 +1520,7 @@ async def _select_ops_activities(
     sql = text(
         """
         SELECT a.scheduled_date, a.activity_type, a.status,
+               a.title, a.title_ar,
                a.product_name, a.dosage,
                COALESCE(b.name, b.code) AS block_name,
                NULLIF(b.name_ar, '') AS block_name_ar
@@ -1542,7 +1547,7 @@ async def _select_ops_alerts(
     sql = text(
         """
         SELECT a.created_at, a.resolved_at, a.rule_code, a.severity,
-               a.status, a.diagnosis_en,
+               a.status, a.diagnosis_en, a.diagnosis_ar,
                COALESCE(b.name, b.code) AS block_name,
                NULLIF(b.name_ar, '') AS block_name_ar
         FROM alerts a
@@ -1573,7 +1578,7 @@ async def _select_ops_recommendations(
     sql = text(
         """
         SELECT r.created_at, r.action_type, r.severity, r.state,
-               r.text_en, r.dismissal_reason,
+               r.text_en, r.text_ar, r.dismissal_reason,
                COALESCE(b.name, b.code) AS block_name,
                NULLIF(b.name_ar, '') AS block_name_ar
         FROM recommendations r
