@@ -74,6 +74,13 @@ _UNIT_DAYS = {"week": 7.0, "month": 365.25 / 12}
 # window (daily for a little over a year).
 MAX_OCCURRENCES = 400
 
+# A plan activity spans at most 60 days (ck_plan_activities_duration_days and
+# the plans API). A manual activity's duration is the window the work falls
+# in and can be longer (Medjool 1.7: pollination over weeks 5-13, 63 days), so
+# a one-off task from a long window is written with the longest span the board
+# holds. The full window stays on the row as window_start / window_end.
+PLAN_ACTIVITY_MAX_DAYS = 60
+
 
 def occurrence_offsets(
     duration_days: int, repeat_count: int | None, repeat_unit: str | None
@@ -265,7 +272,9 @@ def resolve_allocation(
                     scheduled_date=date.fromisoformat(override) if override else planned,
                     # One time of a repeating task is a one-day job; a task
                     # done once keeps its window.
-                    duration_days=1 if repeats else r.duration_days,
+                    duration_days=(
+                        1 if repeats else min(max(1, r.duration_days), PLAN_ACTIVITY_MAX_DAYS)
+                    ),
                     anchored_stage_code=r.anchored_stage_code,
                     product_name=edits.get("product_name", r.product_name),
                     dosage=edits.get("dosage", r.dosage),
