@@ -21,6 +21,24 @@ function day(iso: string): string {
   return iso.slice(0, 10);
 }
 
+type Translate = (key: string, opts?: { defaultValue?: string }) => string;
+
+// The api sends codes (irrigation, scheduled, open) and English text with an
+// Arabic copy where one exists; both are shown in the UI language.
+function entryTitle(e: OpsLogEntry, t: Translate, lang: string): string {
+  const localized = localizedField(lang, e.title, e.title_ar ?? null) ?? e.title;
+  if (e.kind === "activity" && e.activity_type && localized === e.activity_type) {
+    return t(`board:type.${e.activity_type}`, { defaultValue: e.activity_type });
+  }
+  return localized;
+}
+
+function entryStatus(e: OpsLogEntry, t: Translate): string | null {
+  if (!e.status) return null;
+  const ns = e.kind === "activity" ? "board:status" : "actionCenter:nativeStatus";
+  return t(`${ns}.${e.status}`, { defaultValue: e.status });
+}
+
 export function OperationsLogReport({ farmId, since, until }: ReportProps): ReactNode {
   const { t, i18n } = useTranslation("reports");
   const { data, isLoading, isError } = useOperationsLogReport(farmId, { since, until });
@@ -40,8 +58,8 @@ export function OperationsLogReport({ farmId, since, until }: ReportProps): Reac
       day(e.time),
       t(`opsLog.kind.${e.kind}`),
       localizedField(i18n.language, e.block_name, e.block_name_ar) ?? "",
-      e.title,
-      e.status ?? "",
+      entryTitle(e, t, i18n.language),
+      entryStatus(e, t) ?? "",
       e.severity ?? "",
       e.detail ?? "",
     ]);
@@ -141,11 +159,11 @@ function LogTable({ entries }: { entries: OpsLogEntry[] }): ReactNode {
                 {localizedField(i18n.language, e.block_name, e.block_name_ar) ?? "—"}
               </Td>
               <Td className="text-ap-ink">
-                <div>{e.title}</div>
+                <div>{entryTitle(e, t, i18n.language)}</div>
                 {e.detail ? <div className="text-[11px] text-ap-muted">{e.detail}</div> : null}
               </Td>
               <Td className="text-[11px]">
-                {e.status ?? "—"}
+                {entryStatus(e, t) ?? "—"}
                 {e.severity
                   ? ` · ${t(`severity.${e.severity}`, { defaultValue: e.severity })}`
                   : ""}

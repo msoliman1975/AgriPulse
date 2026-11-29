@@ -72,7 +72,7 @@ async def synth(text, voice, rate, path):
     # The service drops requests at random (same text passes on a retry, or in
     # the other boundary mode), so alternate modes and back off.
     last = None
-    for attempt in range(10):
+    for attempt in range(14):
         mode = "WordBoundary" if attempt % 2 == 0 else "SentenceBoundary"
         try:
             marks, audio = [], bytearray()
@@ -89,7 +89,7 @@ async def synth(text, voice, rate, path):
             return marks if mode == "WordBoundary" else spread(marks)
         except Exception as e:
             last = e
-            await asyncio.sleep(3 + attempt * 2)
+            await asyncio.sleep(min(60, 5 + attempt * 5))
     raise RuntimeError(f"TTS failed for {path}: {last}")
 
 

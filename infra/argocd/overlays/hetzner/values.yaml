@@ -5480,7 +5480,16 @@ global:
       #   Watch: the Beta designer opens and its tabs work; Agri Operation
       #   catalog shows the new-planting manual by year.
       #   Rollback: frontend to dcc1744.
-      tag: "869390e"
+      # d5445d8 = #945, frontend only (869390e..d5445d8 touches frontend/
+      #   only there). Action Center group headers show in the UI language:
+      #   the api labels groups in English (Scout, Harvest window, Overdue,
+      #   All items) and the page now translates the group key with its
+      #   action.* / due.* strings, keeping the api label for an unknown key.
+      #   No api change; api and workers unchanged.
+      #   Watch: the Beta designer opens and its tabs work; Action Center in
+      #   Arabic shows Arabic group headers (استكشاف, نافذة الحصاد).
+      #   Rollback: frontend to 869390e.
+      tag: "d5445d8"
     tileServer:
       tag: "676746a"
 # Top-level env merges into every service chart's own env map (api + workers

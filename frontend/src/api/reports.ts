@@ -337,6 +337,10 @@ export interface OpsLogEntry {
   block_name: string | null;
   block_name_ar: string | null;
   title: string;
+  /** Arabic title when the row has one. */
+  title_ar?: string | null;
+  /** Activities only: the type code (irrigation, hilling…). */
+  activity_type?: string | null;
   status: string | null;
   severity: string | null;
   detail: string | null;
