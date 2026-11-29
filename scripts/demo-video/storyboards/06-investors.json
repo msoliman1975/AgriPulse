@@ -1,0 +1,158 @@
+{
+ "id": "06-investors",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never assign/dispatch, acknowledge, resolve, apply, dismiss, save, archive, create login, or delete. Dialogs are closed with إلغاء/Escape.",
+ "cards": {
+  "clip_no": "6",
+  "title": "المستثمرون والحيازات",
+  "subtitle": "إعداد المستثمرين، وحيازاتهم داخل المزرعة، ومتابعتهم من تطبيق المستثمر.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "المستثمرون والحيازات.",
+  "outro_say": "أجري بالس: شفافية كاملة للمستثمر."
+ },
+ "scenes": [
+  {
+   "id": "v01-overview",
+   "say": "يتيح قسم المستثمرين إدارة الحيازات المباعة داخل المزرعة. وتعرض النظرة العامة عدد المستثمرين، والحيازات المباعة، ومساحتها، وعدد أشجارها.",
+   "actions": [
+    {
+     "goto": "/investments/overview/{farm}",
+     "pre": true
+    },
+    {
+     "at": 0.45,
+     "spot": {
+      "text": "حيازات مباعة"
+     },
+     "pad": 30,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "v02-table",
+   "say": "ويوضح المخطط توزيع الأرض بين المباع والمتاح للبيع، ويعرض الجدول كل مستثمر وحيازاته ونسبتها من القطعة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "scroll": {
+      "y": 420
+     },
+     "ms": 1600
+    }
+   ]
+  },
+  {
+   "id": "v03-holdings",
+   "say": "وفي صفحة الحيازات تظهر كل حيازة على الخريطة داخل قطعتها، مع حالتها ومالكها.",
+   "actions": [
+    {
+     "goto": "/investments/holdings/{farm}",
+     "pre": true
+    },
+    {
+     "wait": 1500,
+     "pre": true
+    },
+    {
+     "at": 0.5,
+     "scroll": {
+      "y": 400
+     },
+     "ms": 1400
+    }
+   ]
+  },
+  {
+   "id": "v04-holding",
+   "say": "ولكل حيازة صفحة تفصيلية: حدودها، ومساحتها، وعدد أشجارها، وسجل ملكيتها.",
+   "actions": [
+    {
+     "at": 0.05,
+     "click": {
+      "text": "M2-H2",
+      "exact": true
+     },
+     "load": true,
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "scroll": {
+      "y": 350
+     },
+     "ms": 1300
+    }
+   ]
+  },
+  {
+   "id": "v05-investors",
+   "say": "وتضم صفحة المستثمرين بيانات كل مستثمر، شخصًا كان أو شركة.",
+   "actions": [
+    {
+     "goto": "/investments/investors/{farm}",
+     "pre": true
+    },
+    {
+     "wait": 1200,
+     "pre": true
+    }
+   ]
+  },
+  {
+   "id": "v06-add",
+   "say": "ويُضاف المستثمر الجديد ببياناته الأساسية ولغته المفضلة، ثم تُربط به حيازاته.",
+   "actions": [
+    {
+     "at": 0.05,
+     "click": {
+      "role": "button",
+      "name": "إضافة مستثمر"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "press": "Escape"
+    }
+   ]
+  },
+  {
+   "id": "v07-detail",
+   "say": "وفي صفحة المستثمر تظهر حيازاته الحالية والسابقة، وحالة دخوله إلى تطبيق المستثمر.",
+   "actions": [
+    {
+     "at": 0.05,
+     "click": {
+      "text": "أحمد عبد الرحمن"
+     },
+     "load": true,
+     "optional": true
+    },
+    {
+     "at": 0.5,
+     "spot": {
+      "text": "الدخول إلى التطبيق"
+     },
+     "pad": 30,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "v08-close",
+   "say": "ومن خلال تطبيق المستثمر، يتابع كل مستثمر نخيله وحالتها وتطور الموسم أولًا بأول.",
+   "actions": []
+  }
+ ]
+}

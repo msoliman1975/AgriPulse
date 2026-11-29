@@ -87,7 +87,8 @@
     "selectAllIn": "Select all in {{group}}",
     "aggregated": "{{count}} aggregated",
     "recurring": "{{count}} recurring",
-    "spreading": "{{count}} spreading"
+    "spreading": "{{count}} spreading",
+    "all": "All items"
   },
   "row": {
     "select": "Select item",

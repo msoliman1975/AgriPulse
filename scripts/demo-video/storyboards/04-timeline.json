@@ -1,0 +1,165 @@
+{
+ "id": "04-timeline",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never save, apply, assign, dispatch, publish, run on a farm, or delete.",
+ "cards": {
+  "clip_no": "4",
+  "title": "الخط الزمني",
+  "subtitle": "سجل المزرعة يومًا بيوم: الصور والطقس والعمليات والتنبيهات على خريطة واحدة.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "الخط الزمني.",
+  "outro_say": "أجري بالس: ذاكرة كاملة للمزرعة."
+ },
+ "scenes": [
+  {
+   "id": "t01-intro",
+   "say": "يعيد الخط الزمني تشغيل المزرعة يومًا بيوم، ويجمع في خريطة واحدة صور الأقمار الصناعية، والطقس، والعمليات، والتنبيهات.",
+   "actions": [
+    {
+     "goto": "/timeline/{farm}",
+     "pre": true
+    },
+    {
+     "fill": {
+      "label": "من",
+      "exact": true
+     },
+     "value": "2026-07-01",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "fill": {
+      "label": "إلى",
+      "exact": true
+     },
+     "value": "2026-08-31",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "click": {
+      "label": "صور المؤشر",
+      "exact": true
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "fill": {
+      "role": "slider",
+      "name": "اليوم في إعادة التشغيل"
+     },
+     "value": "8",
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 2500,
+     "pre": true
+    }
+   ]
+  },
+  {
+   "id": "t02-layers",
+   "say": "ويختار المستخدم ما يُعرض: حدود القطع، ومراحل الخطة، والإشارات، والأنشطة المنفذة، وزيارات الكشف، والتنبيهات، والتوصيات.",
+   "actions": [
+    {
+     "at": 0.1,
+     "spot": {
+      "role": "group",
+      "name": "ما يعرضه التشغيل"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "t03-day",
+   "say": "وفي هذا اليوم من يوليو ألفين وستة وعشرين، تظهر التوصيات الصادرة، والأنشطة المنفذة، وملاحظات فريق الكشف، كلٌّ في موقعه على الخريطة.",
+   "actions": [
+    {
+     "at": 0.15,
+     "spot": {
+      "css": "ul[aria-label='النقاط البارزة']"
+     },
+     "pad": 6,
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "unspot": true
+    },
+    {
+     "at": 0.65,
+     "spot": {
+      "css": "ul[aria-label='النقاط في هذا اليوم']"
+     },
+     "pad": 6,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "t04-card",
+   "say": "وبالمرور على أي حدث يظهر موقعه على الخريطة، ويمكن تحديده في القائمة الجانبية لقراءة تفاصيله.",
+   "actions": [
+    {
+     "at": 0.15,
+     "hover": {
+      "css": "ul[aria-label='النقاط البارزة'] li",
+      "nth": 0
+     },
+     "optional": true
+    },
+    {
+     "at": 0.55,
+     "click": {
+      "css": "ul[aria-label='النقاط البارزة'] li button",
+      "nth": 0
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "t05-play",
+   "say": "وبزر التشغيل تتقدم الأيام تلقائيًا، لمتابعة الحالة قبل المشكلة وبعدها.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "button",
+      "name": "تشغيل",
+      "exact": true
+     },
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "click": {
+      "role": "button",
+      "name": "إيقاف مؤقت"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "t06-close",
+   "say": "سجل كامل لكل ما حدث في المزرعة، يمكن الرجوع إليه في أي وقت.",
+   "actions": []
+  }
+ ]
+}

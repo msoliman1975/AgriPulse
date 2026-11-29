@@ -1,0 +1,184 @@
+{
+ "id": "07-reports",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "_safety": "Read-only: never save, apply, assign, dispatch, publish, run on a farm, or delete.",
+ "cards": {
+  "clip_no": "7",
+  "title": "التقارير",
+  "subtitle": "تقارير جاهزة عن صحة المزرعة والمياه والطقس والعمليات.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "التقارير.",
+  "outro_say": "أجري بالس: تقارير جاهزة للإدارة والمستثمرين."
+ },
+ "scenes": [
+  {
+   "id": "r01-intro",
+   "say": "يجمع قسم التقارير تقارير جاهزة عن المزرعة، لأي فترة زمنية يحددها المستخدم.",
+   "actions": [
+    {
+     "goto": "/reports/{farm}",
+     "pre": true
+    },
+    {
+     "click": {
+      "role": "button",
+      "name": "آخر 90 يومًا"
+     },
+     "pre": true,
+     "optional": true
+    },
+    {
+     "wait": 2000,
+     "pre": true
+    },
+    {
+     "at": 0.3,
+     "spot": {
+      "role": "radiogroup",
+      "name": "اختر تقريرًا"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.9,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "r02-health",
+   "say": "ويلخص تقرير صحة المحصول حالة كل قطعة: قيم المؤشرات، والانحراف عن المعتاد، ونسبة الخلايا السليمة.",
+   "actions": [
+    {
+     "at": 0.3,
+     "scroll": {
+      "y": 380
+     },
+     "ms": 1500
+    },
+    {
+     "at": 0.8,
+     "scroll": {
+      "y": -380
+     },
+     "ms": 900
+    }
+   ]
+  },
+  {
+   "id": "r03-water",
+   "say": "ويعرض تقرير الميزان المائي حالة المياه في كل قطعة خلال الفترة المختارة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "radio",
+      "name": "الميزان المائي"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "scroll": {
+      "y": 300
+     },
+     "ms": 1200
+    }
+   ]
+  },
+  {
+   "id": "r04-weather",
+   "say": "ويرصد تقرير الطقس ووحدات الحرارة درجات الحرارة المتراكمة التي تحدد مواعيد نضج الثمار.",
+   "actions": [
+    {
+     "at": 0.05,
+     "scroll": {
+      "y": -300
+     },
+     "ms": 600
+    },
+    {
+     "at": 0.15,
+     "click": {
+      "role": "radio",
+      "name": "الطقس ووحدات الحرارة"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "scroll": {
+      "y": 300
+     },
+     "ms": 1200
+    }
+   ]
+  },
+  {
+   "id": "r05-ops",
+   "say": "أما سجل العمليات فيوثق كل نشاط نُفذ في المزرعة، بتاريخه وقطعته.",
+   "actions": [
+    {
+     "at": 0.05,
+     "scroll": {
+      "y": -300
+     },
+     "ms": 600
+    },
+    {
+     "at": 0.15,
+     "click": {
+      "role": "radio",
+      "name": "سجل العمليات"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "scroll": {
+      "y": 300
+     },
+     "ms": 1200
+    }
+   ]
+  },
+  {
+   "id": "r06-export",
+   "say": "ويمكن تصدير أي تقرير بصيغة CSV، أو حفظه بصيغة PDF لمشاركته مع الإدارة والمستثمرين.",
+   "actions": [
+    {
+     "at": 0.05,
+     "scroll": {
+      "y": -300
+     },
+     "ms": 600
+    },
+    {
+     "at": 0.25,
+     "spot": {
+      "role": "button",
+      "name": "تصدير CSV"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.6,
+     "spot": {
+      "role": "button",
+      "name": "طباعة / حفظ PDF"
+     },
+     "pad": 8,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  }
+ ]
+}
