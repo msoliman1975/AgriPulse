@@ -4534,7 +4534,15 @@ global:
       #   Watch: Agri Operation's "Apply to blocks" saves a Medjool plan and
       #   its activities show on the Plan board.
       #   Rollback: api to 521c767.
-      tag: "bd4a716"
+      # e2b21c4 = #946, api + frontend (bd4a716..e2b21c4 touches backend/
+      #   only in #946). The operations log report sends each row's Arabic
+      #   title (alert diagnosis_ar, recommendation text_ar, plan activity
+      #   title_ar) and the activity type; additive fields, no migration, no
+      #   new env. Workers stay 8bfe412 (they do not serve reports).
+      #   Watch: Reports > operations log loads; in Arabic it shows Arabic
+      #   titles, activity types and statuses.
+      #   Rollback: api to bd4a716 (the old frontend ignores the new fields).
+      tag: "e2b21c4"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
@@ -5489,7 +5497,15 @@ global:
       #   Watch: the Beta designer opens and its tabs work; Action Center in
       #   Arabic shows Arabic group headers (استكشاف, نافذة الحصاد).
       #   Rollback: frontend to 869390e.
-      tag: "d5445d8"
+      # e2b21c4 = #946, frontend (d5445d8..e2b21c4 touches frontend/ only in
+      #   #946). The operations log report shows the localized title and
+      #   names activity types and statuses in the UI language (CSV too).
+      #   Reads the api's new fields, absent on an older api (then the codes
+      #   are translated and the English title shows).
+      #   Watch: the Beta designer opens and its tabs work; Reports >
+      #   operations log in Arabic.
+      #   Rollback: frontend to d5445d8.
+      tag: "e2b21c4"
     tileServer:
       tag: "676746a"
 # Top-level env merges into every service chart's own env map (api + workers
