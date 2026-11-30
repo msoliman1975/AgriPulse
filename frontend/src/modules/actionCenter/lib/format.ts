@@ -73,3 +73,21 @@ export function deferUntil24h(): string {
   when.setUTCHours(when.getUTCHours() + 24);
   return when.toISOString();
 }
+
+/** A tree-path step value as text. `detail` is an object (the finding a
+ *  register wrote, the case a switch chose); String() printed it as
+ *  [object Object]. */
+export function formatStepValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (Array.isArray(value)) return value.map(formatStepValue).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${k}: ${formatStepValue(v)}`)
+      .join(", ");
+  }
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
+    return String(value);
+  }
+  return "—";
+}

@@ -144,6 +144,10 @@ _SOURCE_PREFIXES: frozenset[str] = frozenset(
 )
 
 
+# Keys a folding walk adds to a step's values map that are not readings.
+_STRUCTURAL_KEYS = frozenset({"kind", "detail"})
+
+
 def _fmt_number(value: Any) -> str:
     """A number as a reader would write it, not as Python prints it.
 
@@ -260,6 +264,11 @@ def _split_values(
     readings: list[str] = []
     limits: list[str] = []
     for ref, value in source.items():
+        # A folding walk files the node's kind and what it did (`detail`) in
+        # the same map as its readings (`_folding_path_steps`). They are not
+        # readings: printed as such, a step read "kind condition".
+        if ref in _STRUCTURAL_KEYS or isinstance(value, Mapping):
+            continue
         text = f"{_humanise_ref(str(ref))} {_fmt_value(value)}"
         (limits if str(ref).startswith("params.") else readings).append(text)
     return readings[:3], limits[:3]

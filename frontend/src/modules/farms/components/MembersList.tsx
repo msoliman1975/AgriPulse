@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import type { FarmMember } from "@/api/farmMembers";
 import { Button } from "@/components/Button";
+import { displayUser } from "@/lib/userDisplay";
+import { useTenantUsers } from "@/queries/users";
 
 interface Props {
   members: FarmMember[];
@@ -11,6 +13,13 @@ interface Props {
 
 export function MembersList({ members, canRevoke, onRevoke }: Props): JSX.Element {
   const { t, i18n } = useTranslation("farms");
+  // A member is a membership id; the person behind it comes from the tenant's
+  // users. Until they load, or for someone no longer listed, the short id.
+  const users = useTenantUsers();
+  const nameOf = (membership: string): string => {
+    const u = (users.data ?? []).find((x) => x.membership_id === membership);
+    return u ? displayUser(u, membership, i18n.language) : `${membership.slice(0, 8)}…`;
+  };
   const active = members.filter((m) => m.revoked_at === null);
   if (active.length === 0) {
     return <p className="text-sm text-ap-muted">{t("members.empty")}</p>;
@@ -20,8 +29,8 @@ export function MembersList({ members, canRevoke, onRevoke }: Props): JSX.Elemen
       {active.map((m) => (
         <li key={m.id} className="flex items-center justify-between py-2 text-sm">
           <span>
-            <span className="font-medium text-ap-ink">{t(`roles.${m.role}`)}</span>
-            <span className="ms-2 text-xs text-ap-muted">{m.membership_id.slice(0, 8)}…</span>
+            <span className="font-medium text-ap-ink">{nameOf(m.membership_id)}</span>
+            <span className="ms-2 text-xs text-ap-muted">{t(`roles.${m.role}`)}</span>
           </span>
           <span className="flex items-center gap-3">
             <time className="text-xs text-ap-muted">
