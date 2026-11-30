@@ -299,3 +299,25 @@ def test_arabic_falls_back_to_the_english_name_before_the_code() -> None:
 
     assert "Canopy vigour" in both["ar"]
     assert "qa_v1" not in both["ar"]
+
+
+def test_a_folding_steps_kind_and_detail_are_not_readings() -> None:
+    """A folding walk files the node's kind and its detail in the values map
+    next to the readings. Printed as readings, a production step read "kind
+    condition"."""
+    step = {
+        "node_id": "cold_12",
+        "matched": False,
+        "label_en": "Did yesterday's minimum fall to -12 C or below?",
+        "values": {
+            "weather.derived_yesterday.temp_min": 10.8,
+            "kind": "condition",
+            "detail": {"finding": "none"},
+        },
+    }
+    text = _compose(node_path=[step, LEAF_STEP])
+
+    assert "10.8" in text
+    assert "kind" not in text
+    assert "condition" not in text.split("—")[-1]
+    assert "finding" not in text

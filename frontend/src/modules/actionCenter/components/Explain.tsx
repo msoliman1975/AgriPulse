@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ActionGuidance, ActionHorizon, TreePathStep } from "@/api/actionCenter";
+import { formatStepValue } from "@/modules/actionCenter/lib/format";
 import { Pill } from "@/components/Pill";
 
 // Order matters and is not alphabetical: it is how soon the work is meant to
@@ -61,7 +62,9 @@ export function TreePathList({ path, isAr }: { path: TreePathStep[]; isAr: boole
       <ol className="flex flex-col gap-1 rounded-md border border-ap-line bg-ap-bg/40 p-3 text-meta">
         {path.map((step, i) => {
           const label = (isAr ? (step.label_ar ?? step.label_en) : step.label_en) ?? null;
-          const values = Object.entries(step.values);
+          // A folding walk files the node's kind in the same map as its
+          // readings; the pill above already says what the step did.
+          const values = Object.entries(step.values).filter(([key]) => key !== "kind");
           return (
             <li key={`${step.node_id}-${i}`} className="flex items-start gap-2">
               <span className="mt-0.5 flex-none text-ap-muted">{i + 1}.</span>
@@ -85,7 +88,7 @@ export function TreePathList({ path, isAr }: { path: TreePathStep[]; isAr: boole
                     {values.map(([key, value]) => (
                       <span key={key}>
                         <span className="font-mono">{key}</span>={" "}
-                        <span className="font-mono text-ap-ink">{String(value)}</span>
+                        <span className="font-mono text-ap-ink">{formatStepValue(value)}</span>
                       </span>
                     ))}
                   </div>
