@@ -4542,7 +4542,13 @@ global:
       #   Watch: Reports > operations log loads; in Arabic it shows Arabic
       #   titles, activity types and statuses.
       #   Rollback: api to bd4a716 (the old frontend ignores the new fields).
-      tag: "e2b21c4"
+      # 418b949 = #949, api + frontend (e2b21c4..418b949 touches backend/ only
+      #   in #949). The Farm Health / recommendation narrative no longer
+      #   prints a folding step's kind and detail as readings ("kind
+      #   condition"). No migration, no new env. Workers stay 8bfe412.
+      #   Watch: Farm Health block reasoning reads without "kind condition".
+      #   Rollback: api to e2b21c4.
+      tag: "418b949"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
@@ -5505,7 +5511,14 @@ global:
       #   Watch: the Beta designer opens and its tabs work; Reports >
       #   operations log in Arabic.
       #   Rollback: frontend to d5445d8.
-      tag: "e2b21c4"
+      # 418b949 = #949, frontend (e2b21c4..418b949 touches frontend/ only in
+      #   #949). Action Center tree path: no kind=condition, and a step's
+      #   detail prints as its fields instead of [object Object]. Farm
+      #   members list names each member instead of a membership id.
+      #   Watch: the Beta designer opens and its tabs work; farm settings >
+      #   members shows names.
+      #   Rollback: frontend to e2b21c4.
+      tag: "418b949"
     tileServer:
       tag: "676746a"
 # Top-level env merges into every service chart's own env map (api + workers
