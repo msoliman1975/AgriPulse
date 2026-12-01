@@ -1,0 +1,107 @@
+{
+ "id": "05b-scout-app",
+ "farm_id": "01a1efc6-a639-7185-b028-b0dec84cc3b1",
+ "voice": "ar-EG-ShakirNeural",
+ "rate": "+8%",
+ "device": "phone",
+ "app_dist": "../../../mobile/dist",
+ "_safety": "Read-only: never tap تم الإنجاز / لم يكن مطلوبًا / وصلت — ابدأ, or save a reading. Leaves with رجوع.",
+ "cards": {
+  "clip_no": "5",
+  "title": "تطبيق الكشف",
+  "subtitle": "المهمة تصل إلى هاتف عضو الفريق في الحقل.",
+  "farm_label": "مزرعة نخيل المجدول",
+  "intro_say": "تطبيق الكشف.",
+  "outro_say": "أجري بالس: من القرار إلى الحقل."
+ },
+ "scenes": [
+  {
+   "id": "s01-list",
+   "say": "وعلى الهاتف، يفتح عضو فريق الكشف تطبيق الكشف، فيجد المهام المسندة إليه مجمّعة حسب القطعة.",
+   "actions": [
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "s02-group",
+   "say": "وباختيار القطعة تظهر مهمتها: نوع العمل، والتعليمات التي أرسلها المشرف، والوقت المتبقي.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "role": "button",
+      "name": "M5"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "s03-task",
+   "say": "وتفتح المهمة بتفاصيلها، مع زر يرشده إلى موقع القطعة على الخريطة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "click": {
+      "css": "li.visit"
+     },
+     "optional": true
+    },
+    {
+     "at": 0.55,
+     "spot": {
+      "text": "خذني إلى هناك"
+     },
+     "pad": 6,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "s04-record",
+   "say": "ومن الحقل يسجّل قراءاته وملاحظاته، ويرفق صورًا للعمل المنجز، فتصل مباشرة إلى فريق المزرعة.",
+   "actions": [
+    {
+     "at": 0.1,
+     "spot": {
+      "text": "سجّل ما تراه"
+     },
+     "pad": 6,
+     "optional": true
+    },
+    {
+     "at": 0.55,
+     "spot": {
+      "text": "صور 0/5"
+     },
+     "pad": 10,
+     "optional": true
+    },
+    {
+     "at": 0.95,
+     "unspot": true
+    }
+   ]
+  },
+  {
+   "id": "s05-close",
+   "say": "هكذا تكتمل الدورة: من شجرة القرار، إلى التوصية، إلى المهمة في يد فريق الكشف.",
+   "actions": [
+    {
+     "at": 0.3,
+     "click": {
+      "role": "button",
+      "name": "رجوع"
+     },
+     "optional": true
+    }
+   ]
+  }
+ ]
+}

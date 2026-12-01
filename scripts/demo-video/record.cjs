@@ -25,16 +25,27 @@ if (!sbPath || !outDir) {
 }
 const sb = JSON.parse(fs.readFileSync(sbPath, "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(outDir, "tts", "manifest.json"), "utf8"));
-const APP = process.env.AGRIPULSE_APP_URL || "https://app.agripulse.cloud";
+// Phone mode records a built mobile app (sb.app_dist) at https://localhost/,
+// the origin the prod api's CORS allows for the Capacitor WebView.
+const PHONE = sb.device === "phone";
+const APP = PHONE ? "https://localhost" : process.env.AGRIPULSE_APP_URL || "https://app.agripulse.cloud";
 const FARM = sb.farm_id;
 const user = process.env.AGRIPULSE_DEMO_USER || process.env.AGRIPULSE_SMOKE_USER;
 const pass = process.env.AGRIPULSE_DEMO_PASSWORD || process.env.AGRIPULSE_SMOKE_PASSWORD;
-if (!sb.no_login && (!user || !pass)) {
+const scoutPhone = process.env.SCOUT_PHONE;
+const scoutPin = process.env.SCOUT_PIN_FILE && fs.existsSync(process.env.SCOUT_PIN_FILE)
+  ? fs.readFileSync(process.env.SCOUT_PIN_FILE, "utf8").trim()
+  : process.env.SCOUT_PIN;
+if (PHONE && (!scoutPhone || !scoutPin)) {
+  console.error("Phone mode: set SCOUT_PHONE and SCOUT_PIN_FILE (or SCOUT_PIN).");
+  process.exit(2);
+}
+if (!PHONE && !sb.no_login && (!user || !pass)) {
   console.error("Set AGRIPULSE_DEMO_USER and AGRIPULSE_DEMO_PASSWORD in the environment.");
   process.exit(2);
 }
-const VIEW = { width: 1600, height: 900 };
-const SCALE = 2;
+const VIEW = PHONE ? { width: 390, height: 844 } : { width: 1600, height: 900 };
+const SCALE = PHONE ? 3 : 2;
 const GAP = sb.scene_gap_ms ?? 450; // breath between scenes
 const framesDir = path.join(outDir, "frames");
 fs.rmSync(framesDir, { recursive: true, force: true });
@@ -118,8 +129,28 @@ const CURSOR_JS = () => {
     deviceScaleFactor: SCALE,
     locale: "ar-EG",
     timezoneId: "Africa/Cairo",
-    colorScheme: "light",
+    colorScheme: PHONE ? "dark" : "light",
+    // No isMobile: under mobile emulation the screencast sends CSS-pixel
+    // frames (390x844), blurry next to the 3x screenshots.
+    ...(PHONE ? { ignoreHTTPSErrors: true } : {}),
   });
+  if (PHONE) {
+    const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+      ".png": "image/png", ".woff2": "font/woff2", ".ttf": "font/ttf", ".json": "application/json",
+      ".webmanifest": "application/manifest+json", ".ico": "image/x-icon" };
+    const dist = path.resolve(path.dirname(sbPath), sb.app_dist);
+    await context.route("https://localhost/**", async (route) => {
+      let f = path.join(dist, new URL(route.request().url()).pathname);
+      if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, "index.html");
+      await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || "application/octet-stream", body: fs.readFileSync(f) });
+    });
+    // A finger, not a mouse: hide the arrow, keep the tap ripple.
+    await context.addInitScript(() => {
+      const st = document.createElement("style");
+      st.textContent = "#__demo_cursor{display:none!important}";
+      document.addEventListener("DOMContentLoaded", () => document.head.appendChild(st));
+    });
+  }
   await context.addInitScript(() => {
     try {
       localStorage.setItem("agripulse.lang", "ar");
@@ -130,7 +161,16 @@ const CURSOR_JS = () => {
   const page = await context.newPage();
 
   // ---- sign in (not recorded) ----
-  if (!sb.no_login) {
+  if (PHONE) {
+    await page.goto(`${APP}/`, { waitUntil: "domcontentloaded" });
+    await page.locator('input[type="password"]').waitFor({ timeout: 45000 });
+    await page.locator("input").first().fill(scoutPhone);
+    await page.locator('input[type="password"]').fill(scoutPin);
+    await page.locator('button[type="submit"]').click();
+    await page.locator('input[type="password"]').waitFor({ state: "detached", timeout: 45000 });
+    await page.waitForLoadState("networkidle", { timeout: 45000 }).catch(() => {});
+    log("signed in (phone)");
+  } else if (!sb.no_login) {
   await page.goto(`${APP}/labs/map-v2/${FARM}`, { waitUntil: "domcontentloaded" });
   const pw = page.locator('input[type="password"]');
   await pw.first().waitFor({ timeout: 45000 });
@@ -356,7 +396,7 @@ const CURSOR_JS = () => {
   await Promise.all(writes);
   fs.writeFileSync(
     path.join(outDir, "timeline.json"),
-    JSON.stringify({ total: end / 1000, scale: SCALE, view: VIEW, scenes: timeline, frames }, null, 1),
+    JSON.stringify({ total: end / 1000, scale: SCALE, view: VIEW, device: PHONE ? "phone" : "desktop", scenes: timeline, frames }, null, 1),
   );
   log(`recorded ${frames.length} frames, ${(end / 1000).toFixed(1)}s`);
   await browser.close();

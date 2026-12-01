@@ -57,7 +57,12 @@ export function App(): ReactNode {
   const [fullScreen, setFullScreen] = useState(false);
 
   const [userId, setUserId] = useState<string | null>(null);
-  const [name, setName] = useState<string | null>(null);
+  const [names, setNames] = useState<{ en: string | null; ar: string | null }>({
+    en: null,
+    ar: null,
+  });
+  // The Arabic name on an Arabic screen, when one is set; the other otherwise.
+  const name = (lang === "ar" ? names.ar : null) ?? names.en;
   const [farms, setFarms] = useState<FarmScope[] | null>(null);
   const [farm, setFarm] = useState<string>(
     () => localStorage.getItem(FARM_KEY) ?? ALL_FARMS,
@@ -90,7 +95,7 @@ export function App(): ReactNode {
       if (!live) return;
       setFarms(me.farms);
       setUserId(me.userId);
-      setName(me.name);
+      setNames({ en: me.name, ar: me.nameAr });
       // A choice made on this device wins — `adoptServerLang` enforces that,
       // not this call site.
       if (me.language) setLang(adoptServerLang(me.language));

@@ -15,6 +15,7 @@ import {
 import { MAX_PHOTOS, uploadActivityPhoto } from "@/capture/photos";
 import { CaptureForm } from "@/components/CaptureForm";
 import { dueIn, t, type Lang, type MessageKey } from "@/i18n";
+import { activityTypeName, workStatusName, workTitle } from "@/i18n/activityTypes";
 import { destinationOf, directionsUrl, type Destination } from "@/work/where";
 
 /**
@@ -81,17 +82,21 @@ export function WorkDetailScreen({
         <button type="button" className="link" onClick={onClose}>
           {t(lang, "work.back")}
         </button>
-        <span className={`status status-${status}`}>{status}</span>
+        <span className={`status status-${status}`}>{workStatusName(lang, status)}</span>
       </header>
 
-      <h1>{item.title}</h1>
+      <h1>{workTitle(lang, item)}</h1>
       {/* Where, before why: a scout reads this to decide whether to start
           walking, and a block id they cannot resolve is worse than nothing. */}
       {item.block_name ? <p className="where">{item.block_name}</p> : null}
       {item.detail ? <p className="instruction">{item.detail}</p> : null}
       <p className="meta">
         <span className="ring">{dueIn(lang, item.due_at)}</span>
-        {item.category ? <span className="origin">{item.category}</span> : null}
+        {item.category ? (
+          <span className="origin">
+            {item.kind === "plan_activity" ? activityTypeName(lang, item.category) : item.category}
+          </span>
+        ) : null}
       </p>
 
       <TakeMeThere lang={lang} destination={destination} />
