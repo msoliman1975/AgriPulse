@@ -31,6 +31,7 @@ export interface FarmScope {
 interface MeResponse {
   id?: string;
   full_name?: string;
+  full_name_ar?: string | null;
   preferences?: { language?: string };
   farm_scopes?: FarmScope[];
 }
@@ -40,6 +41,8 @@ export interface Me {
    *  the Records screen keeps its own rows out of the farm's recent ones. */
   userId: string | null;
   name: string | null;
+  /** Arabic display name, when one is set. The header picks by language. */
+  nameAr: string | null;
   farms: FarmScope[];
   /**
    * Null covers three cases the caller treats identically: the request failed,
@@ -64,10 +67,11 @@ export async function fetchMe(): Promise<Me> {
     return {
       userId: me.id ?? null,
       name: me.full_name ?? null,
+      nameAr: me.full_name_ar?.trim() || null,
       farms: me.farm_scopes ?? [],
       language: isLang(lang) ? lang : null,
     };
   } catch {
-    return { userId: null, name: null, farms: [], language: null };
+    return { userId: null, name: null, nameAr: null, farms: [], language: null };
   }
 }

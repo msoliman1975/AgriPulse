@@ -97,6 +97,15 @@ def main(sb_path, out_dir):
 
     # 1. screens: variable-rate frames -> constant 30 fps 1080p
     frames = tl["frames"]
+    # A size change mid-stream (screencast vs screenshot frames) breaks the
+    # concat filter graph; bring every frame to the recording's full size.
+    full = (tl["view"]["width"] * tl["scale"], tl["view"]["height"] * tl["scale"])
+    from PIL import Image
+
+    for fr in frames:
+        with Image.open(fr["file"]) as im:
+            if im.size != full:
+                im.convert("RGB").resize(full, Image.LANCZOS).save(fr["file"], quality=92)
     lst = os.path.join(out_dir, "frames.ffconcat")
     with open(lst, "w") as f:
         f.write("ffconcat version 1.0\n")
@@ -141,8 +150,15 @@ def main(sb_path, out_dir):
     mix = ";".join(d.replace(f"[{i}:a]", f"[{i - 1}:a]", 1) for i, d in enumerate(delays, 1)) + ";"
     mix += "".join(f"[a{i}]" for i in range(1, k))
     mix += f"amix=inputs={k - 1}:normalize=0,apad,atrim=0:{total:.3f},aformat=channel_layouts=stereo[aout]"
+    # A phone recording is a tall portrait: shown at 900 px high, centred on
+    # the brand green, leaving the bottom band free for the captions.
+    fit = (
+        f"scale=-2:900:flags=lanczos,setsar=1,pad={W}:{H}:(ow-iw)/2:24:color=0x1f3f1c"
+        if tl.get("device") == "phone"
+        else f"scale={W}:{H}:flags=lanczos"
+    )
     vf = (
-        f"scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,"
+        f"{fit},fps={FPS},format=yuv420p,"
         f"ass={ass}:shaping=complex:fontsdir={FONTS},fade=t=in:st=0:d=0.4"
     )
     body_v = os.path.join(out_dir, "body_v.mp4")

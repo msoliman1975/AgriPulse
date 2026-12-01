@@ -6,6 +6,7 @@ import { ALL_FARMS, FarmRail, type FarmCount } from "@/components/FarmRail";
 import { HomeHeader } from "@/components/HomeHeader";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { dueIn, t, tCount, type Lang, type MessageKey } from "@/i18n";
+import { workTitle } from "@/i18n/activityTypes";
 import { WorkDetailScreen } from "@/screens/WorkDetailScreen";
 import {
   BUCKETS,
@@ -115,7 +116,7 @@ function Row({
             Latin sentence on an Arabic screen has its full stop dragged to the
             far end of the line, which reads as a rendering fault. */}
         <div className="title" dir="auto">
-          {item.title}
+          {workTitle(lang, item)}
         </div>
         {item.detail ? (
           <div className="instruction" dir="auto">
