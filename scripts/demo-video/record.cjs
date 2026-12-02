@@ -36,7 +36,18 @@ const scoutPhone = process.env.SCOUT_PHONE;
 const scoutPin = process.env.SCOUT_PIN_FILE && fs.existsSync(process.env.SCOUT_PIN_FILE)
   ? fs.readFileSync(process.env.SCOUT_PIN_FILE, "utf8").trim()
   : process.env.SCOUT_PIN;
-if (PHONE && (!scoutPhone || !scoutPin)) {
+// The Investor app signs in through the browser (PKCE), which a recording
+// can't replay; it takes a saved session instead: the JSON the app keeps
+// ({accessToken, refreshToken, expiresAt}), from a file outside the repo.
+const INVESTOR = PHONE && sb.phone_auth === "investor_session";
+const investorSession = INVESTOR && process.env.INVESTOR_SESSION_FILE && fs.existsSync(process.env.INVESTOR_SESSION_FILE)
+  ? fs.readFileSync(process.env.INVESTOR_SESSION_FILE, "utf8").trim()
+  : null;
+if (INVESTOR && !investorSession) {
+  console.error("Investor app: set INVESTOR_SESSION_FILE to a saved app session.");
+  process.exit(2);
+}
+if (PHONE && !INVESTOR && (!scoutPhone || !scoutPin)) {
   console.error("Phone mode: set SCOUT_PHONE and SCOUT_PIN_FILE (or SCOUT_PIN).");
   process.exit(2);
 }
@@ -158,10 +169,19 @@ const CURSOR_JS = () => {
     } catch {}
   });
   await context.addInitScript(CURSOR_JS);
+  if (INVESTOR) {
+    await context.addInitScript((sess) => {
+      if (location.hostname === "localhost") localStorage.setItem("CapacitorStorage.agripulse.investor.session", sess);
+    }, investorSession);
+  }
   const page = await context.newPage();
 
   // ---- sign in (not recorded) ----
-  if (PHONE) {
+  if (INVESTOR) {
+    await page.goto(`${APP}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("networkidle", { timeout: 45000 }).catch(() => {});
+    log("signed in (investor session)");
+  } else if (PHONE) {
     await page.goto(`${APP}/`, { waitUntil: "domcontentloaded" });
     await page.locator('input[type="password"]').waitFor({ timeout: 45000 });
     await page.locator("input").first().fill(scoutPhone);
