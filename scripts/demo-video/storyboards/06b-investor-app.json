@@ -6,7 +6,7 @@
  "device": "phone",
  "phone_auth": "investor_session",
  "app_dist": "../../../mobile-investor/dist",
- "_safety": "Read-only: tabs and the map only. Never open حسابي (shows the login email) or تسجيل الخروج.",
+ "_safety": "Read-only: tabs only (the map tab is skipped: its imagery loads too slowly to film). Never open حسابي (shows the login email) or تسجيل الخروج.",
  "cards": {
   "clip_no": "6",
   "title": "تطبيق المستثمر",
@@ -20,42 +20,96 @@
    "id": "s01-home",
    "say": "وعلى الهاتف، يفتح المستثمر تطبيق المستثمر، فيرى حيازاته، ومساحتها بالفدان، وعدد الأنشطة المنفذة هذا الموسم.",
    "actions": [
-    {"at": 0.3, "spot": {"text": "حيازات حالية"}, "pad": 40, "optional": true},
-    {"at": 0.75, "spot": {"text": "M2-H3"}, "pad": 120, "optional": true},
-    {"at": 0.97, "unspot": true}
-   ]
-  },
-  {
-   "id": "s02-map",
-   "say": "وبفتح الحيازة تظهر حدودها باللون الأصفر على صورة القمر الصناعي الأحدث، داخل القطعة التي تقع فيها.",
-   "actions": [
-    {"at": 0.05, "click": {"text": "M2-H3"}},
-    {"at": 0.35, "click": {"text": "الأحدث (10 م)"}, "optional": true}
+    {
+     "at": 0.3,
+     "spot": {
+      "text": "حيازات حالية"
+     },
+     "pad": 40,
+     "optional": true
+    },
+    {
+     "at": 0.75,
+     "spot": {
+      "text": "M2-H3"
+     },
+     "pad": 120,
+     "optional": true
+    },
+    {
+     "at": 0.97,
+     "unspot": true
+    }
    ]
   },
   {
    "id": "s03-details",
-   "say": "وفي التفاصيل: مرحلة النمو الحالية وموعدها المتوقع، ثم المساحة، وعدد الأشجار وعمرها، وتاريخ التملك.",
+   "say": "وبفتح الحيازة يرى تفاصيلها: مرحلة النمو الحالية وموعدها المتوقع، ثم المساحة، وعدد الأشجار وعمرها، وتاريخ التملك.",
    "actions": [
-    {"at": 0.05, "click": {"text": "التفاصيل", "exact": true}},
-    {"at": 0.45, "scroll": {"y": 700}},
-    {"at": 0.8, "spot": {"text": "مالك منذ"}, "pad": 40, "optional": true},
-    {"at": 0.97, "unspot": true}
+    {
+     "at": 0.03,
+     "click": {
+      "text": "M2-H3"
+     }
+    },
+    {
+     "at": 0.12,
+     "click": {
+      "text": "التفاصيل",
+      "exact": true
+     }
+    },
+    {
+     "at": 0.5,
+     "scroll": {
+      "y": 700
+     }
+    },
+    {
+     "at": 0.82,
+     "spot": {
+      "text": "مالك منذ"
+     },
+     "pad": 40,
+     "optional": true
+    },
+    {
+     "at": 0.97,
+     "unspot": true
+    }
    ]
   },
   {
    "id": "s04-activities",
    "say": "وفي الأنشطة يتابع كل عملية على نخيله، مخططة أو منفذة: الري، ووقاية النخيل من السوسة الحمراء، وأعمال السعف.",
    "actions": [
-    {"at": 0.05, "click": {"text": "الأنشطة", "exact": true}},
-    {"at": 0.5, "scroll": {"y": 600}}
+    {
+     "at": 0.05,
+     "click": {
+      "text": "الأنشطة",
+      "exact": true
+     }
+    },
+    {
+     "at": 0.5,
+     "scroll": {
+      "y": 600
+     }
+    }
    ]
   },
   {
    "id": "s05-close",
    "say": "وهكذا يبقى المستثمر على اطلاع دائم بحيازته، دون أن يزور المزرعة.",
    "actions": [
-    {"at": 0.1, "click": {"text": "‹", "exact": true}, "optional": true}
+    {
+     "at": 0.1,
+     "click": {
+      "text": "‹",
+      "exact": true
+     },
+     "optional": true
+    }
    ]
   }
  ]
