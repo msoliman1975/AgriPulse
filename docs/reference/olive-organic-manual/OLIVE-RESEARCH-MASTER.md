@@ -1554,3 +1554,84 @@ Output: `olive-index-calendar.html`, built by `generator/idx_build.py`, `idx_con
 - **Egypt:** 7-year-old Picual NDVI 0.24–0.30 falls inside the medium 10 m band (0.21–0.38).
 - **Italy:** hedgerow orchard summer NDVI 0.28–0.41 falls between the medium and large 10 m bands.
 - **Iberia:** SAVI 0.19–0.34 sits between the medium and large 10 m SAVI bands (0.15–0.40).
+
+---
+
+## Part 10 — Olive index document v1.2 (full reference, modelled on the Medjool workbook and calendar)
+
+### New sections
+- **1.1 Scope:** the workbook "Cover" sheet.
+- **3.3 Index definitions and published class scales:**
+  - SAVI and NDMI classes from Crespo 2025;
+  - NDVI classes from USGS and Chouari;
+  - the remaining indices from the Medjool workbook.
+- **4.3 Variety traits that affect readings.**
+- **5.3 Bands in each of the 9 stages,** with the expected position in the band. This mirrors the workbook's "Values" sheets.
+- **6.1 Rates in figures:**
+  - Haifa water m³/ha/day by month;
+  - El-Beheira Tmax;
+  - calculated monthly changes: SAVI −0.010 per month, NDMI +0.038 per month, irrigation-system difference 0.06, post-topping recovery +0.0075 per month.
+- **6.2 Rates stage by stage.**
+- **6.16 Year at a glance.**
+- **9.1 Reading trend patterns** (pattern → cause → check).
+- **10 Evidence by index.**
+- **11 Salinity:**
+  - olive tolerance 3–6 dS/m (Aragüés);
+  - ESP 20–40;
+  - El-Beheira 7.01 dS/m;
+  - Wadi Sanour 5.3 dS/m;
+  - Giza 48 / Giza 32;
+  - Siwa varieties.
+- **12 What imagery can and cannot show.**
+
+### New full texts read (uploaded)
+
+**Roma et al. 2025**, Smart Agric. Technol. 12:101323 (Sicily, drone, six cultivars)
+- Pure canopy NDVI 0.72; sandy-loam soil 0.16; subplot mean 0.414.
+- Canopy 42%, shadow 17%, soil 41%.
+- Fraction cover (Fc): Belice 0.49 / 0.45, Calatina 0.34, Arbequina 0.25.
+- Fc from the two-end-member method matched the geometric Fc (R² 0.97).
+- Other authors use a fixed soil NDVI of 0.05.
+
+**Carella et al. 2024**, Front. Plant Sci. 15:1448656 (Calatina)
+
+| Index | Full irrigation | Drought stress (−3.5 to −4 MPa) |
+|---|---|---|
+| NDVI | 0.733–0.752 | 0.692–0.733 |
+| NDRE | 0.20–0.23 | 0.19–0.21 |
+| GNDVI | 0.64–0.66 | 0.61–0.64 |
+| MSAVI | 0.52–0.55 | 0.50–0.51 |
+
+- CWSI 0.35–0.8 across stem water potential −1.6 to −4.7 MPa.
+
+**Jurado et al. 2020**, Remote Sens. 12:1106 (Jaén)
+- Crown NDVI 0.55–0.81; NDRE 0.15–0.62.
+- Olive NIR reflectance about 0.30, red edge about 0.20.
+
+**Chouari 2024**, Regional Sustainability 5:100111
+- NDVI: soil 0.10–0.20, dunes 0.00–0.10, healthy vegetation 0.30–0.90, densest cover 0.70–0.80.
+
+**Rosati et al. 2023**, Front. Plant Sci. 14:1276178
+- Fruit set 1–3% of flowers.
+- Pistil abortion 30–40 days before anthesis. Note: Faber 2013 gives 8–10 weeks.
+- Cell division stops about 6 weeks after bloom.
+
+### Changes to the bands
+End-members now come from olive measurements:
+
+| Index | Soil | Canopy |
+|---|---|---|
+| NDVI | 0.10–0.16 | 0.70–0.80 |
+| GNDVI | — | 0.60–0.68 |
+| NDRE | — | 0.20–0.40 (was 0.35–0.50) |
+| MSAVI | — | 0.50–0.60 |
+| SAVI | — | 0.50–0.65 |
+
+New NDVI bands at 10 m: small 0.16–0.22, medium 0.22–0.38, large 0.35–0.50. The NDVI, GNDVI, NDRE and MSAVI bands are now rated Low (calculated from sourced values) instead of Expert inference.
+
+Checks:
+- Sicily: 0.13 + 0.42 × 0.62 = 0.39, against a measured 0.414.
+- Egypt: 0.24–0.30 falls inside the medium band.
+
+### Key insight
+Severe drought lowered crown NDVI by only 0.02–0.04. At 30% cover that is about 0.01 at 10 m, which is inside AgriPulse's ±0.02 "stable" band. So water stress must be read from NDMI and CWSI, not NDVI.

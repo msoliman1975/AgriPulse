@@ -15,7 +15,7 @@ import idx_content  # noqa: E402
 
 SOURCES = {**MANUAL_SOURCES, **IDX_SOURCES}
 B = idx_content.B
-VERSION = "1.0"
+VERSION = "1.2"
 DATE = {"ar": "ديسمبر 2026", "en": "December 2026"}
 
 CSS = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
@@ -35,7 +35,7 @@ table.mx td.k-ph0{background:var(--ph0)}table.mx td.k-ph1{background:var(--ph1)}
 table.mx td.k-ph4{background:var(--ph4)}table.mx td.k-ph5{background:var(--ph5)}table.mx td.k-ph6{background:var(--ph6)}table.mx td.k-ph7{background:var(--ph7)}table.mx td.k-ph8{background:var(--ph8)}
 table.mx td.up{background:var(--up)}table.mx td.dn{background:var(--dn)}table.mx td.fl{background:var(--fl)}
 table.mx .rm{display:block;margin-top:3px;font-weight:400}
-.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.bands td{text-align:center}table.bands td:first-child,table.bands td:nth-child(2){text-align:start}
 table.bands td.na{color:var(--muted);background:var(--bg)}
 """
@@ -55,12 +55,19 @@ for b in B:
         for r in b[3]: _note(r[-2])
 NUM = {k: i + 1 for i, k in enumerate(ORDER)}
 
-e = lambda s: html.escape(str(s), quote=True)
+import re as _re
+_AR = _re.compile(r"[\u0600-\u06FF]")
+def e(s):
+    t = html.escape(str(s), quote=True)
+    return t.replace("\u2066", '<span dir="ltr" class="num">').replace("\u2069", "</span>")
+def td_dir(v):
+    return "" if _AR.search(str(v)) else ' dir="ltr"'
+
 L = {
  "ar": dict(conf={"H": "عالية", "M": "متوسطة", "L": "منخفضة", "I": "استنتاج خبير"}, no="م", info="المعلومة", src="المصدر", cf="درجة الثقة",
-            toc="جدول المحتويات", refs_h="11. المراجع (مع الروابط التشعبية)", none="—"),
+            toc="جدول المحتويات", refs_h="14. المراجع (مع الروابط التشعبية)", none="—"),
  "en": dict(conf={"H": "High", "M": "Medium", "L": "Low", "I": "Expert inference"}, no="No.", info="Information", src="Source", cf="Confidence",
-            toc="Table of Contents", refs_h="11. References (with hyperlinks)", none="—"),
+            toc="Table of Contents", refs_h="14. References (with hyperlinks)", none="—"),
 }
 
 def badge(lang, c):
@@ -109,7 +116,7 @@ def render(lang):
                     elif v == "n/a":
                         cells += f'<td class="na">{"غير متاح" if lang == "ar" else "not available"}</td>'
                     else:
-                        cells += f"<td>{e(v)}</td>"
+                        cells += f"<td{td_dir(v)}>{e(v)}</td>"
                 if has_src:
                     cells += f'<td class="c">{cites(lang, refs)}</td><td class="c">{badge(lang, c) if c else T["none"]}</td>'
                 trs.append(f"<tr>{cells}</tr>")
@@ -120,7 +127,7 @@ def render(lang):
             th = "".join(f"<th>{e(h)}</th>" for h in hdr) + f'<th>{T["src"]}</th><th>{T["cf"]}</th>'
             trs = []
             for la, le, cells, keys, c in rows:
-                tds = "".join(f'<td class="{cl}"{f" colspan={sp}" if sp > 1 else ""}>{e(ca if lang == "ar" else ce)}</td>' for ca, ce, cl, sp in cells)
+                tds = "".join(f'<td class="{cl}"{f" colspan={sp}" if sp > 1 else ""}{td_dir(ca if lang == "ar" else ce)}>{e(ca if lang == "ar" else ce)}</td>' for ca, ce, cl, sp in cells)
                 trs.append(f'<tr><th class="rh" scope="row">{e(la if lang == "ar" else le)}</th>{tds}<td class="c">{cites(lang, keys)}</td><td class="c">{badge(lang, c) if c else T["none"]}</td></tr>')
             body.append(f'<div class="tw"><table class="grid mx"><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
         elif k == "gaps":
