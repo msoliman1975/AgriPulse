@@ -73,8 +73,8 @@ facts([
   "PlanetScope (3 m) has no short-wave infrared or thermal bands, so NDMI, MSI, BSI, LST, CWSI and SMI cannot be computed from it; AgriPulse's NDWI is the McFeeters form (green and NIR), so it is computable at 3 m.", ["planet", "ap_idx"], "H"),
  ("الزيتون شجرة مستديمة الخضرة: التغير الموسمي في مؤشرات الحيوية صغير؛ أكبر التغيرات تأتي من التقليم الشتوي (يناير–منتصف فبراير)، والنمو الخضري (أسرعه مايو، ويتوقف سبتمبر–نوفمبر)، والإجهاد المائي والحراري صيفًا، والحشائش بين الصفوف، ورش الكاولين من يونيو.",
   "Olive is evergreen: the seasonal change in vigour indices is small; the largest changes come from winter pruning (January–mid-February), shoot growth (fastest in May, stopped September–November), summer water and heat stress, weeds between rows, and kaolin sprays from June.", ["gddegypt", "haifaguide", "alikaolin", "olive_manual"], "I"),
- ("التحقق: في بستان سياجي فائق الكثافة بإيطاليا تراوح متوسط NDVI من Sentinel-2 بين 0.28 و0.81 خلال سنتين وكان شبه ثابت صيفًا؛ ونطاقات هذا التقرير للأشجار المتوسطة والكبيرة بدقة 10 م (0.21–0.52) تقع داخل هذا المدى.",
-  "Check: in a super-intensive hedgerow orchard in Italy the Sentinel-2 NDVI mean ranged from 0.28 to 0.81 over two years and was nearly stable in summer; this report's 10 m bands for medium and large trees (0.21–0.52) fall within that range.", ["cantini"], "L"),
+ ("التحقق بالقياس: في مصر (الرجوة، البحيرة) قرأ بستان بيكوال عمره 7 سنوات بمسافة 5 × 6.5 م متوسط NDVI من Sentinel-2 بين 0.24 و0.30، داخل نطاق الأشجار المتوسطة بدقة 10 م في هذا التقرير (0.21–0.38)؛ وقرأ بستان سياجي في إيطاليا 0.28–0.41 صيفًا.",
+  "Check against measurements: in Egypt (Regwa, El-Beheira) a seven-year-old Picual orchard at 5 × 6.5 m read Sentinel-2 NDVI 0.24–0.30 on average, inside this report's 10 m medium band (0.21–0.38); a hedgerow orchard in Italy read 0.28–0.41 in summer.", ["egs2", "cantini"], "H"),
  ("القاعدة العملية: قارن كل قطعة بسجلها في الأسابيع نفسها من السنة ومع طور الزيتون والعمليات الحقلية؛ يحسب AgriPulse الاتجاه على 30 يومًا ويعدّ التغير داخل ±0.02 «ثابتًا».",
   "Practical rule: compare each block with its own record for the same weeks of the year, against the olive stage and field operations; AgriPulse computes the trend over 30 days and calls a change within ±0.02 'stable'.", ["ap_trend"], "H"),
 ])
@@ -94,6 +94,7 @@ p("القيمة في البكسل خليط من تاج الزيتون والتر
 facts([
  ("نموذج الطرفين (غطاء أخضر وتربة) معادلة خطية لنسبة الغطاء النباتي من NDVI؛ ويُفترض فيه أن آثار الخلط غير الخطي مهملة في معظم التطبيقات.", "The two-end-member model (green cover and soil) is a linear equation for vegetation fraction from NDVI; it assumes non-linear mixing effects are negligible in most applications.", ["gutman", "xiao"], "L"),
  ("في دراسة صقلية على ستة أصناف زيتون، أُخذت قيمة NDVI للتاج النقي والتربة النقية من قمتي المدرج التكراري ثنائي القمة، وحُسبت قيمة القطعة المختلطة منهما.", "In a Sicilian study on six olive cultivars, pure-canopy and pure-soil NDVI were taken from the two peaks of the bimodal histogram, and the mixed plot value was calculated from them.", ["sicilyfc"], "L"),
+ ("استُخدمت معادلة Gutman وIgnatov نفسها لاشتقاق نسبة الغطاء النباتي من NDVI بدقة 10 م (Sentinel-2) في بستان زيتون تقليدي (5 × 5 م) بإيطاليا، وفُصلت قيم NDVI للأشجار والحشائش بالانحدار على تغطية التاج.", "The same Gutman–Ignatov equation was used to derive vegetation fraction from 10 m Sentinel-2 NDVI in a traditional olive grove (5 × 5 m) in Italy, and the NDVI of trees and grass was separated by regression on crown cover.", ["battista", "gutman"], "M"),
  ("تطبيق المعادلة نفسها على EVI وSAVI وMSAVI وGNDVI وNDRE وNDMI وMSI وBSI وNDWI تقريب؛ النسب الشريطية مثل MSI لا تختلط خطيًا تمامًا.", "Applying the same equation to EVI, SAVI, MSAVI, GNDVI, NDRE, NDMI, MSI, BSI and NDWI is an approximation; band ratios such as MSI do not mix exactly linearly.", ["xiao"], "I"),
 ])
 
@@ -148,7 +149,9 @@ table(["الحجم", "تغطية متوسط القطعة (10 م و3 م)", "تغ�
         [s[1], f"{int(s[2][0]*100)}–{int(s[2][1]*100)}%", f"{int(s[3][0]*100)}–{int(s[3][1]*100)}%"], ["ap_mango", "ecolive", "plos26", "haifaguide"], "I") for s in SIZES])
 facts([
  ("مسافات الزراعة: تقليدي 7–20 م (30–200 شجرة/هكتار)، مكثف 3–4 × 6–8 م (250–600)، فائق الكثافة 0.9–1.5 × 3–4 م (1655–2990).", "Planting systems: traditional 7–20 m (30–200 trees/ha), intensive 3–4 × 6–8 m (250–600), super-intensive 0.9–1.5 × 3–4 m (1,655–2,990).", ["haifaguide"], "M"),
- ("بستان عالي الكثافة عمره 6 سنوات غطى نحو 38% من الأرض وترك نحو 62% تربة مكشوفة.", "A six-year-old high-density orchard covered about 38% of the ground, leaving about 62% bare soil.", ["plos26"], "L"),
+ ("بستان فائق الكثافة عمره 6 سنوات في صقلية (2024 شجرة/هكتار، 3.8 × 1.3 م، عرض التاج 146 سم وارتفاع الشجرة 260 سم): مساحة مظللة 1.90 م² للشجرة وتغطية نحو 38% وتربة مكشوفة نحو 62%؛ والتحقق بالمعادلة: 2024 × 1.90 ÷ 10000 = 38%.", "A six-year-old super-high-density orchard in Sicily (2,024 trees/ha, 3.8 × 1.3 m, canopy width 146 cm, tree height 260 cm): 1.90 m² covered ground per tree and about 38% cover, about 62% bare soil; check with the equation: 2,024 × 1.90 ÷ 10,000 = 38%.", ["plos26"], "M"),
+ ("متوسط عدد البكسلات لكل تاج زيتون: 1.8 في PlanetScope (3 م)، و0.17 في Sentinel-2 (10 م)، و0.02 في لاندسات 8 (30 م)؛ التاج لا يظهر منفردًا إلا بدقة أقل من 0.3 م، وبدقة 30 م يقع عدة أشجار في بكسل واحد.", "Mean pixel count per olive crown: 1.8 in PlanetScope (3 m), 0.17 in Sentinel-2 (10 m) and 0.02 in Landsat 8 (30 m); a crown is clearly seen alone only below 0.3 m, and at 30 m several trees fall in one pixel.", ["rsreview"], "M"),
+ ("لهذا فإن «بكسل التاج» بدقة 3 م خليط أيضًا في الأشجار الصغيرة والمتوسطة (التاج يغطي نحو بكسلين)، ولا يقترب من قيمة التاج النقي إلا في الأشجار الكبيرة.", "So the 3 m 'crown pixel' is also mixed for small and medium trees (a crown covers about two pixels), and approaches the pure-canopy value only on large trees.", ["rsreview"], "I"),
  ("الأشجار الناتجة من العقل تثمر بعد نحو 4 سنوات.", "Cutting-grown trees bear fruit after about four years.", ["ecolive"], "M"),
  ("مثال حساب: 400 شجرة/هكتار بتاج قطره 3 م (7.1 م²) = 400 × 7.1 ÷ 10000 = 28% تغطية؛ وبكسل 3 م (9 م²) متمركز على تاج قطره 3 م مغطى بنحو 79%.", "Worked example: 400 trees/ha with a 3 m crown (7.1 m²) = 400 × 7.1 ÷ 10,000 = 28% cover; a 3 m pixel (9 m²) centred on a 3 m crown is about 79% covered.", ["haifaguide"], "L"),
  ("في البساتين التقليدية الواسعة تكون التغطية أقل من نطاق الفئة؛ يُعدَّل النطاق بالمعادلة باستخدام التغطية الفعلية للقطعة.", "In wide traditional orchards cover is below the class range; adjust the band with the equation using the block's actual cover.", ["gutman"], "I"),
@@ -178,7 +181,9 @@ table(["المؤشر", "الصيغة", "المدى", "10 م (Sentinel-2)", "3 م
        for a, f, r, ya, ye, pa, pe, ua, ue in SAT])
 facts([
  ("CWSI في AgriPulse مبسط بحدود ثابتة من الأدبيات وغير معاير للمحاصيل المصرية؛ يُقرأ كإشارة نسبية عبر الزمن لا كحد مطلق.", "AgriPulse's CWSI is simplified with fixed literature bounds and not calibrated for Egyptian crops; read it as a relative signal over time, not an absolute threshold.", ["ap_idx"], "H"),
- ("في الزيتون، CWSI المحسوب من صور حرارية عالية الدقة للأشجار جيدة الري والمعرضة للعجز ارتبط بجهد ماء الأشجار المقاس.", "In olive, CWSI calculated from high-resolution thermal imagery for well-irrigated and deficit trees correlated with the trees' measured water potential.", ["berni"], "L"),
+ ("في الزيتون (قرطبة)، CWSI المحسوب من صور حرارية بدقة 40 سم ارتبط بجهد ماء الأوراق (R² = 0.82) وبتوصيل المجموع الخضري (R² = 0.91)؛ وخط الأساس بلا إجهاد: Tc − Ta = −0.35 × VPD + 2.08، أي أن فرق حرارة التاج عن الهواء في الزيتون جيد الري يتغير أقل من 1.5 درجة عبر مدى واسع من عجز ضغط البخار.", "In olive (Córdoba), CWSI from 40 cm thermal imagery correlated with leaf water potential (R² = 0.82) and canopy conductance (R² = 0.91); the non-water-stressed baseline was Tc − Ta = −0.35 × VPD + 2.08, so the canopy–air temperature difference of well-irrigated olive varies by less than 1.5 K over a wide range of vapour pressure deficit.", ["berni"], "M"),
+ ("لأن خط أساس الزيتون صغير الميل، فإن حدودًا ثابتة لـCWSI مأخوذة من محاصيل أخرى قد لا تناسب الزيتون؛ ويحتاج CWSI بدقة لاندسات (30 م) فصل حرارة التاج عن التربة، وهو ما يتعذر عند تغطية منخفضة.", "Because the olive baseline has such a small slope, fixed CWSI bounds taken from other crops may not suit olive; and CWSI at Landsat resolution (30 m) needs crown temperature separated from soil, which is not possible at low cover.", ["berni", "ap_idx"], "I"),
+ ("في الأدبيات، تنبأ CWSI في الزيتون بالمحتوى المائي النسبي وجهد ماء الساق والتوصيل الثغري (R² = 0.80 و0.61 و0.72).", "In the literature, olive CWSI predicted relative water content, stem water potential and stomatal conductance (R² = 0.80, 0.61 and 0.72).", ["rsreview"], "M"),
  ("NDVI وGNDVI وNDRE كانت أقوى المؤشرات ارتباطًا بجهد ماء الساق في الزيتون.", "NDVI, GNDVI and NDRE correlated most strongly with stem water potential in olive.", ["ystem"], "L"),
 ])
 
@@ -262,7 +267,11 @@ note("مثال الحساب (NDVI، شجرة متوسطة، 10 م): التربة
      "Worked example (NDVI, medium tree, 10 m): soil 0.10 and canopy 0.80; lower limit 0.10 + 0.15 × 0.70 = 0.21, upper 0.10 + 0.40 × 0.70 = 0.38. 'Not available' = needs the SWIR band PlanetScope lacks; read it at 20 m from Sentinel-2.")
 facts([
  ("للمقارنة: دليل مؤشرات المانجو في AgriPulse بدقة 10 م: NDVI صغيرة 0.10–0.22، متوسطة 0.25–0.40، كبيرة 0.65–0.81؛ تاج المانجو أكثف من الزيتون فنطاق الكبيرة أعلى.", "For comparison, AgriPulse's mango index guide at 10 m: NDVI small 0.10–0.22, medium 0.25–0.40, large 0.65–0.81; the mango crown is denser than olive, so its large band is higher.", ["ap_mango"], "H"),
- ("في بستان زيتون سياجي فائق الكثافة (Sentinel-2، 10 م) كان NDVI صيفًا 0.28–0.36 في 2020 و0.39–0.41 في 2021، ومؤشر مساحة الأوراق 2.17–4.38.", "In a super-intensive hedgerow olive orchard (Sentinel-2, 10 m) summer NDVI was 0.28–0.36 in 2020 and 0.39–0.41 in 2021, with leaf area index 2.17–4.38.", ["cantini"], "L"),
+ ("مصر (الرجوة، البحيرة، 2022–2024): بيكوال عمره 7 سنوات، 5 × 6.5 م، أرض رملية طميية، ماء ري ملوحته 7.01 ديسيسيمنز/م: متوسط NDVI من Sentinel-2 = 0.30 ± 0.04 مع النقاطات المدمجة و0.24 ± 0.03 مع الفقاعات؛ وارتبط NDVI سلبيًا بمؤشر الملوحة (r = −0.405).", "Egypt (Regwa, El-Beheira, 2022–2024): seven-year-old Picual, 5 × 6.5 m, sandy loam, irrigation water 7.01 dS/m: mean Sentinel-2 NDVI 0.30 ± 0.04 with online drippers and 0.24 ± 0.03 with bubblers; NDVI correlated negatively with the salinity index (r = −0.405).", ["egs2"], "H"),
+ ("بستان سياجي فائق الكثافة بإيطاليا (Sentinel-2، 10 م): متوسط NDVI 0.28–0.81 خلال سنتين؛ صيفًا 0.28–0.36 (متوسط 0.31) في 2020 بعد التطويش والتقليم الجانبي في فبراير 2020، و0.39–0.41 (متوسط 0.40) في 2021؛ ومؤشر مساحة الأوراق 2.17 و3.36 و4.38 للأشجار منخفضة ومتوسطة وعالية الحيوية.", "Super-intensive hedgerow orchard in Italy (Sentinel-2, 10 m): mean NDVI 0.28–0.81 over two years; in summer 0.28–0.36 (mean 0.31) in 2020 after topping and hedging in February 2020, and 0.39–0.41 (mean 0.40) in 2021; leaf area index 2.17, 3.36 and 4.38 for low-, medium- and high-vigour trees.", ["cantini"], "M"),
+ ("بساتين تقليدية مطرية في إيبيريا (HLS، 30 م): SAVI بين 0.19 و0.34، وأعلاه في مارس (0.30) وأدناه في سبتمبر (0.24)؛ NDMI بين −0.125 و0.24، وموسميًا من −0.06 في يوليو إلى 0.12–0.14 في ديسمبر.", "Traditional rainfed orchards in Iberia (HLS, 30 m): SAVI 0.19–0.34, highest in March (0.30) and lowest in September (0.24); NDMI −0.125 to 0.24, seasonally from −0.06 in July to 0.12–0.14 in December.", ["iberia"], "M"),
+ ("في بستان تقليدي بإيطاليا كان التغير الموسمي في الغطاء يعود كله تقريبًا إلى الحشائش التي تجف صيفًا، بينما بقي غطاء أشجار الزيتون مرتفعًا ثابتًا؛ جذور الحشائش في أول 0.2–0.3 م وجذور الزيتون حتى 0.8–1.0 م.", "In a traditional grove in Italy the seasonal change in cover was almost all due to grass drying in summer, while olive-tree cover stayed high and steady; grass roots occupy the first 0.2–0.3 m and olive roots reach 0.8–1.0 m.", ["battista"], "M"),
+ ("التقليم الجائر (حتى 80% من التاج) في نهاية مارس خفّض قيم NDVI في الجزء المقلم من البستان نفسه.", "Heavy pruning (up to 80% of the crown) at the end of March lowered NDVI in the pruned part of the same grove.", ["battista"], "I"),
  ("في الشتاء والربيع قد ترفع الحشائش أو المحاصيل البينية بين الصفوف قيم الحيوية بدقة 10 م فوق النطاق دون علاقة بالأشجار؛ بكسل التاج بدقة 3 م لا يتأثر بذلك.", "In winter and spring, weeds or intercrops between rows can lift 10 m vigour values above the band with nothing to do with the trees; the 3 m crown pixel is not affected.", ["intercrop", "buonaurio", "cantini"], "I"),
 ])
 h3("s5-2", "5.2 المؤشرات الحرارية (لاندسات 30 م)", "5.2 Thermal indices (Landsat 30 m)")
@@ -322,12 +331,20 @@ def idx_table(code, ar, en, pats, refs, em=None, extra=None):
 
 EMD = {e[0]: e for e in EM}
 VREF = ["gddegypt", "ucpheno", "haifaguide"]
+def obs(vals):
+    return [((v, v, "fl", 1) if v else ("", "", "", 1)) for v in vals]
+OBS = {
+ "SAVI": [("مرصود: بساتين مطرية تقليدية، إيبيريا (HLS 30 م)", "Observed: rainfed traditional orchards, Iberia (HLS 30 m)", obs(["", "", "0.30", "", "", "", "", "", "0.24", "", "", ""]), ["iberia"], "M")],
+ "NDVI": [("مرصود: بيكوال 7 سنوات، البحيرة، مصر (متوسط الموسمين)", "Observed: 7-year Picual, El-Beheira, Egypt (two-season mean)", [("0.24–0.30 (حسب نظام الري)", "0.24–0.30 (by irrigation system)", "fl", 12)], ["egs2"], "H"),
+          ("مرصود: بستان سياجي، إيطاليا، صيفًا", "Observed: hedgerow orchard, Italy, summer", obs(["", "", "", "", "", "", "0.28–0.41", "0.28–0.41", "0.28–0.41", "", "", ""]), ["cantini"], "M")],
+}
 for code, ar, en in [("NDVI", "الغطاء النباتي", "vegetation"), ("EVI", "الغطاء النباتي المحسّن", "enhanced vegetation"),
                      ("SAVI", "المعدّل للتربة", "soil-adjusted"), ("MSAVI", "المعدّل لأثر التربة", "modified soil-adjusted"),
                      ("GNDVI", "الأخضر", "green"), ("NDRE", "الحافة الحمراء", "red edge")]:
-    idx_table(code, ar, en, VIG, VREF + (["alikaolin"] if code in ("NDVI", "GNDVI", "NDRE") else []), EMD[code])
+    idx_table(code, ar, en, VIG, VREF + (["alikaolin"] if code in ("NDVI", "GNDVI", "NDRE") else []), EMD[code], OBS.get(code))
 idx_table("NDWI", "الماء (McFeeters)", "water (McFeeters)", {k: inv(v) for k, v in VIG.items()}, VREF, EMD["NDWI"])
-idx_table("NDMI", "رطوبة الأوراق", "leaf moisture", {"L": WAT, "M": WAT, "S": WATS}, ["ecolive", "haifaguide", "iberia"], EMD["NDMI"])
+idx_table("NDMI", "رطوبة الأوراق", "leaf moisture", {"L": WAT, "M": WAT, "S": WATS}, ["ecolive", "haifaguide", "iberia"], EMD["NDMI"],
+          [("مرصود: بساتين مطرية تقليدية، إيبيريا (HLS 30 م، موسمي)", "Observed: rainfed traditional orchards, Iberia (HLS 30 m, seasonal)", obs(["", "", "", "", "", "", "−0.06", "", "", "", "", "0.12–0.14"]), ["iberia"], "M")])
 idx_table("MSI", "إجهاد الرطوبة", "moisture stress", {"L": inv(WAT), "M": inv(WAT), "S": inv(WATS)}, ["ecolive", "haifaguide"], EMD["MSI"])
 idx_table("BSI", "التربة العارية", "bare soil", {k: inv(v) for k, v in VIG.items()}, VREF + ["buonaurio"], EMD["BSI"])
 idx_table("LST", "حرارة السطح", "land surface temperature", {"L": LSTD, "M": LSTD, "S": LSTD}, ["ap_idx"], None,
@@ -385,6 +402,22 @@ matrix(MHEAD_AR, MHEAD_EN, [
  ("حرارة > 25 °م (الزيت)", "Heat > 25 °C (oil)", mark([6, 7, 8]), ["fruitgrowth"], "I"),
  ("بلل الأوراق (عين الطاووس)", "Leaf wetness (peacock spot)", mark([0, 1, 2, 3, 9, 10, 11]), ["buonaurio"], "M"),
  ("SPI-90 (أثر متأخر شهرين)", "SPI-90 (two-month lagged effect)", mark(list(range(12))), ["iberia"], "L"),
+])
+
+h3("s7-3", "7.3 القيم الجوية الشهرية في بستان زيتون مصري (الرجوة، البحيرة، 2022–2024)", "7.3 Monthly weather values at an Egyptian olive orchard (Regwa, El-Beheira, 2022–2024)")
+p("قيم شهرية لموسمي 2022–2023 و2023–2024 (المدى بين الموسمين) من بيانات ناسا اليومية المستخدمة في دراسة بستان البيكوال؛ المطر الشهري كان أقل من 1.2 مم/يوم في كل الأشهر. تُستخدم كمرجع لقراءة المؤشرات الجوية في AgriPulse لمناطق غرب الدلتا.",
+  "Monthly values for the 2022–2023 and 2023–2024 seasons (range between seasons) from the daily NASA data used in the Picual orchard study; rainfall was below 1.2 mm/day in every month. Use them as a reference for reading AgriPulse weather indices in West Delta areas.")
+matrix(MHEAD_AR, MHEAD_EN, [("مراحل نوع الزيت", "Oil-type phases", ph_cells(OIL), ["olive_manual"], "L")] + [
+ ("الحرارة الصغرى °م", "Min temperature °C", m(['5.2–8.2', '6.3–6.5', '6.8–10.5', '12.5–12.7', '15.9–16.4', '20.3–20.7', '20.6–22.1', '22.0–22.5', '20.9–21.9', '17.5–18.9', '13.1–14.7', '8.8–11.2']), ["egs2"], "H"),
+ ("الحرارة العظمى °م", "Max temperature °C", m(['16.5–20.3', '18.8–19.0', '20.6–25.3', '28.9–30.5', '32.7–33.0', '36.8–37.0', '37.8–39.9', '37.9–38.9', '36.2–37.3', '30.3–31.6', '24.9–27.3', '19.0–22.8']), ["egs2"], "H"),
+ ("الرطوبة النسبية %", "Relative humidity %", m(['65.2–68.8', '62.7–67.7', '48.5–62.0', '48.2–49.2', '44.9', '43.0–45.6', '44.2–47.0', '47.4–49.1', '47.8–51.0', '58.8–59.5', '60.9–63.1', '64.7–69.6']), ["egs2"], "H"),
+ ("سرعة الرياح م/ث", "Wind speed m/s", m(['2.2–2.5', '2.4–2.5', '2.9–3.0', '3.1–4.6', '3.3–5.4', '3.4–6.0', '3.3–5.6', '3.2–5.2', '3.1–4.8', '2.9–4.3', '2.3', '2.3–2.6']), ["egs2"], "H"),
+ ("الإشعاع W/m²", "Radiation W/m²", m(['73.4', '92.3', '113.9', '132.9–138.2', '146.7–152.6', '154.8–161.0', '154.0–160.2', '141.3–147.0', '123.5–128.5', '100.2–104.3', '74.4–85.7', '85.7']), ["egs2"], "H"),
+])
+facts([
+ ("الحرارة العظمى تجاوزت 25 °م من أبريل إلى أكتوبر (28.9–39.9 °م)، أي طوال نمو الثمرة وتراكم الزيت؛ والصغرى كانت 5.2–8.2 °م في يناير، فيتوفر جزء من البرودة اللازمة للتزهير.", "Maximum temperature exceeded 25 °C from April to October (28.9–39.9 °C), i.e. throughout fruit growth and oil accumulation; the minimum was 5.2–8.2 °C in January, giving part of the cold needed for flowering.", ["egs2", "fruitgrowth", "haberman"], "I"),
+ ("الرطوبة النسبية وقت التزهير (مارس–أبريل) كانت 48–62%، أقل من حد 80% الذي يسبب سقوط الأزهار.", "Relative humidity at flowering (March–April) was 48–62%, below the 80% limit that causes flower drop.", ["egs2", "haifaguide"], "I"),
+ ("الاحتياج المائي في الدراسة = ET₀ × Kc × Kr ÷ كفاءة الري، حيث Kr = التغطية + 0.15 × (1 − التغطية)؛ وهي الصيغة نفسها التي تربط حجم الشجرة بالمؤشرات الجوية.", "The study's water need = ET₀ × Kc × Kr ÷ irrigation efficiency, with Kr = cover + 0.15 × (1 − cover); the same formula links tree size to the weather indices.", ["egs2"], "H"),
 ])
 
 # ===================================================================== 8 phase by phase
@@ -451,10 +484,11 @@ facts([
 # ===================================================================== 10 gaps
 h2("s10", "10. الفجوات وحدود التقرير", "10. Gaps and Limits of This Report")
 gaps([
- ("لا توجد قيم منشورة لمؤشرات الأقمار الصناعية للزيتون في مصر حسب حجم الشجرة أو الشهر.", "No published satellite index values for olive in Egypt by tree size or month."),
+ ("القيمة المصرية الوحيدة المنشورة: NDVI من Sentinel-2 لبيكوال عمره 7 سنوات في البحيرة (0.24–0.30)؛ لا توجد قيم مصرية حسب الحجم أو الشهر أو لبقية المؤشرات.", "The only published Egyptian value: Sentinel-2 NDVI for 7-year-old Picual in El-Beheira (0.24–0.30); there are no Egyptian values by size or month, or for the other indices."),
  ("لا توجد قيم منشورة تفرّق بين أصناف الزيتون أو بين سنة الحمل وسنة الراحة.", "No published values separating olive varieties, or ON and OFF years."),
  ("لا توجد دراسة على الزيتون بصور PlanetScope بدقة 3 م.", "No study of olive with 3 m PlanetScope imagery."),
  ("حدود CWSI الرقمية للزيتون غير منشورة في المقتطفات المتاحة؛ وCWSI في AgriPulse غير معاير.", "Numeric CWSI thresholds for olive are not given in the excerpts available, and AgriPulse's CWSI is uncalibrated."),
  ("قيم الأطراف لغير NDVI ونطاقات LST استنتاج خبير يحتاج تحققًا حقليًا.", "End-members other than NDVI, and the LST bands, are expert inference that needs field checking."),
- ("عدد من المصادر قُرئ من مقتطفات بحث فقط (Cantini 2023، PLOS One 2026، Berni 2009، الدراسة الإيبيرية، دراسة صقلية)؛ رفع ملفاتها يرفع درجة الثقة.", "Several sources were read from search excerpts only (Cantini 2023, PLOS One 2026, Berni 2009, the Iberian study, the Sicilian study); uploading their files would raise confidence."),
+ ("قُرئت من مقتطفات فقط: دراسة صقلية لنسبة الغطاء، دراسة جامعة خاين، دراستا الأحساء (Chouari وAldakheel)، دراسة جهد ماء الساق 2024؛ أما Cantini وGristina وCrespo وBerni وBattista وAbuarab وMarques فقُرئت كاملة.", "Read from excerpts only: the Sicilian fraction-cover study, the University of Jaén study, the two Al-Ahsa studies (Chouari, Aldakheel) and the 2024 stem-water-potential study; Cantini, Gristina, Crespo, Berni, Battista, Abuarab and Marques were read in full."),
+ ("حدود CWSI بالقياس على محاصيل أخرى قد لا تناسب الزيتون لأن خط أساسه منخفض الميل؛ يلزم خط أساس محلي.", "CWSI limits borrowed from other crops may not suit olive because its baseline has a low slope; a local baseline is needed."),
 ])

@@ -1468,3 +1468,89 @@ Full texts to request from the user:
   - fruit-set figures for oil cultivars;
   - chilling need of Egyptian cultivars;
   - timing of fruit thinning in an ON year.
+
+---
+
+## Part 9 — Olive index calendar (AgriPulse indices × phenology), 9 December 2026
+
+Output: `olive-index-calendar.html`, built by `generator/idx_build.py`, `idx_content.py` and `idx_sources.py`. Published at https://claude.ai/artifact/15GG5NknJFqy5eiwsvwnTT.
+
+### AgriPulse review (step 1)
+
+**Satellite indices (13).** Source: `indices/computation.py`.
+
+| Source data | Indices |
+|---|---|
+| Sentinel-2 | NDVI, NDWI (McFeeters), EVI, SAVI, NDRE, GNDVI, NDMI, BSI, MSI, MSAVI |
+| Landsat thermal | LST, CWSI (simplified, uncalibrated), SMI |
+
+**Weather indices (12).** Sources: migrations 0037, 0049, 0062 and 0065.
+- temperature, radiation, wind, humidity, rainfall
+- evapotranspiration (ET₀), evaporation_coeff, rain_et_balance
+- leaf_wetness, frost_risk, heat_stress (THI), drought_spi
+
+**Derived signals.** gdd_base10 and gdd_base15, cumulative GDD (base 10, calendar year), and 7- and 30-day rainfall.
+
+**Trend rule.** A 30-day delta inside ±0.02 reads as "stable" (`trends.py`).
+
+**Olive in the catalogue.** NDVI and NDRE only, with no stages, size classes, bands or decision trees.
+
+### Method used for the bands
+- Two-end-member linear mixing (Gutman & Ignatov 1998): index = soil + cover × (canopy − soil).
+- End-members are set by expert inference.
+  - NDVI uses sourced values: soil 0.05–0.15 (Al-Ahsa); olive canopy 0.75–0.85 (Jaén 0.55–0.81; Cantini).
+- Cover by size and resolution, also expert inference:
+
+| Size | 10 m block | 3 m crown pixel |
+|---|---|---|
+| Small | 5–15% | 10–35% |
+| Medium | 15–40% | 40–90% |
+| Large | 35–60% | 85–100% |
+
+- The 3 m block mean equals the 10 m block mean, because mixing is linear.
+- PlanetScope has no SWIR or thermal bands. So NDMI, MSI, BSI, LST, CWSI and SMI are not available at 3 m.
+
+### Documents uploaded and read in full (this batch)
+
+**Cantini et al. 2023**, Smart Agric. Technol. 5:100267
+- Hedgerow orchard, Sentinel-2 at 10 m.
+- Mean NDVI 0.28–0.81 over two years.
+- Summer: 0.28–0.36 in 2020 (after topping and hedging in February), 0.39–0.41 in 2021.
+- Leaf area index (LAI): 2.17 / 3.36 / 4.38 for low / medium / high vigour.
+
+**Crespo et al. 2025**, Sensors 25:1894 (Iberian rainfed orchards, HLS at 30 m)
+- SAVI 0.19–0.34: about 0.30 in March, about 0.24 in September.
+- NDMI −0.125 to 0.24: −0.06 in July, 0.12–0.14 in December.
+- Vegetation lags drought by about 2 months.
+- Includes SAVI and NDMI class tables.
+
+**Berni et al. 2009**, RSE 113:2380 (olive, Córdoba)
+- CWSI against leaf water potential: R² 0.82. Against canopy conductance: R² 0.91.
+- Non-water-stressed baseline: Tc − Ta = −0.35·VPD + 2.08.
+- Tc − Ta varies by less than 1.5 K across the VPD range.
+
+**Battista et al. 2023**, EJRS 56:2194553
+- Used the Gutman–Ignatov fractional-cover equation with Sentinel-2 NDVI in a 5 × 5 m olive grove.
+- Seasonal change in cover came from grass; tree cover stayed steady.
+- Rooting depth: grass 0.2–0.3 m, olive 0.8–1.0 m.
+
+**Abuarab et al. 2026**, Irrig. Sci. 44:43 (Egypt)
+- Regwa, El-Beheira; Picual, 7 years old, 5 × 6.5 m.
+- Irrigation water at 7.01 dS/m.
+- Sentinel-2 NDVI 0.30 ± 0.04 (online drippers) and 0.24 ± 0.03 (bubblers).
+- NDVI against the salinity index: r = −0.405.
+- Gives monthly Tmin, Tmax, RH, wind and radiation for 2022–2024.
+- Kr = GC + 0.15(1 − GC).
+
+**Gristina et al. 2026**, PLoS One 21:e0346675 (Sicily)
+- Super-high-density orchard: 2,024 trees/ha, 6 years old.
+- 1.90 m² covered ground per tree, so about 38% cover.
+
+**Marques et al. 2024**, Remote Sens. 16:1324 (review)
+- Pixels per crown: PlanetScope 1.8, Sentinel-2 0.17, Landsat 8 0.02.
+- CWSI predicts RWC, Ψstem and gs with R² 0.80, 0.61 and 0.72.
+
+### Checks against measurements
+- **Egypt:** 7-year-old Picual NDVI 0.24–0.30 falls inside the medium 10 m band (0.21–0.38).
+- **Italy:** hedgerow orchard summer NDVI 0.28–0.41 falls between the medium and large 10 m bands.
+- **Iberia:** SAVI 0.19–0.34 sits between the medium and large 10 m SAVI bands (0.15–0.40).
