@@ -1351,3 +1351,120 @@ Full texts to request from the user:
 - Haberman 2017 (doi 10.1111/pce.12922)
 - Rallo & Fernández-Escobar 1985 (journals.ashs.org/downloadpdf/view/journals/jashs/110/2/article-p303.pdf)
 - EKB article 237173
+
+---
+
+## Part 8 — Batch of 10 uploaded documents (9 December 2026), all read in full
+
+### Documents and what they contain
+
+| # | Document | Content used | Confidence |
+|---|---|---|---|
+| 1 | **Hegazi & Shaban (2005)**, J. Agric. Sci. Mansoura Univ. 30(3):1507–1525. Six table cultivars at Wadi El-Faregh, sandy soil, 8-year-old trees at 5×5 m, seasons 2002–2003. URL: [jpp.journals.ekb.eg/article_237173](https://jpp.journals.ekb.eg/article_237173.html) | Stage dates and other data (see list below) | **H** (Egypt, full text) |
+| 2 | **Sanz-Cortés et al. (2002)**, Ann. Appl. Biol. 140:151–157. Full BBCH scale | Codes listed below | H |
+| 3 | **Haberman et al. (2017)**, Plant Cell Environ. 40:1263–1280. cv. Barnea, Israel | FT genes, cold and fruit-load findings (see list below) | M |
+| 4 | **Rallo & Fernández-Escobar (1985)**, JASHS 110:303–308. Six Spanish cultivars | Fruit-set and drop findings (see list below) | M |
+| 5 | **Rapoport & Rallo (1991)**, JASHS 116:720–723. Manzanillo, Córdoba | Abscission timing (see list below) | M |
+| 6 | **Faber (2013)**, UC ANR Topics in Subtropics, "Olive tree phenology". Manzanillo, California | Alternate-bearing data (see list below) | M |
+| 7 | **Fahadi Hoveizeh et al. (2023)**, Plants 12:2737. Kermanshah, Iran; 8 cultivars, 7 harvest dates from 20 July to 21 October | Fruit growth, oil accumulation and heat effects (see list below) | M |
+| 8 | **Rosati, Lodolini & Famiani (2023)**, Front. Plant Sci. 14:1276178. Only the corrigendum (16:1556708) was uploaded: figure legends | Yield model: flowers (after pistil abortion) × fruit set × fruit weight, all limited by resources | M |
+| 9 | **Maniriho (2022)**, Adv. Hort. Sci. 36:53–62. Review | Flower and fruit-set figures (see list below) | M |
+| 10 | **Wikipedia "BBCH-scale (olive)"** | Same codes as #2; no longer cited because the primary source is now available | — |
+
+**#1 Hegazi & Shaban (2005), Egypt**
+- Stage dates by Julian day (converted to calendar dates in manual Section 7.2):
+  - 2002 bud break: 1–15 March.
+  - 2002 full bloom: 22 March–15 April.
+  - 2003 full bloom: 20 April–7 May.
+  - Kalamata was latest; Eggizi Balady was earliest in 2002.
+- Stage definitions: start of flowering = 25% open; full bloom = 50–70% open; end of flowering = 25% of flowers set.
+- Growing degree days (GDD), base 15 °C:
+  - From bud break to full bloom: 70–105 in 2002 and 113–169 in 2003.
+  - Cited from Hegazi 2001: 250.89, 280.59 and 261.69 for Picual, Manzanillo and Eggizi Shami.
+- Perfect flowers: 65–78% in 2002 and 19–95% in 2003.
+- Pollen germination: 50–71%; Dulci highest.
+- Fruit set (fruits per metre of shoot):
+  - Initial set at 21 days after full bloom, final set at 60 days.
+  - Dulci highest; Koprosi 7.5 in 2003.
+- Shoot growth: maximum 1 May–1 June; zero from September to November.
+- Fruit growth: continuous until harvest.
+- Oil content: Kalamata 38.1%, Koprosi 31.9%.
+
+**#2 Sanz-Cortés et al. (2002), BBCH scale**
+- Codes 00–09, 11–19, 31–37, 50–59 and 60–69 are all defined.
+- The original uses **53, not 52**, for "inflorescence buds open"; the manual is corrected.
+- Code 75 = stone becomes lignified. Code 79 = suitable for picking green.
+- The scale is EPPO-accepted and is used to time pruning, thinning and treatments.
+
+**#3 Haberman et al. (2017), Israel**
+- Inflorescence initiation: January–February. FT expression in leaves rises from December and peaks in late January.
+- Cold and flowering:
+  - 16/10 °C day/night: 86% of lateral buds flowered.
+  - Natural winter: 51%. 28/22 °C: 0%.
+  - Winter shortened from 15 December: 11% flowering, against 43% with a full winter.
+  - Induction may need at least 75 days below 15 °C.
+  - Cited from Hartmann 1957: a 15.5 °C greenhouse minimum gave no flowering.
+- Heavy fruit load harvested in November leaves no flowering the following year.
+- Fruit removal:
+  - Removal on 28 May: about 22% flowering on that branch.
+  - Removal on 8 July beat removal on 18 August.
+  - After late summer the effect is irreversible.
+- Other figures: 10–32 flowers per inflorescence; 0.1–0.7 fruit per inflorescence survive; ON/OFF difference up to 20 t/ha.
+
+**#4 Rallo & Fernández-Escobar (1985), Spain**
+- One abscission period, 5–6 weeks after full bloom. Fruit number is stable at full bloom + 21 days; fertile inflorescences keep falling until + 36 days.
+- Perfect flowers at full bloom: Manzanillo 32%, Picual 65%, Arbequina 86%. Retained to harvest: 5.6%, 6.0% and 9.6%.
+- The inflorescence works as a unit; flower thinning has no effect on fruit per inflorescence.
+- A good crop is about 1% of flowers. Shoot growth during the competition period may lower fruit set.
+
+**#5 Rapoport & Rallo (1991), Manzanillo, Córdoba**
+- Imperfect-flower drop peaks at full bloom + 8 days.
+- Perfect-flower and fruit drop peaks at + 13 to 15 days, and runs from + 10 to + 25.
+- Fertilised share of abscised ovaries: 22% → 62%. About one-third of embryo sacs are undeveloped.
+- 95–98% of ovaries abscise. Final fruit count is set in 5–7 weeks.
+
+**#6 Faber (2013), Manzanillo, California**
+- Nodes formed July–September: OFF 3.3, against 0.7 and 0.6 on ON trees.
+- Inflorescences per shoot: 9.3 / 2.8 / 0.6.
+- Pistil abortion happens 8–10 weeks before bloom. Bearing shoots on ON trees had 0% perfect flowers.
+- Shoot growth stops September–October, is minimal October–February and speeds up February–April.
+- Flower buds form in late summer or early autumn.
+
+**#7 Fahadi Hoveizeh et al. (2023), Iran**
+- Double sigmoid growth. Fruit weight holds steady at pit hardening. Oil forms after pit hardening, over about 8 weeks.
+- Above 25 °C, fruit weight and oil fall.
+- Oil rose from 1.7% to 11.6% of fresh weight, fastest after 20 September as temperature fell from 31 to 26 °C.
+
+**#9 Maniriho (2022), review**
+- 10–15% of flowers set fruit; 2–5% reach maturity.
+- Nitrogen raises bloom intensity but lowers fruit set.
+- Day/night temperatures of 30/20 °C impair fertilisation.
+- Sources differ on when flower differentiation starts (some say the end of autumn).
+
+### Corrections made to Edition 1.3 (now Edition 1.4)
+- **">98% of flowers do not set" was attributed to the UC blog, but the blog does not say it.** It is replaced by 95–98% of ovaries (Rapoport & Rallo, citing Lavee), 10–15% set and 2–5% mature (Maniriho), and 1% for a good crop (Rallo).
+- **"Pistil abortion from pre-bloom stress" was attributed to the UC blog.** The blog actually says abortion happens 8–10 weeks before bloom and is linked to fruit on the shoot. Stress and nutrition effects now cite Maniriho and Fahadi Hoveizeh.
+- **The "spring and autumn flushes" and "late-summer water boosts the autumn flush" claims were removed.** They came from a search extract and are not in any document read.
+- **Pit hardening "endocarp stops dividing" was removed.** It is replaced by BBCH 75 (stone lignifies and resists cutting).
+- **The source cited as "MDPI Plants 12:2737 fruit development" was really the Iranian harvest-time study.** Its citation is corrected.
+- **The "Egyptian GDD study, EKB 237173" is Hegazi & Shaban 2005.** The two entries are merged.
+- **BBCH code 52 is corrected to 53.**
+- **The AGRIS alternate-bearing record and the Wikipedia BBCH page were dropped as sources.** Primary full texts replace them.
+
+### Manual changes in Edition 1.4
+- New 7.2: Egyptian stage-date table (Wadi El-Faregh), plus GDD, perfect-flower, fruit-set and shoot-growth facts.
+- Phase sheets 7.4–7.12 rewritten from the full texts.
+- 7.13 alternate bearing and 7.14 monitoring recommendations expanded.
+- **Weekly plans (Section 13): six new recording tasks for all three types:**
+  - hours below 15 °C (November–February);
+  - bud-break date;
+  - flowering dates;
+  - initial fruit set at 21 days after full bloom;
+  - final fruit set at 60 days after full bloom;
+  - pit-hardening check.
+- **Gaps (Section 14) updated:**
+  - stage calendar for oil cultivars;
+  - pit-hardening date in Egypt;
+  - fruit-set figures for oil cultivars;
+  - chilling need of Egyptian cultivars;
+  - timing of fruit thinning in an ON year.

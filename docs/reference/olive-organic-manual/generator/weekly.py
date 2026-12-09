@@ -75,6 +75,19 @@ rule(rng(31, 39), (GREEN,), "الطور الثاني لنمو الثمرة يح�
 rule(rng(1, 52), ALL, "السجلات العضوية: تسجيل كل مدخل وسبب استخدامه (إثبات الحاجة) والعمليات على كل قطعة.",
      "Organic records: record every input, the reason for its use (proof of need) and the operations on each parcel.", ["eu848", "law12"], "H", S, "مع كل عملية", "With every operation")
 
+# Phenology recording (Section 7)
+rule(rng(1, 9) | rng(45, 52), ALL, "تسجيل عدد الساعات التي تقل فيها الحرارة عن 15 °م (من نوفمبر)، لأن تقصير الشتاء البارد خفض التزهير بشدة في التجارب (القسم 7.4).",
+     "Record the hours with temperatures below 15 °C (from November), because shortening the cold winter sharply cut flowering in trials (Section 7.4).", ["haberman"], "L", N, "غير مذكور في المصادر", "Not given in sources")
+rule(rng(9, 13), ALL, "تسجيل تاريخ تفتح البراعم (BBCH 01 و51) لكل صنف؛ في وادي الفارغ كان بين 1 و25 مارس.",
+     "Record the bud-break date (BBCH 01 and 51) for each variety; at Wadi El-Faregh it fell between 1 and 25 March.", ["gddegypt", "sanzcortes"], "L", N, "غير مذكور في المصادر", "Not given in sources")
+rule(rng(10, 20), ALL, "تسجيل تواريخ بداية التزهير والتزهير الكامل (BBCH 65) ونهاية التزهير لكل صنف؛ تاريخ التزهير الكامل مرجع حساب العقد وموعد الحصاد (القسم 7.6).",
+     "Record the dates of start of flowering, full bloom (BBCH 65) and end of flowering for each variety; the full-bloom date is the reference for fruit set and harvest date (Section 7.6).", ["gddegypt", "harvestdays", "sanzcortes"], "L", N, "غير مذكور في المصادر", "Not given in sources")
+rule(rng(14, 23), ALL, "قياس العقد الأولي: عدد الثمار لكل متر من الفرع بعد 21 يومًا من التزهير الكامل المسجل.",
+     "Measure initial fruit set: fruits per metre of shoot 21 days after the recorded full bloom.", ["gddegypt"], "L", S, "مرة واحدة، بعد 21 يومًا من التزهير الكامل", "Once, 21 days after full bloom")
+rule(rng(19, 28), ALL, "قياس العقد النهائي: عدد الثمار لكل متر من الفرع بعد 60 يومًا من التزهير الكامل المسجل.",
+     "Measure final fruit set: fruits per metre of shoot 60 days after the recorded full bloom.", ["gddegypt"], "L", S, "مرة واحدة، بعد 60 يومًا من التزهير الكامل", "Once, 60 days after full bloom")
+rule(rng(24, 30), ALL, "متابعة تصلّب النواة (BBCH 75: الثمرة نحو 50% من حجمها والنواة تقاوم القطع) لتحديد بداية توفير المياه وبرنامج ذبابة الزيتون.",
+     "Check pit hardening (BBCH 75: fruit about 50% of final size and stone resists cutting) to set the start of water saving and of the olive-fly programme.", ["sanzcortes", "ecolive"], "L", N, "غير مذكور في المصادر", "Not given in sources")
 # Pruning and sanitation
 rule(rng(1, 7), ALL, "التقليم الشتوي قبل منتصف فبراير (التقليم بين منتصف فبراير ونضج الثمار، عدا التطويش الخفيف، قد يقلل المحصول)؛ تجنّب التقليم الجائر للأشجار القديمة؛ تقليم سنوي لتحسين الإضاءة والتهوية وتقليل الرطوبة؛ الزيتون يحمل على نموات العام السابق.",
      "Winter pruning before mid-February (pruning between mid-February and fruit ripening, except light tipping, can reduce the crop); avoid heavy pruning of old trees; prune annually to improve light and aeration and reduce humidity; olive bears on the previous year's growth.", ["haifaguide", "moafeb", "buonaurio"], "M", N, "غير مذكور في المصادر", "Not given in sources")

@@ -13,7 +13,7 @@ import text2  # noqa: E402,F401  (imports sections 7-13 into text1.B)
 from text1 import B  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EDITION = "1.3"
+EDITION = "1.4"
 DATE = {"ar": "ديسمبر 2026", "en": "December 2026"}
 
 CSS = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
