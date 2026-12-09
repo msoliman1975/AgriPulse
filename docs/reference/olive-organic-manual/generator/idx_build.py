@@ -139,11 +139,11 @@ def render(lang):
     return toc, body
 
 HERO = {
- "ar": (f"تقويم مؤشرات · الإصدار {VERSION} · {DATE['ar']}", "مؤشرات AgriPulse وأطوار الزيتون",
+ "ar": (f"مرجع AgriPulse · الإصدار {VERSION} · {DATE['ar']}", "المؤشرات وأطوار فينولوجيا الزيتون",
         "العلاقة بين كل مؤشرات AgriPulse الزراعية والجوية وأطوار نمو الزيتون في مصر: نطاقات المؤشرات بدقة 10 م و3 م لكل حجم شجرة، والتقويم على مدار 12 شهرًا لكل الأصناف",
         [("المحصول", "زيتون (Olea europaea) — زيت، مائدة أخضر، مائدة أسود"), ("المؤشرات", "13 مؤشرًا من الأقمار الصناعية + 12 مؤشرًا جويًا"),
          ("الدقة المكانية", "10 م (Sentinel-2) · 3 م (PlanetScope) · 30 م حراري (لاندسات)"), ("المصادر", f"{len(ORDER)} مرجعًا مع روابط")], "درجة الثقة:"),
- "en": (f"Index calendar · Version {VERSION} · {DATE['en']}", "AgriPulse Indices and Olive Phenology",
+ "en": (f"AgriPulse reference · Version {VERSION} · {DATE['en']}", "Indices and Olive Phenology Stages",
         "How every AgriPulse agricultural and weather index relates to olive growth stages in Egypt: index bands at 10 m and 3 m for each tree size, and the 12-month calendar for all varieties",
         [("Crop", "Olive (Olea europaea) — oil, green table, black table"), ("Indices", "13 satellite indices + 12 weather indices"),
          ("Resolution", "10 m (Sentinel-2) · 3 m (PlanetScope) · 30 m thermal (Landsat)"), ("Sources", f"{len(ORDER)} linked references")], "Confidence:"),
@@ -162,11 +162,11 @@ def main(out):
                      f'<div class="layout"><nav class="toc" aria-label="{L[lang]["toc"]}"><details open><summary>{L[lang]["toc"]}</summary><ol>{"".join(toc)}</ol></details></nav>'
                      f'<main>{"".join(body)}</main></div></div>')
     page = ('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Olive Index Calendar</title><meta name="claude:search" content="Bilingual Arabic and English reference linking satellite and weather indices to olive growth stages. Tables give expected index bands for small, medium and large trees at 10 m and 3 m resolution, and colour-coded 12-month calendars by variety, index and weather threshold, with sources and confidence badges. Also called an olive remote-sensing phenology calendar or index band guide.">'
+            '<title>Indices and Olive Phenology Stages</title><meta name="claude:search" content="Bilingual Arabic and English reference linking satellite and weather indices to olive growth stages. Tables give expected index bands for small, medium and large trees at 10 m and 3 m resolution, and colour-coded 12-month calendars by variety, index and weather threshold, with sources and confidence badges. Also called an olive remote-sensing phenology calendar or index band guide.">'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">'
             f'<style>{CSS}</style></head><body>'
-            '<div class="bar"><span class="brand">مؤشرات الزيتون · Olive Index Calendar</span><div class="switch" role="group" aria-label="Language / اللغة">'
+            '<div class="bar"><span class="brand">المؤشرات وأطوار فينولوجيا الزيتون · Indices and Olive Phenology Stages</span><div class="switch" role="group" aria-label="Language / اللغة">'
             '<button type="button" id="btn-ar" data-l="ar" aria-pressed="true">العربية</button><button type="button" id="btn-en" data-l="en" aria-pressed="false">English</button></div></div>'
             + "".join(parts) + f"<script>{JS}</script></body></html>")
     with open(out, "w", encoding="utf-8") as f:
