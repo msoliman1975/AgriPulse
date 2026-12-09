@@ -13,8 +13,8 @@ import text2  # noqa: E402,F401  (imports sections 7-13 into text1.B)
 from text1 import B  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EDITION = "1.2"
-DATE = {"ar": "نوفمبر 2026", "en": "November 2026"}
+EDITION = "1.3"
+DATE = {"ar": "ديسمبر 2026", "en": "December 2026"}
 
 CSS = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
 CSS = (CSS.replace("--palm:#2A6440", "--palm:#4F6B22").replace("--palm-soft:#E3EEE4", "--palm-soft:#E8EEDB")
@@ -54,12 +54,12 @@ L = {
             toc="جدول المحتويات", task="المهمة", how="عدد مرات التنفيذ:", source="المصدر",
             freq={"S": "مذكور في المصدر", "D": "حدده المعدّ من توقيت المصدر", "N": "غير مذكور في المصادر"},
             week="الأسبوع", dates="التواريخ التقريبية", phase="المرحلة", tasks="المهام (مع المصدر ودرجة الثقة)",
-            allph="كل المراحل", filt="تصفية حسب المرحلة", refs_h="14. المراجع العلمية (مع الروابط التشعبية)", none="—"),
+            allph="كل المراحل", filt="تصفية حسب المرحلة", refs_h="15. المراجع العلمية (مع الروابط التشعبية)", none="—"),
  "en": dict(conf={"H": "High", "M": "Medium", "L": "Low"}, no="No.", info="Information", src="Source", cf="Confidence",
             toc="Table of Contents", task="Task", how="How often:", source="Source",
             freq={"S": "stated in source", "D": "set by compiler from source timing", "N": "not given in sources"},
             week="Week", dates="Approx. dates", phase="Phase / stage", tasks="Tasks (with source and confidence)",
-            allph="All phases", filt="Filter by phase", refs_h="14. Scientific References (with hyperlinks)", none="—"),
+            allph="All phases", filt="Filter by phase", refs_h="15. Scientific References (with hyperlinks)", none="—"),
 }
 
 def badge(lang, c):
@@ -135,11 +135,11 @@ def render(lang):
 
 HERO = {
  "ar": (f"دليل تشغيلي · الإصدار {EDITION} · {DATE['ar']}", "دليل الإنتاج العضوي للزيتون في مصر",
-        "منهجية التشغيل ومراحل الموسم وأطواره، أصناف مصر والشرق الأوسط، خطط عمل أسبوعية لكل نوع، ورعاية الشتلات حتى الإثمار",
+        "منهجية التشغيل ومراحل الموسم وأطواره، فينولوجيا الزيتون، أصناف مصر والشرق الأوسط، خطط عمل أسبوعية لكل نوع، ورعاية الشتلات حتى الإثمار",
         [("الموقع", "مصر — الساحل الشمالي، سيناء، غرب الدلتا، الفيوم، الواحات"), ("الأنواع", "زيتون زيت · مائدة أخضر · مائدة أسود"),
          ("النظام", "إنتاج عضوي — القانون 12 لسنة 2020"), ("المصادر", f"{len(ORDER)} مرجعًا مع روابط")], "درجة الثقة:", "تعريف المستويات"),
  "en": (f"Operating manual · Edition {EDITION} · {DATE['en']}", "Organic Olive Production Manual for Egypt",
-        "Operating method, season phases and stages, varieties of Egypt and the Middle East, weekly work plans per type, and seedling care to fruiting",
+        "Operating method, season phases and stages, olive phenology, varieties of Egypt and the Middle East, weekly work plans per type, and seedling care to fruiting",
         [("Location", "Egypt — North Coast, Sinai, West Delta, Fayoum, oases"), ("Types", "Oil · green table · black table"),
          ("System", "Organic — Egyptian Law 12/2020"), ("Sources", f"{len(ORDER)} linked references")], "Confidence:", "What the levels mean"),
 }

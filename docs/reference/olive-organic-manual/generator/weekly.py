@@ -1,4 +1,4 @@
-"""Section 12: weekly work plans (weeks 1-52) for bearing trees, one plan per olive type.
+"""Section 13: weekly work plans (weeks 1-52) for bearing trees, one plan per olive type.
 
 Each rule below is a sourced task with the weeks and types it applies to. Weeks are
 calendar weeks starting 1 January; when a source gives a month or growth stage, the
@@ -261,13 +261,13 @@ def tasks_for(t, w):
     return out
 
 TYPES = [
- (OIL, "12.2", "خطة زيتون الزيت (كرونايكي، بيكوال، كوراتينا، شملالي، المراقي، أربيكوينا)", "Plan for oil olives (Koroneiki, Picual, Coratina, Chemlali, Maraki, Arbequina)"),
- (GREEN, "12.3", "خطة زيتون المائدة الأخضر (عجيزي شامي، عجيزي عقصي، تفاحي، منزانيللو، حامض)", "Plan for green table olives (Aggezi Shami, Aggezi Akse, Toffahi, Manzanillo, Hamed)"),
- (BLACK, "12.4", "خطة زيتون المائدة الأسود (كالاماتا، منزانيللو، حامض)", "Plan for black table olives (Kalamata, Manzanillo, Hamed)"),
+ (OIL, "13.2", "خطة زيتون الزيت (كرونايكي، بيكوال، كوراتينا، شملالي، المراقي، أربيكوينا)", "Plan for oil olives (Koroneiki, Picual, Coratina, Chemlali, Maraki, Arbequina)"),
+ (GREEN, "13.3", "خطة زيتون المائدة الأخضر (عجيزي شامي، عجيزي عقصي، تفاحي، منزانيللو، حامض)", "Plan for green table olives (Aggezi Shami, Aggezi Akse, Toffahi, Manzanillo, Hamed)"),
+ (BLACK, "13.4", "خطة زيتون المائدة الأسود (كالاماتا، منزانيللو، حامض)", "Plan for black table olives (Kalamata, Manzanillo, Hamed)"),
 ]
 
-h2("s12", "12. خطة العمل الزراعية الأسبوعية للأشجار المثمرة", "12. Weekly Agricultural Work Plan for Bearing Trees")
-h3("s12-1", "12.1 كيفية قراءة الخطط ومرجعها الزمني", "12.1 How to read the plans and their time reference")
+h2("s12", "13. خطة العمل الزراعية الأسبوعية للأشجار المثمرة", "13. Weekly Agricultural Work Plan for Bearing Trees")
+h3("s12-1", "13.1 كيفية قراءة الخطط ومرجعها الزمني", "13.1 How to read the plans and their time reference")
 p("الأسبوع 1 يبدأ في 1 يناير. لكل نوع زيتون خطة مستقلة لأن مراحل نمو الثمرة والحصاد والتصنيع تختلف (القسم 6.2)؛ الأسابيع 1–30 متشابهة بين الأنواع، والأسابيع 31–52 تختلف. لكل أسبوع المرحلة التشغيلية وقائمة مرقّمة بالمهام، ولكل مهمة المصدر ودرجة الثقة وعدد مرات التنفيذ. يمكن تصفية الجدول حسب المرحلة. المواعيد مرتبطة بشمال مصر (الساحل الشمالي، شمال سيناء، غرب الدلتا) حيث أُجريت أغلب الدراسات المذكورة.",
   "Week 1 starts on 1 January. Each olive type has its own plan because fruit development, harvest and processing differ (Section 6.2); weeks 1–30 are similar between types and weeks 31–52 differ. Each week shows its operating phase and a numbered task list, each task with its source, confidence level and how often it is done. The table can be filtered by phase. Timing refers to northern Egypt (North Coast, North Sinai, West Delta), where most of the cited studies were done.")
 table(["المرحلة", "زيتون الزيت", "مائدة أخضر", "مائدة أسود"], ["Phase", "Oil olives", "Green table", "Black table"], [

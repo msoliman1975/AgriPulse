@@ -1,21 +1,21 @@
-"""Section 8: new plantings, from planting to the onset of fruiting."""
+"""Section 9: new plantings, from planting to the onset of fruiting."""
 from text1 import B, h2, h3, p, note, facts, table
 
 def timeline(items): B.append(("timeline", items))
 S, D, N = "S", "D", "N"   # how-often source: stated / set by compiler from source timing / not given
 
-h2("s8", "8. الشتلات المزروعة حديثًا: العمليات والخطة حتى بداية الإثمار", "8. Newly Planted Seedlings: Operations and Plan to the Onset of Fruiting")
-h3("s8-1", "8.1 نطاق هذا القسم", "8.1 Scope of this section")
-p("يغطي هذا القسم الشتلة من التحضير قبل الزراعة حتى بداية الإثمار. يُكثّر الزيتون في مصر أساسًا بالعُقل المجذّرة (القسم 7.2)، ولذلك يتناول القسم الشتلة المجذّرة أو المطعومة الجاهزة للزراعة. الأرقام مأخوذة من المصادر، وما لا يوجد له رقم منشور مذكور في القسم 13.",
-  "This section covers the seedling from preparation before planting to the onset of fruiting. In Egypt olive is propagated mainly by rooted cuttings (Section 7.2), so the section deals with a rooted or grafted nursery plant ready for planting. Numbers are taken from the sources; where no published number exists this is listed in Section 13.")
-h3("s8-2", "8.2 الشتلة الجاهزة للزراعة", "8.2 Planting material ready for the field")
+h2("s8", "9. الشتلات المزروعة حديثًا: العمليات والخطة حتى بداية الإثمار", "9. Newly Planted Seedlings: Operations and Plan to the Onset of Fruiting")
+h3("s8-1", "9.1 نطاق هذا القسم", "9.1 Scope of this section")
+p("يغطي هذا القسم الشتلة من التحضير قبل الزراعة حتى بداية الإثمار. يُكثّر الزيتون في مصر أساسًا بالعُقل المجذّرة (القسم 8.2)، ولذلك يتناول القسم الشتلة المجذّرة أو المطعومة الجاهزة للزراعة. الأرقام مأخوذة من المصادر، وما لا يوجد له رقم منشور مذكور في القسم 14.",
+  "This section covers the seedling from preparation before planting to the onset of fruiting. In Egypt olive is propagated mainly by rooted cuttings (Section 8.2), so the section deals with a rooted or grafted nursery plant ready for planting. Numbers are taken from the sources; where no published number exists this is listed in Section 14.")
+h3("s8-2", "9.2 الشتلة الجاهزة للزراعة", "9.2 Planting material ready for the field")
 facts([
  ("تُستخدم مادة إكثار عضوية؛ والشتلات غير العضوية تحتاج إذنًا من جهة الرقابة قبل الزراعة، لموسم واحد، ولا تُعامل بمبيدات غير مسموحة.", "Organic planting material is used; non-organic plants need authorisation from the control body before planting, for one season at a time, and must not be treated with non-permitted products.", ["eu848"], "H"),
  ("تُفضّل شتلات منتَجة وفق نظام EPPO PM 4/17 المختبرة من الفيرتيسيليوم والزيليلا والفيروسات.", "Prefer plants produced under the EPPO PM 4/17 scheme, tested for Verticillium, Xylella and viruses.", ["eppo"], "M"),
  ("الأشجار الناتجة من العقل تثمر بعد نحو 4 سنوات؛ ويُغيّر الصنف بالتطعيم القلفي أو التطعيم العلوي.", "Cutting-grown trees bear fruit in about four years; the cultivar can be changed by bark grafting or top-working.", ["haifaguide"], "M"),
  ("بداية الحمل: التفاحي مبكر، والعجيزي الشامي والحامض وسط.", "Start of bearing: Toffahi is early; Aggezi Shami and Hamed are intermediate.", ["ioc2012", "iocaggezi"], "H"),
 ])
-h3("s8-3", "8.3 الري والتسميد للشتلة الصغيرة", "8.3 Irrigation and nutrition of the young tree")
+h3("s8-3", "9.3 الري والتسميد للشتلة الصغيرة", "9.3 Irrigation and nutrition of the young tree")
 facts([
  ("يُروى بالماء فقط في أول أسبوع أو أسبوعين، ثم يُضاف السماد مع كل رية بنسبة نيتروجين:بوتاسيوم 1:1 بعد ظهور علامات تأسيس الشتلة.", "Irrigate with water only for the first one or two weeks, then apply fertiliser with every irrigation at an N:K ratio of 1:1 once the trees show signs of establishment.", ["haifaprog"], "M"),
  ("معدل النيتروجين للبساتين الحديثة: 1 جم نيتروجين للشجرة يوميًا لكل سنة من عمرها.", "Nitrogen rate for young orchards: 1 g N per tree per day for every year of age.", ["haifaprog"], "M"),
@@ -43,14 +43,14 @@ table(["عمر البستان (سنة)", "نيتروجين (كجم/هكتار)",
 ])
 note("الجدول: احتياج البستان غير المثمر من النيتروجين والبوتاسيوم (500 شجرة/هكتار، تربة خفيفة إلى متوسطة)؛ الفوسفور حسب تحليل الأوراق من السنة الثالثة. يُعطى من مصادر عضوية مسموحة.", "Table: nitrogen and potassium needs of a non-bearing orchard (500 trees/ha, light to medium soil); phosphorus by leaf analysis from the third year. Supply from permitted organic sources.")
 
-h3("s8-4", "8.4 حماية الشتلة الصغيرة", "8.4 Protection of the young tree")
+h3("s8-4", "9.4 حماية الشتلة الصغيرة", "9.4 Protection of the young tree")
 facts([
  ("دودة الياسمين آفة أولية في المشاتل والزراعات الحديثة المروية؛ تُعالج عند إصابة أكثر من 5% من الأشجار في الربيع.", "Jasmine moth is a primary pest of nurseries and young irrigated plantings; treat when more than 5% of trees are infested in spring.", ["palpitamd", "palpitathr"], "M"),
  ("حلم براعم الزيتون مدمر للشجيرات والأشجار الصغيرة؛ تُستخدم إطلاقات المفترس Neoseiulus barkeri ضد الأكاروسات الدودية على الشتلات.", "Olive bud mite is destructive on shrubs and young trees; releases of the predator Neoseiulus barkeri are used against eriophyid mites on seedlings.", ["mites"], "M"),
  ("أعفان الجذور والذبول في الشتلات والبساتين الحديثة: حمض الهيوميك 2.5 جم/لتر رشًا للتربة أعطى أعلى حماية وزاد ارتفاع النبات وعدد الأوراق والوزن.", "Root rot and wilt in transplants and new orchards: humic acid at 2.5 g/L as a soil drench gave the best protection and increased plant height, leaf number and weight.", ["elmorsi"], "H"),
  ("النيماتودا على الشتلات: حمض الهيوميك أعطى أعلى وزن طازج للنبات (403.8%) في الصوبة.", "Nematodes on seedlings: humic acid gave the highest plant fresh weight (403.8%) in the greenhouse.", ["hammad"], "H"),
 ])
-h3("s8-plan", "8.5 الخطة الزمنية من التحضير حتى بداية الإثمار", "8.5 Time plan from preparation to the onset of fruiting")
+h3("s8-plan", "9.5 الخطة الزمنية من التحضير حتى بداية الإثمار", "9.5 Time plan from preparation to the onset of fruiting")
 note("لكل مهمة سطر «عدد مرات التنفيذ» يبيّن مصدر الرقم (القسم 2.3).", "Each task has a 'How often' line stating where the number comes from (Section 2.3).")
 timeline([
  ("قبل الزراعة بسنة أو أكثر", "One year or more before planting", "التسجيل والتحليل", "Registration and analysis", [
@@ -100,13 +100,13 @@ timeline([
  ("السنة الثالثة", "Year 3", "الانتقال للحمل", "Transition to bearing", [
    ("سماد مسموح مع كل رية بمعدل 3 جم نيتروجين/شجرة/يوم.", "Permitted fertiliser with every irrigation at 3 g N/tree/day.", ["haifaprog"], "M", S, "مع كل رية", "With every irrigation"),
    ("التحول من النقاطات السطحية إلى الري تحت السطحي.", "Switch from surface drippers to subsurface drip.", ["haifaguide"], "M", S, "مرة واحدة", "Once"),
-   ("تكرار تحليل الأوراق كل 1–2 سنة في يوليو ومقارنته بالحدود المثلى (القسم 9.3)؛ بدء الفوسفور حسب التحليل.", "Repeat leaf analysis every 1–2 years in July against the optimum ranges (Section 9.3); start phosphorus according to the analysis.", ["haifaguide", "ecolive"], "M", S, "كل 1–2 سنة", "Every 1–2 years"),
+   ("تكرار تحليل الأوراق كل 1–2 سنة في يوليو ومقارنته بالحدود المثلى (القسم 10.3)؛ بدء الفوسفور حسب التحليل.", "Repeat leaf analysis every 1–2 years in July against the optimum ranges (Section 10.3); start phosphorus according to the analysis.", ["haifaguide", "ecolive"], "M", S, "كل 1–2 سنة", "Every 1–2 years"),
    ("الري حسب جدول السنة الثالثة (15–40 لتر/شجرة/يوم)، ثم السنة الرابعة (30–60 لتر/شجرة/يوم).", "Irrigate by the year-3 schedule (15–40 L per tree per day), then year 4 (30–60 L per tree per day).", ["haifaguide"], "M", S, "كل 3–7 أيام", "Every 3–7 days"),
    ("رشتا نحاس ضد السل البكتيري: مارس ونوفمبر.", "Two copper sprays against olive knot: March and November.", ["uccost"], "M", S, "مرتان في السنة", "Twice a year"),
    ("بدء برنامج ذبابة الزيتون مع ظهور الثمار (كاولين كل أسبوعين من 1 يونيو حتى الحصاد).", "Start the olive fly programme once fruit appears (kaolin every two weeks from 1 June to harvest).", ["alikaolin"], "H", S, "كل أسبوعين", "Every two weeks"),
  ]),
  ("بعد 3 سنوات من بدء التحول", "Three years after conversion started", "بداية الإثمار العضوي", "Onset of organic fruiting", [
-   ("أول حصاد يمكن بيعه عضويًا بعد اكتمال 3 سنوات من بدء التحول؛ والانتقال إلى الخطة الأسبوعية للأشجار المثمرة (القسم 12).", "The first harvest that can be sold as organic comes after 3 full years of conversion; move to the weekly plan for bearing trees (Section 12).", ["eu848", "codex"], "H", S, "مرة واحدة", "Once"),
+   ("أول حصاد يمكن بيعه عضويًا بعد اكتمال 3 سنوات من بدء التحول؛ والانتقال إلى الخطة الأسبوعية للأشجار المثمرة (القسم 13).", "The first harvest that can be sold as organic comes after 3 full years of conversion; move to the weekly plan for bearing trees (Section 13).", ["eu848", "codex"], "H", S, "مرة واحدة", "Once"),
    ("الأشجار الناتجة من العقل تبدأ الإثمار بعد نحو 4 سنوات.", "Cutting-grown trees start bearing in about four years.", ["haifaguide"], "M", S, "—", "—"),
    ("في تجربة الإسماعيلية سُجّل محصول الكرونايكي والكوراتينا والمراقي في السنتين الخامسة والسادسة بعد الزراعة: 1.87–2.37 طن/فدان (مكثف) و5.43–6.95 (فائق الكثافة).", "In the Ismailia trial, Koroneiki, Coratina and Maraki yields were recorded in the fifth and sixth years after planting: 1.87–2.37 t/feddan (intensive) and 5.43–6.95 (super-high-density).", ["ali2024"], "H", S, "—", "—"),
  ]),

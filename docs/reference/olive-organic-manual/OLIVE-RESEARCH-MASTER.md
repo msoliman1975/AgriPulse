@@ -1312,3 +1312,42 @@ Sources: EPPO PM 4/17; IOC germplasm-network and certification harmonisation; Eg
 | Ali et al. (2022), Assiut J. Agric. Sci. 53(4) | 7 cultivars at Wadi Sanour, Beni Suef; water 5.3 dS/m, SAR 12.3 | Aggezi Shami highest yield (23.4–43.1 kg/tree); Koroneiki and Coratina highest oil; Arbequina lowest; Coratina, Koroneiki, Picual and Aggezi Shami recommended for saline areas (now rated High) |
 | Shaheen, Mofeed & Abou El-Wafa (2015), Egypt. J. Hort. 42(2) | Flowering and optimum harvest of 5 cultivars, Cairo–Alexandria road | Flowering dates (15 Mar–27 Apr); harvest windows:<br>• Manzanillo 15 Sep–15 Oct<br>• Picual, Coratina, Koroneiki 15 Oct–15 Nov<br>• Arbequina 1–15 Nov<br>Days after full bloom; oil accumulates from September.<br>The oil plan's harvest phase moved to weeks 42–46, flowering to weeks 11–17, and Bt timing to weeks 10–11 and 18–19 |
 | Elwan (2001), Egypt. J. Agric. Res. 79(1) | Olive psyllid ecology, Al-Arish | One generation a year; eggs from November; nymph peak about mid-April; damage and Tunisian thresholds; optimum temperatures. Psyllid tasks upgraded to High |
+
+---
+
+## Part 7 — Phenology chapter (Edition 1.3, December 2026)
+
+New Section 7 "Olive Phenology: Growth Stages, Tree State, Actions and Results". Old sections 7–14 are renumbered 8–15.
+
+- 7.1 BBCH scale (Sanz-Cortés et al. 2002): codes 51–92 with descriptions.
+- 7.2 Annual calendar: the 9 operating phases mapped to BBCH stages, source timing and plan weeks per type.
+- 7.3–7.11 One sheet per phase: description and tree state, timing, changes inside the tree, needed actions (cross-referenced to sections 10–13), expected result, and risks.
+- 7.12 Shoot growth and alternate bearing.
+- 7.13 Source-based monitoring recommendations.
+
+New sources and what they support:
+
+| Source | Supports | Confidence and basis |
+|---|---|---|
+| Sanz-Cortés et al. 2002, Ann. Appl. Biol. 140:151 | BBCH codes | M (abstract and secondary tables) |
+| Wikipedia BBCH (olive) | Secondary copy of the code table | — |
+| Haberman et al. 2017, Plant Cell Environ. 40:1263 | FT genes; cold-dependent induction; heavy crop suppresses flowering | M |
+| UC ANR "Olive tree phenology" | Under 2% fruit set; flower types; pistil abortion; growth flushes | M |
+| AGRIS record on alternate bearing | Alternate-bearing mechanism; fruit thinning | M |
+| Rallo & Fernández-Escobar 1985, JASHS 110:303 | Single abscission period 5–6 weeks after full bloom | M |
+| Manzanillo abscission study 1991 | Drop peaks at 8 and 13–15 days after full bloom | M |
+| MDPI Plants 12:2737 | Double sigmoid growth; pit hardening; oil synthesis after pit hardening | M |
+| Konservolia AGRIS record | About 7 weeks from bud burst to full bloom | M |
+| EKB article 237173 | Full bloom = 50–70% open; GDD base 15 °C (Picual, Manzanillo, Aggezi Shami) | M |
+
+New gaps added to Section 14:
+- BBCH calendar per variety and region in Egypt.
+- Fruit-set and drop percentages, and GDD values.
+- BBCH codes for stages 0, 1 and 3.
+- Flower-induction timing under warm Egyptian winters.
+
+Full texts to request from the user:
+- Sanz-Cortés 2002 (doi 10.1111/j.1744-7348.2002.tb00167.x)
+- Haberman 2017 (doi 10.1111/pce.12922)
+- Rallo & Fernández-Escobar 1985 (journals.ashs.org/downloadpdf/view/journals/jashs/110/2/article-p303.pdf)
+- EKB article 237173
