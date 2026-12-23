@@ -11,8 +11,9 @@ import { Modal } from "@/components/Modal";
 import { PageHeader } from "@/components/PageHeader";
 import { Page } from "@/components/Page";
 import { Pill } from "@/components/Pill";
+import { StatusBanner } from "@/components/StatusBanner";
 import { Toolbar, ToolbarChips, type FilterValues } from "@/components/Toolbar";
-import { mapAsyncState, queryState } from "@/components/asyncState";
+import { mapAsyncState, queryState, resolveErrorMessage } from "@/components/asyncState";
 import { useCapability } from "@/rbac/useCapability";
 import {
   useArchiveDecisionTree,
@@ -99,9 +100,23 @@ export function DecisionTreeListPage(): ReactNode {
   const isFiltered =
     search.trim() !== "" || Object.values(filters).some((v) => (v?.length ?? 0) > 0);
 
+  const onOpenArchive = (tree: DecisionTree): void => {
+    // The last tree's failure must not greet the next one.
+    archive.reset();
+    setArchiveTarget(tree);
+  };
+
+  // Not while the request is in flight: the dialog is the only place its
+  // failure is shown.
+  const onCloseArchive = (): void => {
+    if (!archive.isPending) setArchiveTarget(null);
+  };
+
   const onConfirmArchive = (): void => {
     if (!archiveTarget) return;
-    archive.mutate({ code: archiveTarget.code }, { onSettled: () => setArchiveTarget(null) });
+    // Close on success only. Closing on failure too would read as "archived"
+    // about a tree that is still live.
+    archive.mutate({ code: archiveTarget.code }, { onSuccess: () => setArchiveTarget(null) });
   };
 
   return (
@@ -114,9 +129,7 @@ export function DecisionTreeListPage(): ReactNode {
             <LinkButton to="/decision-tree-traces" variant="secondary">
               {t("list.tracesButton")}
             </LinkButton>
-            {canManage ? (
-              <LinkButton to={`${base}/new`}>{t("list.newButton")}</LinkButton>
-            ) : null}
+            {canManage ? <LinkButton to={`${base}/new`}>{t("list.newButton")}</LinkButton> : null}
           </span>
         }
       />
@@ -125,6 +138,12 @@ export function DecisionTreeListPage(): ReactNode {
         <p className="text-xs text-ap-muted">
           {t("list.missingCapability", { capability: "decision_tree.manage" })}
         </p>
+      ) : null}
+
+      {restore.isError ? (
+        <StatusBanner kind="crit" detail={<bdi>{resolveErrorMessage(restore.error, "")}</bdi>}>
+          {t("list.row.restoreFailed", { code: restore.variables.code })}
+        </StatusBanner>
       ) : null}
 
       <Toolbar
@@ -256,7 +275,7 @@ export function DecisionTreeListPage(): ReactNode {
                       {restore.isPending ? t("list.row.restoring") : t("list.row.restore")}
                     </Button>
                   ) : (
-                    <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(tree)}>
+                    <Button size="sm" variant="ghost" onClick={() => onOpenArchive(tree)}>
                       {t("list.row.archive")}
                     </Button>
                   )}
@@ -274,9 +293,7 @@ export function DecisionTreeListPage(): ReactNode {
           <EmptyState
             message={t("list.empty")}
             action={
-              canManage ? (
-                <LinkButton to={`${base}/new`}>{t("list.newButton")}</LinkButton>
-              ) : null
+              canManage ? <LinkButton to={`${base}/new`}>{t("list.newButton")}</LinkButton> : null
             }
           />
         }
@@ -300,12 +317,7 @@ export function DecisionTreeListPage(): ReactNode {
       />
 
       {archiveTarget ? (
-        <Modal
-          open
-          onClose={() => setArchiveTarget(null)}
-          labelledBy="dt-archive-title"
-          className="max-w-md"
-        >
+        <Modal open onClose={onCloseArchive} labelledBy="dt-archive-title" className="max-w-md">
           <h2 id="dt-archive-title" className="text-base font-semibold text-ap-ink">
             {t("list.archiveConfirm.title")}
           </h2>
@@ -315,13 +327,20 @@ export function DecisionTreeListPage(): ReactNode {
             })}
           </p>
           {archive.isError ? (
-            <p className="mt-2 text-xs text-ap-crit">{t("list.archiveConfirm.failed")}</p>
+            <StatusBanner
+              kind="crit"
+              className="mt-3"
+              detail={<bdi>{resolveErrorMessage(archive.error, "")}</bdi>}
+            >
+              {t("list.archiveConfirm.failed")}
+            </StatusBanner>
           ) : null}
           <div className="mt-4 flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setArchiveTarget(null)}
-              className="rounded-md px-3 py-1.5 text-sm text-ap-muted"
+              onClick={onCloseArchive}
+              disabled={archive.isPending}
+              className="rounded-md px-3 py-1.5 text-sm text-ap-muted disabled:opacity-60"
             >
               {t("list.archiveConfirm.cancel")}
             </button>

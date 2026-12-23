@@ -67,6 +67,7 @@
       "archive": "Archive",
       "restore": "Restore",
       "restoring": "Restoring…",
+      "restoreFailed": "Could not restore {{code}}.",
       "archivedBadge": "archived"
     },
     "archiveConfirm": {
@@ -74,7 +75,7 @@
       "body": "\"{{name}}\" will be hidden from the catalog and will stop producing recommendations. You can restore it later from the Archived filter.",
       "confirm": "Archive",
       "cancel": "Cancel",
-      "failed": "Archive failed."
+      "failed": "Archive failed. The tree may still be running."
     },
     "clearFilters": "Clear filters",
     "tracesButton": "Evaluation traces"
