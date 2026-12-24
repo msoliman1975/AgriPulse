@@ -1,0 +1,265 @@
+{
+  "code": "olive_water_stress",
+  "name_en": "Olive — water stress",
+  "name_ar": "الزيتون — الإجهاد المائي",
+  "description_en": "Reads the 30-day fall in leaf water (NDMI) against the growth stage, because the same fall matters at fruit set and is normal before harvest.",
+  "description_ar": "تقرأ هبوط ماء الأوراق (NDMI) خلال 30 يومًا حسب مرحلة النمو، فالهبوط نفسه مهم عند العقد وطبيعي قبل الحصاد.",
+  "readiness_note_en": "Needs clear satellite images over 30 days, the growth stage, and whether water saving is planned at pit hardening.",
+  "readiness_note_ar": "تحتاج إلى صور فضائية صافية خلال 30 يومًا، ومرحلة النمو، وهل توفير المياه مخطط له عند تصلّب النواة.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_water_critical",
+  "registers": [
+    "olive_water_critical",
+    "olive_water_planned",
+    "olive_water_unplanned",
+    "olive_water_harvest"
+  ],
+  "nodes": {
+    "n_water_critical": {
+      "label_en": "Bud break to fruit set, or fruit growth: has NDMI fallen 0.04 or more in 30 days?",
+      "label_ar": "من تفتح البراعم إلى العقد أو أثناء نمو الثمرة: هل هبط NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break",
+                "flowering",
+                "fruit_set",
+                "fruit_growth_oil"
+              ]
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "delta"
+              },
+              "right": {
+                "source": "params",
+                "name": "ndmi_fall"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_water_critical",
+      "on_miss": "n_water_planned"
+    },
+    "r_water_critical": {
+      "label_en": "Leaf water falling in a critical period",
+      "label_ar": "ماء الأوراق يهبط في فترة حرجة",
+      "register": {
+        "code": "olive_water_critical",
+        "severity": "critical"
+      },
+      "next": "n_stop"
+    },
+    "n_water_planned": {
+      "label_en": "Pit hardening with planned water saving: has NDMI fallen 0.04 or more in 30 days?",
+      "label_ar": "تصلّب النواة مع توفير مياه مخطط له: هل هبط NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening"
+              ]
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "delta"
+              },
+              "right": {
+                "source": "params",
+                "name": "ndmi_fall"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "crop_attribute",
+                "code": "planned_deficit",
+                "key": "value"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_water_planned",
+      "on_miss": "n_water_unplanned"
+    },
+    "r_water_planned": {
+      "label_en": "Leaf water falling as planned",
+      "label_ar": "ماء الأوراق يهبط كما هو مخطط",
+      "register": {
+        "code": "olive_water_planned",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_water_unplanned": {
+      "label_en": "Pit hardening without planned water saving: has NDMI fallen 0.04 or more in 30 days?",
+      "label_ar": "تصلّب النواة دون توفير مياه مخطط له: هل هبط NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening"
+              ]
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "delta"
+              },
+              "right": {
+                "source": "params",
+                "name": "ndmi_fall"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_water_unplanned",
+      "on_miss": "n_water_harvest"
+    },
+    "r_water_unplanned": {
+      "label_en": "Leaf water falling at pit hardening",
+      "label_ar": "ماء الأوراق يهبط عند تصلّب النواة",
+      "register": {
+        "code": "olive_water_unplanned",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_water_harvest": {
+      "label_en": "Maturation or harvest: has NDMI fallen 0.04 or more in 30 days?",
+      "label_ar": "النضج أو الحصاد: هل هبط NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "delta"
+              },
+              "right": {
+                "source": "params",
+                "name": "ndmi_fall"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_water_harvest",
+      "on_miss": "n_stop"
+    },
+    "r_water_harvest": {
+      "label_en": "Leaf water falling before harvest",
+      "label_ar": "ماء الأوراق يهبط قبل الحصاد",
+      "register": {
+        "code": "olive_water_harvest",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "ndmi_fall": {
+      "type": "number",
+      "default": -0.04,
+      "min": -1,
+      "max": 0,
+      "description": "Smallest 30-day fall in NDMI that counts. Proposed.",
+      "description_ar": "أصغر هبوط في NDMI خلال 30 يومًا يُحتسب. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_water_critical"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "Leaf water is falling in a critical period. Check irrigation now: pressure, blocked emitters and run time.",
+      "text_ar": "ماء الأوراق يهبط في فترة حرجة. افحص الري الآن: الضغط والنقاطات المسدودة ومدة التشغيل."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_water_planned"
+      ],
+      "status": "good",
+      "action_type": "no_action",
+      "text_en": "Leaf water is falling, as expected with the planned water saving. Keep watching, and return to full irrigation when fruit growth starts.",
+      "text_ar": "ماء الأوراق يهبط، وهو متوقع مع توفير المياه المخطط له. استمر في المتابعة، وعُد إلى الري الكامل عند بدء نمو الثمرة."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_water_unplanned"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Leaf water is falling at pit hardening and no water saving is planned. Check irrigation. If the saving is deliberate, record it on the block.",
+      "text_ar": "ماء الأوراق يهبط عند تصلّب النواة ولا يوجد توفير مياه مخطط له. افحص الري. وإذا كان التوفير مقصودًا فسجّله على القطعة."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_water_harvest"
+      ],
+      "status": "good",
+      "action_type": "no_action",
+      "text_en": "Leaf water is falling. This is expected if irrigation has stopped for harvest; if it has not, check the system.",
+      "text_ar": "ماء الأوراق يهبط. هذا متوقع إذا أُوقف الري من أجل الحصاد؛ وإن لم يُوقف فافحص الشبكة."
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "code": "olive_harvest_oil",
+  "name_en": "Olive — harvest timing (oil)",
+  "name_ar": "الزيتون — موعد الحصاد (الزيت)",
+  "description_en": "Times the oil harvest from the days since full bloom, the maturity index and the acidity of a sample. Only 5 varieties have published days.",
+  "description_ar": "تحدد موعد حصاد الزيت من عدد الأيام منذ الإزهار الكامل ومؤشر النضج وحموضة عينة. ولخمسة أصناف فقط أيام منشورة.",
+  "readiness_note_en": "Needs the full-bloom record, the harvest window set on the block, and maturity index and acidity tests.",
+  "readiness_note_ar": "تحتاج إلى تسجيل الإزهار الكامل، ونافذة الحصاد المحددة على القطعة، واختبارات مؤشر النضج والحموضة.",
+  "scope": "block",
+  "crop_path": "olive.oil",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_oil_too_acid",
+  "registers": [
+    "olive_oil_too_acid",
+    "olive_oil_ready",
+    "olive_harvest_window_open"
+  ],
+  "nodes": {
+    "n_oil_too_acid": {
+      "label_en": "Harvest: is the acidity of the sample oil above 0.8%?",
+      "label_ar": "الحصاد: هل حموضة زيت العينة فوق 0.8%؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "harvest"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_oil_acidity",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "acidity_max"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_oil_too_acid",
+      "on_miss": "n_oil_ready"
+    },
+    "r_oil_too_acid": {
+      "label_en": "Oil acidity above the extra virgin limit",
+      "label_ar": "حموضة الزيت فوق حد البكر الممتاز",
+      "register": {
+        "code": "olive_oil_too_acid",
+        "severity": "warning"
+      },
+      "next": "n_oil_ready"
+    },
+    "n_oil_ready": {
+      "label_en": "Maturation or harvest: is the maturity index 2.5 or higher?",
+      "label_ar": "النضج أو الحصاد: هل مؤشر النضج 2.5 أو أعلى؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "signals",
+                "code": "olive_maturity_index",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "maturity_min"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_oil_ready",
+      "on_miss": "n_harvest_window_open"
+    },
+    "r_oil_ready": {
+      "label_en": "Fruit ready for oil",
+      "label_ar": "الثمار جاهزة لعصر الزيت",
+      "register": {
+        "code": "olive_oil_ready",
+        "severity": "warning"
+      },
+      "next": "n_harvest_window_open"
+    },
+    "n_harvest_window_open": {
+      "label_en": "Are the days since full bloom inside this block's harvest window?",
+      "label_ar": "هل عدد الأيام منذ الإزهار الكامل داخل نافذة حصاد هذه القطعة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "signals",
+                "code": "olive_full_bloom",
+                "key": "days_since_latest"
+              },
+              "right": {
+                "source": "crop_attribute",
+                "code": "harvest_days_from",
+                "key": "value"
+              }
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "signals",
+                "code": "olive_full_bloom",
+                "key": "days_since_latest"
+              },
+              "right": {
+                "source": "crop_attribute",
+                "code": "harvest_days_to",
+                "key": "value"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_harvest_window_open",
+      "on_miss": "n_stop"
+    },
+    "r_harvest_window_open": {
+      "label_en": "Harvest window open",
+      "label_ar": "نافذة الحصاد مفتوحة",
+      "register": {
+        "code": "olive_harvest_window_open",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "maturity_min": {
+      "type": "number",
+      "default": 2.5,
+      "min": 0,
+      "max": 7,
+      "description": "Maturity index from which oil picking can start. Guide.",
+      "description_ar": "مؤشر النضج الذي يمكن أن يبدأ عنده جني الزيت. من الدليل."
+    },
+    "acidity_max": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0,
+      "max": 10,
+      "description": "Free acidity limit (%) for extra virgin oil. Guide.",
+      "description_ar": "حد الحموضة الحرة (%) لزيت الزيتون البكر الممتاز. من الدليل."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_oil_too_acid"
+      ],
+      "status": "alert",
+      "action_type": "harvest_window",
+      "text_en": "The sample oil is above 0.8% acidity, the extra virgin limit. Review fly damage and the time from picking to milling.",
+      "text_ar": "حموضة زيت العينة فوق 0.8%، وهو حد البكر الممتاز. راجع ضرر الذبابة والوقت من الجني إلى العصر."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_oil_ready"
+      ],
+      "status": "issue",
+      "action_type": "harvest_window",
+      "text_en": "The fruit has reached maturity index 2.5. Picking can start; mill within 24 to 48 hours.",
+      "text_ar": "بلغت الثمار مؤشر نضج 2.5. يمكن بدء الجني؛ واعصر خلال 24 إلى 48 ساعة."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_harvest_window_open"
+      ],
+      "status": "issue",
+      "action_type": "harvest_window",
+      "text_en": "The variety's harvest window is open. Measure the maturity index and the oil quality now.",
+      "text_ar": "نافذة حصاد الصنف مفتوحة. قِس مؤشر النضج وجودة الزيت الآن."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_oil_ready",
+        "olive_oil_too_acid"
+      ],
+      "status": "alert",
+      "action_type": "harvest_window",
+      "text_en": "The sample oil is above 0.8% acidity, the extra virgin limit. Review fly damage and the time from picking to milling. The fruit has reached maturity index 2.5. Picking can start; mill within 24 to 48 hours.",
+      "text_ar": "حموضة زيت العينة فوق 0.8%، وهو حد البكر الممتاز. راجع ضرر الذبابة والوقت من الجني إلى العصر. بلغت الثمار مؤشر نضج 2.5. يمكن بدء الجني؛ واعصر خلال 24 إلى 48 ساعة."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_harvest_window_open",
+        "olive_oil_too_acid"
+      ],
+      "status": "alert",
+      "action_type": "harvest_window",
+      "text_en": "The sample oil is above 0.8% acidity, the extra virgin limit. Review fly damage and the time from picking to milling. The variety's harvest window is open. Measure the maturity index and the oil quality now.",
+      "text_ar": "حموضة زيت العينة فوق 0.8%، وهو حد البكر الممتاز. راجع ضرر الذبابة والوقت من الجني إلى العصر. نافذة حصاد الصنف مفتوحة. قِس مؤشر النضج وجودة الزيت الآن."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_harvest_window_open",
+        "olive_oil_ready"
+      ],
+      "status": "issue",
+      "action_type": "harvest_window",
+      "text_en": "The fruit has reached maturity index 2.5. Picking can start; mill within 24 to 48 hours. The variety's harvest window is open. Measure the maturity index and the oil quality now.",
+      "text_ar": "بلغت الثمار مؤشر نضج 2.5. يمكن بدء الجني؛ واعصر خلال 24 إلى 48 ساعة. نافذة حصاد الصنف مفتوحة. قِس مؤشر النضج وجودة الزيت الآن."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_harvest_window_open",
+        "olive_oil_ready",
+        "olive_oil_too_acid"
+      ],
+      "status": "alert",
+      "action_type": "harvest_window",
+      "text_en": "The sample oil is above 0.8% acidity, the extra virgin limit. Review fly damage and the time from picking to milling. The fruit has reached maturity index 2.5. Picking can start; mill within 24 to 48 hours. The variety's harvest window is open. Measure the maturity index and the oil quality now.",
+      "text_ar": "حموضة زيت العينة فوق 0.8%، وهو حد البكر الممتاز. راجع ضرر الذبابة والوقت من الجني إلى العصر. بلغت الثمار مؤشر نضج 2.5. يمكن بدء الجني؛ واعصر خلال 24 إلى 48 ساعة. نافذة حصاد الصنف مفتوحة. قِس مؤشر النضج وجودة الزيت الآن."
+    }
+  ]
+}

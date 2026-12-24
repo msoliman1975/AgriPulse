@@ -1,0 +1,164 @@
+{
+  "code": "olive_chill_frost",
+  "name_en": "Olive — chill and frost",
+  "name_ar": "الزيتون — البرودة والصقيع",
+  "description_en": "Warns of frost that can damage buds, and of too few cold days for good flowering.",
+  "description_ar": "تحذر من صقيع قد يضر البراعم، ومن قلة أيام البرودة اللازمة لتزهير جيد.",
+  "readiness_note_en": "Needs the farm's weather forecast and a hand-entered count of days below 15 °C since 1 November.",
+  "readiness_note_ar": "تحتاج إلى توقعات طقس المزرعة، وعدد يُدخل يدويًا للأيام التي قلّت حرارتها عن 15 °م منذ 1 نوفمبر.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_frost_risk",
+  "registers": [
+    "olive_frost_risk",
+    "olive_chill_short"
+  ],
+  "nodes": {
+    "n_frost_risk": {
+      "label_en": "Rest or bud break: is a minimum of -5 °C or lower forecast in 72 hours?",
+      "label_ar": "السكون أو تفتح البراعم: هل يُتوقع حد أدنى -5 °م أو أقل خلال 72 ساعة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "rest",
+                "bud_break"
+              ]
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "air_temp_c_min"
+              },
+              "right": {
+                "source": "params",
+                "name": "frost_c"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_frost_risk",
+      "on_miss": "n_chill_short"
+    },
+    "r_frost_risk": {
+      "label_en": "Frost that can damage buds",
+      "label_ar": "صقيع قد يضر البراعم",
+      "register": {
+        "code": "olive_frost_risk",
+        "severity": "critical"
+      },
+      "next": "n_chill_short"
+    },
+    "n_chill_short": {
+      "label_en": "Bud break: were fewer than 75 cold days counted since 1 November?",
+      "label_ar": "تفتح البراعم: هل سُجل أقل من 75 يومًا باردًا منذ 1 نوفمبر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break"
+              ]
+            },
+            {
+              "op": "lt",
+              "left": {
+                "source": "signals",
+                "code": "olive_cold_days",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "cold_days_min"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_chill_short",
+      "on_miss": "n_stop"
+    },
+    "r_chill_short": {
+      "label_en": "Too few cold days",
+      "label_ar": "أيام برودة غير كافية",
+      "register": {
+        "code": "olive_chill_short",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "frost_c": {
+      "type": "number",
+      "default": -5,
+      "min": -15,
+      "max": 5,
+      "description": "Forecast minimum (°C) that can damage buds. Guide.",
+      "description_ar": "درجة الحرارة الصغرى المتوقعة (°م) التي قد تضر البراعم. من الدليل."
+    },
+    "cold_days_min": {
+      "type": "number",
+      "default": 75,
+      "min": 0,
+      "max": 150,
+      "description": "Fewest cold days for normal flowering. Guide, from an Israeli variety.",
+      "description_ar": "أقل عدد من أيام البرودة لتزهير طبيعي. من الدليل، عن صنف إسرائيلي."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_frost_risk"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "A minimum of -5 °C or lower is forecast within 72 hours. Buds can be damaged; plan frost protection and check the buds afterwards.",
+      "text_ar": "يُتوقع حد أدنى -5 °م أو أقل خلال 72 ساعة. قد تتضرر البراعم؛ خطط للحماية من الصقيع وافحص البراعم بعده."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_chill_short"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Fewer than 75 cold days were counted this winter. Expect weaker flowering, and review the crop plans.",
+      "text_ar": "سُجل أقل من 75 يومًا باردًا هذا الشتاء. توقع تزهيرًا أضعف وراجع خطط المحصول."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_chill_short",
+        "olive_frost_risk"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "A minimum of -5 °C or lower is forecast within 72 hours. Buds can be damaged; plan frost protection and check the buds afterwards. Fewer than 75 cold days were counted this winter. Expect weaker flowering, and review the crop plans.",
+      "text_ar": "يُتوقع حد أدنى -5 °م أو أقل خلال 72 ساعة. قد تتضرر البراعم؛ خطط للحماية من الصقيع وافحص البراعم بعده. سُجل أقل من 75 يومًا باردًا هذا الشتاء. توقع تزهيرًا أضعف وراجع خطط المحصول."
+    }
+  ]
+}

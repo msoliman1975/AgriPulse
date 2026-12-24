@@ -77,7 +77,7 @@ async def test_returns_one_row_per_block_with_the_crop_name(
     async with await _client(admin_session, f"fca-a-{uuid4().hex[:6]}") as c:
         farm_id = await _farm(c)
         block_id = await _block(c, farm_id)
-        await _assign(c, block_id, "olive", planting_date="2019-03-04")
+        await _assign(c, block_id, "grape", planting_date="2019-03-04")
 
         r = await c.get(f"/api/v1/farms/{farm_id}/crop-assignments")
         assert r.status_code == 200, r.text
@@ -85,7 +85,7 @@ async def test_returns_one_row_per_block_with_the_crop_name(
         assert len(rows) == 1
         row = rows[0]
         assert row["block_id"] == block_id
-        assert row["crop_path"] == "olive"
+        assert row["crop_path"] == "grape"
         # Both languages ship, so a locale switch needs no refetch.
         assert row["crop_name_en"]
         assert row["crop_name_ar"]
@@ -141,7 +141,7 @@ async def test_a_crop_with_no_variety_reports_null_levels(
     async with await _client(admin_session, f"fca-g-{uuid4().hex[:6]}") as c:
         farm_id = await _farm(c)
         block_id = await _block(c, farm_id)
-        await _assign(c, block_id, "olive", planting_date="2019-03-04")
+        await _assign(c, block_id, "grape", planting_date="2019-03-04")
 
         row = (await c.get(f"/api/v1/farms/{farm_id}/crop-assignments")).json()[0]
         assert row["variety_name_en"] is None
@@ -154,7 +154,7 @@ async def test_a_block_with_no_assignment_is_omitted(admin_session: AsyncSession
         farm_id = await _farm(c)
         planted = await _block(c, farm_id)
         bare = await _block(c, farm_id)
-        await _assign(c, planted, "olive", planting_date="2019-03-04")
+        await _assign(c, planted, "grape", planting_date="2019-03-04")
 
         r = await c.get(f"/api/v1/farms/{farm_id}/crop-assignments")
         assert r.status_code == 200, r.text

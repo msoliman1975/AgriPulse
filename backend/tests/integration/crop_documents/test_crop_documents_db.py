@@ -129,10 +129,10 @@ async def test_inherited_documents_reach_the_block(admin_session: AsyncSession) 
 
     # Documents: one on the crop the block grows, one on another crop.
     service = CropDocumentsService(admin_session, storage=storage)  # type: ignore[arg-type]
-    olive_code = f"it_olive_{uuid4().hex[:8]}"
-    olive = await service.upload(
-        _fields(olive_code, crop_path="olive", kind="guide"),
-        filename="olive.pdf",
+    grape_code = f"it_grape_{uuid4().hex[:8]}"
+    grape = await service.upload(
+        _fields(grape_code, crop_path="grape", kind="guide"),
+        filename="grape.pdf",
         body=PDF,
         actor=None,
     )
@@ -179,21 +179,21 @@ async def test_inherited_documents_reach_the_block(admin_session: AsyncSession) 
         assert r.json() == {"block_id": block_id, "crop_path": None, "documents": []}
 
         crops = (await c.get("/api/v1/crops")).json()
-        olive_id = next(x["id"] for x in crops if x["code"] == "olive")
+        grape_id = next(x["id"] for x in crops if x["code"] == "grape")
         r = await c.post(
             f"/api/v1/blocks/{block_id}/crop-assignments",
-            json={"crop_id": olive_id, "season_label": "2026", "planting_date": "2019-03-04"},
+            json={"crop_id": grape_id, "season_label": "2026", "planting_date": "2019-03-04"},
         )
         assert r.status_code == 201, r.text
 
         r = await c.get(f"/api/v1/blocks/{block_id}/crop-documents")
         assert r.status_code == 200, r.text
         body = r.json()
-        assert body["crop_path"] == "olive"
-        assert [d["id"] for d in body["documents"]] == [str(olive["id"])]
+        assert body["crop_path"] == "grape"
+        assert [d["id"] for d in body["documents"]] == [str(grape["id"])]
 
         r = await c.get(
-            f"/api/v1/blocks/{block_id}/crop-documents/{olive['id']}/link",
+            f"/api/v1/blocks/{block_id}/crop-documents/{grape['id']}/link",
             params={"disposition": "inline"},
         )
         assert r.status_code == 200, r.text

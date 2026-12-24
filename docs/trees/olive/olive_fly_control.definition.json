@@ -1,0 +1,811 @@
+{
+  "code": "olive_fly_control",
+  "name_en": "Olive — olive fly",
+  "name_ar": "الزيتون — ذبابة ثمار الزيتون",
+  "description_en": "Reads the weekly trap catch against the stage and the crop load, and keeps the traps, kaolin and orchard hygiene on schedule. Aggezi Shami is susceptible and Toffahi moderately so.",
+  "description_ar": "تقرأ صيد المصائد الأسبوعي حسب المرحلة وحمل الأشجار، وتتابع مواعيد المصائد والكاولين ونظافة البستان. صنف العجيزي الشامي حساس، والتفاحي متوسط الحساسية.",
+  "readiness_note_en": "Needs weekly trap counts, the crop load for this season, and records of trap checks, kaolin sprays and fallen fruit clearing.",
+  "readiness_note_ar": "تحتاج إلى عدّ المصائد أسبوعيًا، وحمل الأشجار هذا الموسم، وسجلات فحص المصائد ورش الكاولين وإزالة الثمار المتساقطة.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_fly_late",
+  "registers": [
+    "olive_fly_late",
+    "olive_fly_growth",
+    "olive_fly_first",
+    "olive_traps_overdue",
+    "olive_kaolin_overdue",
+    "olive_fallen_fruit_left",
+    "olive_fly_heat"
+  ],
+  "nodes": {
+    "n_fly_late": {
+      "label_en": "Maturation or harvest: is the catch 1 female or more (6 on a light crop)?",
+      "label_ar": "النضج أو الحصاد: هل الصيد أنثى واحدة أو أكثر (6 مع الحمل الخفيف)؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "eq",
+                      "left": {
+                        "source": "crop_attribute",
+                        "code": "crop_load",
+                        "key": "value"
+                      },
+                      "right": "light"
+                    },
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "signals",
+                        "code": "olive_fly_females_mcphail",
+                        "key": "value_numeric"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "late_catch_light"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "eq",
+                        "left": {
+                          "source": "crop_attribute",
+                          "code": "crop_load",
+                          "key": "value"
+                        },
+                        "right": "light"
+                      }
+                    },
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "signals",
+                        "code": "olive_fly_females_mcphail",
+                        "key": "value_numeric"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "late_catch"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_fly_late",
+      "on_miss": "n_fly_growth"
+    },
+    "r_fly_late": {
+      "label_en": "Olive fly at the action level near harvest",
+      "label_ar": "ذبابة الزيتون عند حد التدخل قرب الحصاد",
+      "register": {
+        "code": "olive_fly_late",
+        "severity": "warning"
+      },
+      "next": "n_fly_growth"
+    },
+    "n_fly_growth": {
+      "label_en": "Fruit growth: is the catch 4 females or more (16 on a light crop)?",
+      "label_ar": "نمو الثمرة: هل الصيد 4 إناث أو أكثر (16 مع الحمل الخفيف)؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "fruit_growth_oil"
+              ]
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "eq",
+                      "left": {
+                        "source": "crop_attribute",
+                        "code": "crop_load",
+                        "key": "value"
+                      },
+                      "right": "light"
+                    },
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "signals",
+                        "code": "olive_fly_females_mcphail",
+                        "key": "value_numeric"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "growth_catch_light"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "eq",
+                        "left": {
+                          "source": "crop_attribute",
+                          "code": "crop_load",
+                          "key": "value"
+                        },
+                        "right": "light"
+                      }
+                    },
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "signals",
+                        "code": "olive_fly_females_mcphail",
+                        "key": "value_numeric"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "growth_catch"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_fly_growth",
+      "on_miss": "n_fly_first"
+    },
+    "r_fly_growth": {
+      "label_en": "Olive fly at the action level",
+      "label_ar": "ذبابة الزيتون عند حد التدخل",
+      "register": {
+        "code": "olive_fly_growth",
+        "severity": "warning"
+      },
+      "next": "n_fly_first"
+    },
+    "n_fly_first": {
+      "label_en": "Pit hardening: has any female fly been caught?",
+      "label_ar": "تصلّب النواة: هل اصطيدت أي أنثى؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_fly_females_mcphail",
+                "key": "value_numeric"
+              },
+              "right": 0
+            }
+          ]
+        }
+      },
+      "on_match": "r_fly_first",
+      "on_miss": "n_traps_overdue"
+    },
+    "r_fly_first": {
+      "label_en": "First olive flies on susceptible fruit",
+      "label_ar": "أول ذباب زيتون مع ثمار قابلة للإصابة",
+      "register": {
+        "code": "olive_fly_first",
+        "severity": "warning"
+      },
+      "next": "n_traps_overdue"
+    },
+    "n_traps_overdue": {
+      "label_en": "Pit hardening to harvest: were the traps left unchecked for more than 7 days?",
+      "label_ar": "من تصلّب النواة إلى الحصاد: هل مر أكثر من 7 أيام دون فحص المصائد؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening",
+                "fruit_growth_oil",
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_traps_checked",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "trap_days"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_traps_overdue",
+      "on_miss": "n_kaolin_overdue"
+    },
+    "r_traps_overdue": {
+      "label_en": "Fly traps overdue",
+      "label_ar": "فحص مصائد الذباب متأخر",
+      "register": {
+        "code": "olive_traps_overdue",
+        "severity": "warning"
+      },
+      "next": "n_kaolin_overdue"
+    },
+    "n_kaolin_overdue": {
+      "label_en": "Pit hardening to maturation: was no kaolin sprayed for more than 14 days?",
+      "label_ar": "من تصلّب النواة إلى النضج: هل مر أكثر من 14 يومًا دون رش الكاولين؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening",
+                "fruit_growth_oil",
+                "maturation"
+              ]
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_kaolin_sprayed",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "kaolin_days"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_kaolin_overdue",
+      "on_miss": "n_fallen_fruit_left"
+    },
+    "r_kaolin_overdue": {
+      "label_en": "Kaolin cover overdue",
+      "label_ar": "رش الكاولين متأخر",
+      "register": {
+        "code": "olive_kaolin_overdue",
+        "severity": "info"
+      },
+      "next": "n_fallen_fruit_left"
+    },
+    "n_fallen_fruit_left": {
+      "label_en": "Post-harvest: was fallen fruit not cleared within 30 days?",
+      "label_ar": "ما بعد الحصاد: ألم تُزل الثمار المتساقطة خلال 30 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "post_harvest"
+              ]
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_fallen_fruit_cleared",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "clear_days"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_fallen_fruit_left",
+      "on_miss": "n_fly_heat"
+    },
+    "r_fallen_fruit_left": {
+      "label_en": "Fallen fruit not cleared",
+      "label_ar": "الثمار المتساقطة لم تُزل",
+      "register": {
+        "code": "olive_fallen_fruit_left",
+        "severity": "warning"
+      },
+      "next": "n_fly_heat"
+    },
+    "n_fly_heat": {
+      "label_en": "Summer stages: is a maximum of 37.8 °C or more forecast?",
+      "label_ar": "مراحل الصيف: هل يُتوقع حد أقصى 37.8 °م أو أكثر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening",
+                "fruit_growth_oil"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "air_temp_c_max"
+              },
+              "right": {
+                "source": "params",
+                "name": "egg_heat_c"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_fly_heat",
+      "on_miss": "n_stop"
+    },
+    "r_fly_heat": {
+      "label_en": "Heat that lowers fly eggs",
+      "label_ar": "حرارة تقلل بيض الذبابة",
+      "register": {
+        "code": "olive_fly_heat",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "growth_catch": {
+      "type": "number",
+      "default": 4,
+      "min": 0,
+      "max": 200,
+      "description": "Females per trap per week to treat during fruit growth. Guide (Corfu, September).",
+      "description_ar": "عدد الإناث لكل مصيدة أسبوعيًا للعلاج أثناء نمو الثمرة. من الدليل (كورفو، سبتمبر)."
+    },
+    "growth_catch_light": {
+      "type": "number",
+      "default": 16,
+      "min": 0,
+      "max": 200,
+      "description": "The same, when the crop load is light. Guide (Corfu).",
+      "description_ar": "الحد نفسه عندما يكون الحمل خفيفًا. من الدليل (كورفو)."
+    },
+    "late_catch": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 200,
+      "description": "Females per trap per week to treat from maturation. Guide (Corfu, October).",
+      "description_ar": "عدد الإناث لكل مصيدة أسبوعيًا للعلاج من مرحلة النضج. من الدليل (كورفو، أكتوبر)."
+    },
+    "late_catch_light": {
+      "type": "number",
+      "default": 6,
+      "min": 0,
+      "max": 200,
+      "description": "The same, when the crop load is light. Guide (Corfu).",
+      "description_ar": "الحد نفسه عندما يكون الحمل خفيفًا. من الدليل (كورفو)."
+    },
+    "trap_days": {
+      "type": "number",
+      "default": 7,
+      "min": 1,
+      "max": 60,
+      "description": "Longest gap between trap checks, in days. Guide.",
+      "description_ar": "أطول مدة بين فحوص المصائد، بالأيام. من الدليل."
+    },
+    "kaolin_days": {
+      "type": "number",
+      "default": 14,
+      "min": 1,
+      "max": 60,
+      "description": "Longest gap between kaolin sprays, in days. Guide.",
+      "description_ar": "أطول مدة بين رشات الكاولين، بالأيام. من الدليل."
+    },
+    "egg_heat_c": {
+      "type": "number",
+      "default": 37.8,
+      "min": 25,
+      "max": 50,
+      "description": "Forecast maximum (°C) that cuts egg survival. Guide.",
+      "description_ar": "الحرارة العظمى المتوقعة (°م) التي تقلل بقاء البيض. من الدليل."
+    },
+    "clear_days": {
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "max": 120,
+      "description": "Days allowed for clearing fallen fruit. Proposed.",
+      "description_ar": "عدد الأيام المتاحة لإزالة الثمار المتساقطة. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_fly_late"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level near harvest. Inspect fruit; treat if confirmed, or pick early. Check the days allowed between spray and picking on the label.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل قرب الحصاد. افحص الثمار؛ عالج إذا تأكدت الإصابة، أو اجنِ مبكرًا. وراجع على الملصق المدة المسموحة بين الرش والجني."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_fly_growth"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_fly_first"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The fly traps have not been checked in the last 7 days. Check them and renew the bait.",
+      "text_ar": "لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_kaolin_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_fallen_fruit_left"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Clear fallen and leftover fruit: the olive fly overwinters there. Record the work when it is done.",
+      "text_ar": "أزل الثمار المتساقطة والمتبقية: فذبابة الزيتون تقضي الشتاء فيها. وسجّل العمل عند إتمامه."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_fly_heat"
+      ],
+      "status": "good",
+      "action_type": "no_action",
+      "text_en": "Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "olive_fly_late",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level near harvest. Inspect fruit; treat if confirmed, or pick early. Check the days allowed between spray and picking on the label. The fly traps have not been checked in the last 7 days. Check them and renew the bait.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل قرب الحصاد. افحص الثمار؛ عالج إذا تأكدت الإصابة، أو اجنِ مبكرًا. وراجع على الملصق المدة المسموحة بين الرش والجني. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم."
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "olive_fly_late",
+        "olive_kaolin_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level near harvest. Inspect fruit; treat if confirmed, or pick early. Check the days allowed between spray and picking on the label. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل قرب الحصاد. افحص الثمار؛ عالج إذا تأكدت الإصابة، أو اجنِ مبكرًا. وراجع على الملصق المدة المسموحة بين الرش والجني. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "olive_fly_growth",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. The fly traps have not been checked in the last 7 days. Check them and renew the bait.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم."
+    },
+    {
+      "code": "r011",
+      "codes": [
+        "olive_fly_growth",
+        "olive_kaolin_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r012",
+      "codes": [
+        "olive_fly_growth",
+        "olive_fly_heat"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r013",
+      "codes": [
+        "olive_fly_first",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. The fly traps have not been checked in the last 7 days. Check them and renew the bait.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم."
+    },
+    {
+      "code": "r014",
+      "codes": [
+        "olive_fly_first",
+        "olive_kaolin_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r015",
+      "codes": [
+        "olive_fly_first",
+        "olive_fly_heat"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r016",
+      "codes": [
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r017",
+      "codes": [
+        "olive_fly_heat",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The fly traps have not been checked in the last 7 days. Check them and renew the bait. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r018",
+      "codes": [
+        "olive_fly_heat",
+        "olive_kaolin_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r019",
+      "codes": [
+        "olive_fly_late",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level near harvest. Inspect fruit; treat if confirmed, or pick early. Check the days allowed between spray and picking on the label. The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل قرب الحصاد. افحص الثمار؛ عالج إذا تأكدت الإصابة، أو اجنِ مبكرًا. وراجع على الملصق المدة المسموحة بين الرش والجني. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r020",
+      "codes": [
+        "olive_fly_growth",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r021",
+      "codes": [
+        "olive_fly_growth",
+        "olive_fly_heat",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. The fly traps have not been checked in the last 7 days. Check them and renew the bait. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r022",
+      "codes": [
+        "olive_fly_growth",
+        "olive_fly_heat",
+        "olive_kaolin_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r023",
+      "codes": [
+        "olive_fly_first",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين."
+    },
+    {
+      "code": "r024",
+      "codes": [
+        "olive_fly_first",
+        "olive_fly_heat",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. The fly traps have not been checked in the last 7 days. Check them and renew the bait. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r025",
+      "codes": [
+        "olive_fly_first",
+        "olive_fly_heat",
+        "olive_kaolin_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r026",
+      "codes": [
+        "olive_fly_heat",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r027",
+      "codes": [
+        "olive_fly_growth",
+        "olive_fly_heat",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "The olive fly catch is at the action level. Inspect fruit; treat if confirmed, with spinosad bait, and keep the kaolin cover. The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "صيد ذبابة الزيتون عند حد التدخل. افحص الثمار؛ عالج إذا تأكدت الإصابة بطعم السبينوساد، وحافظ على غطاء الكاولين. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    },
+    {
+      "code": "r028",
+      "codes": [
+        "olive_fly_first",
+        "olive_fly_heat",
+        "olive_kaolin_overdue",
+        "olive_traps_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Olive flies are being caught and the fruit is now susceptible. Inspect fruit for egg-laying marks. The fly traps have not been checked in the last 7 days. Check them and renew the bait. No kaolin spray is recorded in the last 14 days. Review the kaolin programme. Forecast heat lowers the survival of fly eggs. Keep checking the traps.",
+      "text_ar": "تُصطاد ذبابة الزيتون والثمار أصبحت قابلة للإصابة. افحص الثمار بحثًا عن آثار وضع البيض. لم تُفحص مصائد الذباب خلال آخر 7 أيام. افحصها وجدد الطعم. لا يوجد رش كاولين مسجل خلال آخر 14 يومًا. راجع برنامج الكاولين. الحرارة المتوقعة تقلل بقاء بيض الذبابة. استمر في فحص المصائد."
+    }
+  ]
+}

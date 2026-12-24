@@ -1,0 +1,214 @@
+{
+  "code": "olive_young_trees",
+  "name_en": "Olive — young trees",
+  "name_ar": "الزيتون — الأشجار الصغيرة",
+  "description_en": "Runs only on blocks whose trees are recorded as small (under 4 years).",
+  "description_ar": "تعمل فقط على القطع المسجلة أشجارها على أنها صغيرة (أقل من 4 سنوات).",
+  "readiness_note_en": "Needs the tree size on the block and weekly inspection records.",
+  "readiness_note_ar": "تحتاج إلى حجم الأشجار على القطعة وسجلات الفحص الأسبوعي.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_gate",
+  "registers": [
+    "olive_root_rot_seen",
+    "olive_bud_mite_seen",
+    "olive_young_uninspected"
+  ],
+  "nodes": {
+    "n_gate": {
+      "label_en": "Are the trees recorded as small?",
+      "label_ar": "هل الأشجار مسجلة على أنها صغيرة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size",
+            "key": "value"
+          },
+          "right": "small"
+        }
+      },
+      "on_match": "n_root_rot_seen",
+      "on_miss": "n_stop"
+    },
+    "n_root_rot_seen": {
+      "label_en": "Was root rot or wilt seen in new trees?",
+      "label_ar": "هل شوهد عفن الجذور أو الذبول في الأشجار الجديدة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_root_rot",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_root_rot_seen",
+      "on_miss": "n_bud_mite_seen"
+    },
+    "r_root_rot_seen": {
+      "label_en": "Root rot in new trees",
+      "label_ar": "عفن الجذور في الأشجار الجديدة",
+      "register": {
+        "code": "olive_root_rot_seen",
+        "severity": "warning"
+      },
+      "next": "n_bud_mite_seen"
+    },
+    "n_bud_mite_seen": {
+      "label_en": "Was bud mite seen on the young growth?",
+      "label_ar": "هل شوهد حلم براعم الزيتون على النموات الحديثة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_bud_mite",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_bud_mite_seen",
+      "on_miss": "n_young_uninspected"
+    },
+    "r_bud_mite_seen": {
+      "label_en": "Bud mite on young growth",
+      "label_ar": "حلم براعم الزيتون على النموات الحديثة",
+      "register": {
+        "code": "olive_bud_mite_seen",
+        "severity": "warning"
+      },
+      "next": "n_young_uninspected"
+    },
+    "n_young_uninspected": {
+      "label_en": "Was the block left uninspected for more than 14 days?",
+      "label_ar": "هل مر أكثر من 14 يومًا دون فحص القطعة؟",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "le",
+            "left": {
+              "source": "signals",
+              "code": "olive_inspected",
+              "key": "days_since_latest"
+            },
+            "right": {
+              "source": "params",
+              "name": "inspect_days"
+            }
+          }
+        }
+      },
+      "on_match": "r_young_uninspected",
+      "on_miss": "n_stop"
+    },
+    "r_young_uninspected": {
+      "label_en": "Young planting not inspected",
+      "label_ar": "الزراعة الحديثة لم تُفحص",
+      "register": {
+        "code": "olive_young_uninspected",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "inspect_days": {
+      "type": "number",
+      "default": 14,
+      "min": 1,
+      "max": 90,
+      "description": "Longest gap between inspections of young trees, in days. Proposed.",
+      "description_ar": "أطول مدة بين فحوص الأشجار الصغيرة، بالأيام. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_root_rot_seen"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Root rot was seen in new trees. Confirm it on the roots, then drench the soil with humic acid at 2.5 g/L.",
+      "text_ar": "شوهد عفن الجذور في الأشجار الجديدة. تأكد منه على الجذور، ثم اسقِ التربة بحمض الهيوميك بتركيز 2.5 جم/لتر."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_bud_mite_seen"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Bud mite was seen. Confirm it, then release the predatory mite Neoseiulus barkeri.",
+      "text_ar": "شوهد حلم براعم الزيتون. تأكد منه ثم أطلق المفترس Neoseiulus barkeri."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_young_uninspected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This young planting has not been inspected in the last 14 days. Inspect it.",
+      "text_ar": "لم تُفحص هذه الزراعة الحديثة خلال آخر 14 يومًا. افحصها."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_bud_mite_seen",
+        "olive_root_rot_seen"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Root rot was seen in new trees. Confirm it on the roots, then drench the soil with humic acid at 2.5 g/L. Bud mite was seen. Confirm it, then release the predatory mite Neoseiulus barkeri.",
+      "text_ar": "شوهد عفن الجذور في الأشجار الجديدة. تأكد منه على الجذور، ثم اسقِ التربة بحمض الهيوميك بتركيز 2.5 جم/لتر. شوهد حلم براعم الزيتون. تأكد منه ثم أطلق المفترس Neoseiulus barkeri."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_root_rot_seen",
+        "olive_young_uninspected"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Root rot was seen in new trees. Confirm it on the roots, then drench the soil with humic acid at 2.5 g/L. This young planting has not been inspected in the last 14 days. Inspect it.",
+      "text_ar": "شوهد عفن الجذور في الأشجار الجديدة. تأكد منه على الجذور، ثم اسقِ التربة بحمض الهيوميك بتركيز 2.5 جم/لتر. لم تُفحص هذه الزراعة الحديثة خلال آخر 14 يومًا. افحصها."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_bud_mite_seen",
+        "olive_young_uninspected"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Bud mite was seen. Confirm it, then release the predatory mite Neoseiulus barkeri. This young planting has not been inspected in the last 14 days. Inspect it.",
+      "text_ar": "شوهد حلم براعم الزيتون. تأكد منه ثم أطلق المفترس Neoseiulus barkeri. لم تُفحص هذه الزراعة الحديثة خلال آخر 14 يومًا. افحصها."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_bud_mite_seen",
+        "olive_root_rot_seen",
+        "olive_young_uninspected"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Root rot was seen in new trees. Confirm it on the roots, then drench the soil with humic acid at 2.5 g/L. Bud mite was seen. Confirm it, then release the predatory mite Neoseiulus barkeri. This young planting has not been inspected in the last 14 days. Inspect it.",
+      "text_ar": "شوهد عفن الجذور في الأشجار الجديدة. تأكد منه على الجذور، ثم اسقِ التربة بحمض الهيوميك بتركيز 2.5 جم/لتر. شوهد حلم براعم الزيتون. تأكد منه ثم أطلق المفترس Neoseiulus barkeri. لم تُفحص هذه الزراعة الحديثة خلال آخر 14 يومًا. افحصها."
+    }
+  ]
+}

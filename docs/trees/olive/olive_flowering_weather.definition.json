@@ -1,0 +1,426 @@
+{
+  "code": "olive_flowering_weather",
+  "name_en": "Olive — flowering weather",
+  "name_ar": "الزيتون — طقس التزهير",
+  "description_en": "Warns of humid, wet or hot weather at flowering, and reminds the scout to record full bloom, which sets the harvest window.",
+  "description_ar": "تحذر من الرطوبة والمطر والحر وقت التزهير، وتذكّر بتسجيل الإزهار الكامل الذي يحدد موعد الحصاد.",
+  "readiness_note_en": "Needs the growth stage, the farm's weather forecast and the scout's full-bloom record.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو، وتوقعات طقس المزرعة، وتسجيل الإزهار الكامل.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_flower_humid",
+  "registers": [
+    "olive_flower_humid",
+    "olive_flower_rain",
+    "olive_flower_heat",
+    "olive_bloom_not_recorded"
+  ],
+  "nodes": {
+    "n_flower_humid": {
+      "label_en": "Flowering: is mean humidity above 80% forecast for 72 hours?",
+      "label_ar": "التزهير: هل متوسط الرطوبة المتوقع خلال 72 ساعة فوق 80%؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "flowering"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "humidity_pct_mean"
+              },
+              "right": {
+                "source": "params",
+                "name": "humid_pct"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_flower_humid",
+      "on_miss": "n_flower_rain"
+    },
+    "r_flower_humid": {
+      "label_en": "Humid weather at flowering",
+      "label_ar": "طقس رطب وقت التزهير",
+      "register": {
+        "code": "olive_flower_humid",
+        "severity": "warning"
+      },
+      "next": "n_flower_rain"
+    },
+    "n_flower_rain": {
+      "label_en": "Flowering: is 1 mm of rain or more forecast in 72 hours?",
+      "label_ar": "التزهير: هل يُتوقع مطر 1 مم أو أكثر خلال 72 ساعة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "flowering"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "precipitation_mm_total"
+              },
+              "right": {
+                "source": "params",
+                "name": "rain_mm"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_flower_rain",
+      "on_miss": "n_flower_heat"
+    },
+    "r_flower_rain": {
+      "label_en": "Rain forecast at flowering",
+      "label_ar": "مطر متوقع وقت التزهير",
+      "register": {
+        "code": "olive_flower_rain",
+        "severity": "warning"
+      },
+      "next": "n_flower_heat"
+    },
+    "n_flower_heat": {
+      "label_en": "Flowering: is a maximum of 30 °C and a minimum of 20 °C or more forecast?",
+      "label_ar": "التزهير: هل يُتوقع حد أقصى 30 °م وحد أدنى 20 °م أو أكثر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "flowering"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "air_temp_c_max"
+              },
+              "right": {
+                "source": "params",
+                "name": "hot_max_c"
+              }
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "air_temp_c_min"
+              },
+              "right": {
+                "source": "params",
+                "name": "hot_min_c"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_flower_heat",
+      "on_miss": "n_bloom_not_recorded"
+    },
+    "r_flower_heat": {
+      "label_en": "Heat that can damage pollen",
+      "label_ar": "حرارة قد تضر حبوب اللقاح",
+      "register": {
+        "code": "olive_flower_heat",
+        "severity": "warning"
+      },
+      "next": "n_bloom_not_recorded"
+    },
+    "n_bloom_not_recorded": {
+      "label_en": "Flowering or fruit set: is there no full-bloom record in the last 60 days?",
+      "label_ar": "التزهير أو العقد: ألا يوجد تسجيل للإزهار الكامل خلال آخر 60 يومًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "flowering",
+                "fruit_set"
+              ]
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_full_bloom",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "bloom_days"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_bloom_not_recorded",
+      "on_miss": "n_stop"
+    },
+    "r_bloom_not_recorded": {
+      "label_en": "Full bloom not recorded",
+      "label_ar": "الإزهار الكامل غير مسجل",
+      "register": {
+        "code": "olive_bloom_not_recorded",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "humid_pct": {
+      "type": "number",
+      "default": 80,
+      "min": 0,
+      "max": 100,
+      "description": "Mean humidity (%) that raises flower drop. Guide.",
+      "description_ar": "متوسط الرطوبة (%) الذي يزيد تساقط الأزهار. من الدليل."
+    },
+    "rain_mm": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 50,
+      "description": "Rain in 72 hours (mm) that counts. Proposed.",
+      "description_ar": "كمية المطر خلال 72 ساعة (مم) التي تُحتسب. مقترح."
+    },
+    "hot_max_c": {
+      "type": "number",
+      "default": 30,
+      "min": 20,
+      "max": 50,
+      "description": "Forecast maximum (°C) for pollen damage. Guide.",
+      "description_ar": "الحرارة العظمى المتوقعة (°م) التي تضر حبوب اللقاح. من الدليل."
+    },
+    "hot_min_c": {
+      "type": "number",
+      "default": 20,
+      "min": 5,
+      "max": 40,
+      "description": "Forecast minimum (°C) for pollen damage. Guide.",
+      "description_ar": "الحرارة الصغرى المتوقعة (°م) التي تضر حبوب اللقاح. من الدليل."
+    },
+    "bloom_days": {
+      "type": "number",
+      "default": 60,
+      "min": 10,
+      "max": 200,
+      "description": "Days a full-bloom record stays current. Proposed.",
+      "description_ar": "عدد الأيام التي يبقى فيها تسجيل الإزهار الكامل حديثًا. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_flower_humid"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain.",
+      "text_ar": "يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_flower_heat"
+      ],
+      "status": "issue",
+      "action_type": "irrigate",
+      "text_en": "Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage.",
+      "text_ar": "تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_bloom_not_recorded"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_flower_humid",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_flower_heat",
+        "olive_flower_humid"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_humid"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "olive_flower_heat",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage.",
+      "text_ar": "يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه."
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_heat"
+      ],
+      "status": "issue",
+      "action_type": "irrigate",
+      "text_en": "Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r011",
+      "codes": [
+        "olive_flower_heat",
+        "olive_flower_humid",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه."
+    },
+    {
+      "code": "r012",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_humid",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r013",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_heat",
+        "olive_flower_humid"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r014",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_heat",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    },
+    {
+      "code": "r015",
+      "codes": [
+        "olive_bloom_not_recorded",
+        "olive_flower_heat",
+        "olive_flower_humid",
+        "olive_flower_rain"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Humidity above 80% is forecast at flowering. Flowers can drop; watch for psyllid. Rain is forecast at flowering. Fruit set may fall; delay any spray until after the rain. Hot days and warm nights are forecast at flowering, which can damage pollen. Avoid any water shortage. Full bloom has not been recorded. Record the day at least half the flowers are open: it sets the harvest window.",
+      "text_ar": "تُتوقع رطوبة فوق 80% وقت التزهير. قد تتساقط الأزهار؛ راقب بسيلا الزيتون. يُتوقع مطر وقت التزهير. قد يقل العقد؛ أجّل أي رش إلى ما بعد المطر. تُتوقع أيام حارة وليالٍ دافئة وقت التزهير، وقد تضر حبوب اللقاح. تجنب أي نقص في المياه. لم يُسجل الإزهار الكامل. سجّل اليوم الذي تتفتح فيه نصف الأزهار على الأقل: فهو يحدد موعد الحصاد."
+    }
+  ]
+}

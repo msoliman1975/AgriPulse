@@ -1,0 +1,216 @@
+{
+  "code": "olive_scale_borers",
+  "name_en": "Olive — black scale and borers",
+  "name_ar": "الزيتون — الحشرة القشرية السوداء والحفارات",
+  "description_en": "Acts on serious black scale in summer, and on leopard moth and bark beetle when a scout finds them.",
+  "description_ar": "تتعامل مع الإصابة الشديدة بالحشرة القشرية السوداء صيفًا، ومع حفار ساق التفاح وخنفساء القلف عند العثور عليهما.",
+  "readiness_note_en": "Needs scouting for black scale, leopard moth galleries and bark beetle.",
+  "readiness_note_ar": "تحتاج إلى استكشاف الحشرة القشرية السوداء وأنفاق حفار ساق التفاح وخنفساء القلف.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_black_scale_serious",
+  "registers": [
+    "olive_black_scale_serious",
+    "olive_leopard_moth",
+    "olive_bark_beetle_seen"
+  ],
+  "nodes": {
+    "n_black_scale_serious": {
+      "label_en": "Pit hardening or fruit growth: is black scale serious?",
+      "label_ar": "تصلّب النواة أو نمو الثمرة: هل الإصابة بالحشرة القشرية السوداء شديدة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening",
+                "fruit_growth_oil"
+              ]
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "olive_black_scale",
+                "key": "value_categorical"
+              },
+              "right": "serious"
+            }
+          ]
+        }
+      },
+      "on_match": "r_black_scale_serious",
+      "on_miss": "n_leopard_moth"
+    },
+    "r_black_scale_serious": {
+      "label_en": "Serious black scale",
+      "label_ar": "إصابة شديدة بالحشرة القشرية السوداء",
+      "register": {
+        "code": "olive_black_scale_serious",
+        "severity": "warning"
+      },
+      "next": "n_leopard_moth"
+    },
+    "n_leopard_moth": {
+      "label_en": "Fruit set to harvest: were fresh leopard moth galleries seen?",
+      "label_ar": "من العقد إلى الحصاد: هل شوهدت أنفاق حديثة لحفار ساق التفاح؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "fruit_set",
+                "pit_hardening",
+                "fruit_growth_oil",
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "olive_leopard_galleries",
+                "key": "value_boolean"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_leopard_moth",
+      "on_miss": "n_bark_beetle_seen"
+    },
+    "r_leopard_moth": {
+      "label_en": "Fresh leopard moth galleries",
+      "label_ar": "أنفاق حديثة لحفار ساق التفاح",
+      "register": {
+        "code": "olive_leopard_moth",
+        "severity": "warning"
+      },
+      "next": "n_bark_beetle_seen"
+    },
+    "n_bark_beetle_seen": {
+      "label_en": "Was bark beetle seen in the branches?",
+      "label_ar": "هل شوهدت خنفساء القلف في الفروع؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_bark_beetle",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_bark_beetle_seen",
+      "on_miss": "n_stop"
+    },
+    "r_bark_beetle_seen": {
+      "label_en": "Bark beetle in branches",
+      "label_ar": "خنفساء القلف في الفروع",
+      "register": {
+        "code": "olive_bark_beetle_seen",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {},
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_black_scale_serious"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Black scale is serious. If confirmed, apply paraffin oil in late July, repeated in mid-August if needed, and control ants.",
+      "text_ar": "الإصابة بالحشرة القشرية السوداء شديدة. إذا تأكدت، رش زيت البرافين أواخر يوليو، ويُكرر منتصف أغسطس عند الحاجة، وكافح النمل."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_leopard_moth"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Fresh leopard moth galleries were seen. Inspect the trees around them, and use traps or mating disruption.",
+      "text_ar": "شوهدت أنفاق حديثة لحفار ساق التفاح. افحص الأشجار المحيطة، واستخدم المصائد أو تشويش التزاوج."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_bark_beetle_seen"
+      ],
+      "status": "issue",
+      "action_type": "prune",
+      "text_en": "Bark beetle was seen. Remove the infested branches and burn them.",
+      "text_ar": "شوهدت خنفساء القلف. أزل الفروع المصابة واحرقها."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_black_scale_serious",
+        "olive_leopard_moth"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Black scale is serious. If confirmed, apply paraffin oil in late July, repeated in mid-August if needed, and control ants. Fresh leopard moth galleries were seen. Inspect the trees around them, and use traps or mating disruption.",
+      "text_ar": "الإصابة بالحشرة القشرية السوداء شديدة. إذا تأكدت، رش زيت البرافين أواخر يوليو، ويُكرر منتصف أغسطس عند الحاجة، وكافح النمل. شوهدت أنفاق حديثة لحفار ساق التفاح. افحص الأشجار المحيطة، واستخدم المصائد أو تشويش التزاوج."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_bark_beetle_seen",
+        "olive_black_scale_serious"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Black scale is serious. If confirmed, apply paraffin oil in late July, repeated in mid-August if needed, and control ants. Bark beetle was seen. Remove the infested branches and burn them.",
+      "text_ar": "الإصابة بالحشرة القشرية السوداء شديدة. إذا تأكدت، رش زيت البرافين أواخر يوليو، ويُكرر منتصف أغسطس عند الحاجة، وكافح النمل. شوهدت خنفساء القلف. أزل الفروع المصابة واحرقها."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_bark_beetle_seen",
+        "olive_leopard_moth"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Fresh leopard moth galleries were seen. Inspect the trees around them, and use traps or mating disruption. Bark beetle was seen. Remove the infested branches and burn them.",
+      "text_ar": "شوهدت أنفاق حديثة لحفار ساق التفاح. افحص الأشجار المحيطة، واستخدم المصائد أو تشويش التزاوج. شوهدت خنفساء القلف. أزل الفروع المصابة واحرقها."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_bark_beetle_seen",
+        "olive_black_scale_serious",
+        "olive_leopard_moth"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Black scale is serious. If confirmed, apply paraffin oil in late July, repeated in mid-August if needed, and control ants. Fresh leopard moth galleries were seen. Inspect the trees around them, and use traps or mating disruption. Bark beetle was seen. Remove the infested branches and burn them.",
+      "text_ar": "الإصابة بالحشرة القشرية السوداء شديدة. إذا تأكدت، رش زيت البرافين أواخر يوليو، ويُكرر منتصف أغسطس عند الحاجة، وكافح النمل. شوهدت أنفاق حديثة لحفار ساق التفاح. افحص الأشجار المحيطة، واستخدم المصائد أو تشويش التزاوج. شوهدت خنفساء القلف. أزل الفروع المصابة واحرقها."
+    }
+  ]
+}

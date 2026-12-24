@@ -1,0 +1,2332 @@
+{
+  "code": "olive_canopy_diagnosis",
+  "name_en": "Olive — canopy diagnosis (every cell)",
+  "name_ar": "الزيتون — تشخيص المجموع الخضري (كل خلية)",
+  "description_en": "Runs on every grid cell. Judges vigour, leaf water, nitrogen (NDRE), chlorophyll (GNDVI) and bare soil against the cell's own seasonal history, or the block's when the cell has none, and names the likely cause. The guide's index ranges are only a backup. Method carried over from the Medjool canopy tree (Proposed for olive).",
+  "description_ar": "تعمل على كل خلية في الشبكة. تحكم على الحيوية وماء الأوراق والنيتروجين (NDRE) والكلوروفيل (GNDVI) والتربة العارية مقابل التاريخ الموسمي للخلية نفسها، أو تاريخ القطعة إن لم يكن للخلية تاريخ، وتذكر السبب المرجح. ونطاقات المؤشرات في الدليل احتياط فقط. الطريقة منقولة من شجرة سعف المجدول (مقترحة للزيتون).",
+  "readiness_note_en": "Needs clear satellite images, and the tree size and kaolin and pruning records for the block.",
+  "readiness_note_ar": "تحتاج إلى صور فضائية صافية، وحجم الأشجار، وسجلات رش الكاولين والتقليم للقطعة.",
+  "scope": "cell",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_cloud",
+  "registers": [
+    "olive_cell_cloudy",
+    "olive_cell_vigour_low",
+    "olive_vigour_expected",
+    "olive_cell_below_range",
+    "olive_cell_dry",
+    "olive_cell_nitrogen_low",
+    "olive_cell_chlorophyll_low",
+    "olive_cell_bare",
+    "olive_cell_saline"
+  ],
+  "nodes": {
+    "n_cloud": {
+      "label_en": "Was less than 60% of the cell clear on the latest image?",
+      "label_ar": "هل كان أقل من 60% من الخلية صافيًا في أحدث صورة؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "indices",
+            "index_code": "ndvi",
+            "key": "cell_valid_pct"
+          },
+          "right": {
+            "source": "params",
+            "name": "valid_pct"
+          }
+        }
+      },
+      "on_match": "r_cloudy",
+      "on_miss": "n_small"
+    },
+    "r_cloudy": {
+      "label_en": "Cell too cloudy to judge",
+      "label_ar": "الخلية غائمة فلا يُحكم عليها",
+      "register": {
+        "code": "olive_cell_cloudy",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_small": {
+      "label_en": "Are the trees recorded as small?",
+      "label_ar": "هل الأشجار مسجلة ضمن الفئة الصغيرة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size",
+            "key": "value"
+          },
+          "right": "small"
+        }
+      },
+      "on_match": "s_small",
+      "on_miss": "n_medium"
+    },
+    "s_small": {
+      "label_en": "Read vigour from MSAVI",
+      "label_ar": "اقرأ الحيوية من MSAVI",
+      "set": {
+        "vig_mean": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "mean"
+        },
+        "vig_cell_z": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_z"
+        },
+        "vig_cell_baseline_samples": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_baseline_samples"
+        },
+        "vig_cell_delta": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_delta"
+        },
+        "vig_cell_trend": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_trend"
+        },
+        "vig_baseline_deviation": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "baseline_deviation"
+        },
+        "vig_delta": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "delta"
+        },
+        "vig_floor": {
+          "source": "params",
+          "name": "small_msavi_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "n_medium": {
+      "label_en": "Are the trees recorded as medium?",
+      "label_ar": "هل الأشجار مسجلة ضمن الفئة المتوسطة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size",
+            "key": "value"
+          },
+          "right": "medium"
+        }
+      },
+      "on_match": "s_medium",
+      "on_miss": "n_large"
+    },
+    "s_medium": {
+      "label_en": "Read vigour from SAVI",
+      "label_ar": "اقرأ الحيوية من SAVI",
+      "set": {
+        "vig_mean": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "mean"
+        },
+        "vig_cell_z": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_z"
+        },
+        "vig_cell_baseline_samples": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_baseline_samples"
+        },
+        "vig_cell_delta": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_delta"
+        },
+        "vig_cell_trend": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_trend"
+        },
+        "vig_baseline_deviation": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "baseline_deviation"
+        },
+        "vig_delta": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "delta"
+        },
+        "vig_floor": {
+          "source": "params",
+          "name": "medium_savi_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "n_large": {
+      "label_en": "Are the trees recorded as large?",
+      "label_ar": "هل الأشجار مسجلة ضمن الفئة الكبيرة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size",
+            "key": "value"
+          },
+          "right": "large"
+        }
+      },
+      "on_match": "s_large",
+      "on_miss": "s_unknown"
+    },
+    "s_large": {
+      "label_en": "Read vigour from NDVI",
+      "label_ar": "اقرأ الحيوية من NDVI",
+      "set": {
+        "vig_mean": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "mean"
+        },
+        "vig_cell_z": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_z"
+        },
+        "vig_cell_baseline_samples": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_baseline_samples"
+        },
+        "vig_cell_delta": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_delta"
+        },
+        "vig_cell_trend": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_trend"
+        },
+        "vig_baseline_deviation": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "baseline_deviation"
+        },
+        "vig_delta": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "delta"
+        },
+        "vig_floor": {
+          "source": "params",
+          "name": "large_ndvi_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "s_unknown": {
+      "label_en": "Size not recorded: read vigour from NDVI, with no range to compare",
+      "label_ar": "الحجم غير مسجل: اقرأ الحيوية من NDVI بلا نطاق للمقارنة",
+      "set": {
+        "vig_mean": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "mean"
+        },
+        "vig_cell_z": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_z"
+        },
+        "vig_cell_baseline_samples": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_baseline_samples"
+        },
+        "vig_cell_delta": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_delta"
+        },
+        "vig_cell_trend": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_trend"
+        },
+        "vig_baseline_deviation": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "baseline_deviation"
+        },
+        "vig_delta": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "delta"
+        },
+        "vig_floor": -1000
+      },
+      "next": "n_vigour"
+    },
+    "n_vigour": {
+      "label_en": "Is canopy vigour at least 1 SD below its seasonal normal, with a real drop?",
+      "label_ar": "هل حيوية المجموع الخضري دون معتادها الموسمي بانحراف معياري واحد على الأقل مع هبوط فعلي؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_cell_baseline_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_cell_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "vars",
+                      "name": "vig_cell_baseline_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_baseline_deviation"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "n_work",
+      "on_miss": "n_range"
+    },
+    "n_work": {
+      "label_en": "Was the block sprayed with kaolin or pruned recently?",
+      "label_ar": "هل رُشت القطعة بالكاولين أو قُلّمت حديثًا؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "signals",
+                "code": "olive_kaolin_sprayed",
+                "key": "days_since_latest"
+              },
+              "right": {
+                "source": "params",
+                "name": "kaolin_days"
+              }
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "signals",
+                "code": "olive_pruned",
+                "key": "days_since_latest"
+              },
+              "right": {
+                "source": "params",
+                "name": "pruning_days"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_expected",
+      "on_miss": "r_vigour"
+    },
+    "n_range": {
+      "label_en": "Backup check: is vigour below the guide's range, and either steady or without history?",
+      "label_ar": "فحص احتياطي: هل الحيوية دون نطاق الدليل، وهي ثابتة أو بلا تاريخ؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "lt",
+              "left": {
+                "source": "vars",
+                "name": "vig_mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "vig_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "vars",
+                    "name": "vig_cell_trend"
+                  },
+                  "right": "stable"
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "vars",
+                          "name": "vig_cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "vars",
+                          "name": "vig_baseline_deviation"
+                        },
+                        "right": -1000
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_range",
+      "on_miss": "n_water"
+    },
+    "r_vigour": {
+      "label_en": "Canopy vigour below normal",
+      "label_ar": "حيوية المجموع الخضري دون المعتاد",
+      "register": {
+        "code": "olive_cell_vigour_low",
+        "severity": "warning"
+      },
+      "next": "n_water"
+    },
+    "r_expected": {
+      "label_en": "Lower vigour expected after kaolin or pruning",
+      "label_ar": "انخفاض متوقع في الحيوية بعد الكاولين أو التقليم",
+      "register": {
+        "code": "olive_vigour_expected",
+        "severity": "info"
+      },
+      "next": "n_water"
+    },
+    "r_range": {
+      "label_en": "Vigour below the guide's range for this tree size",
+      "label_ar": "الحيوية دون نطاق الدليل لهذا الحجم من الأشجار",
+      "register": {
+        "code": "olive_cell_below_range",
+        "severity": "info"
+      },
+      "next": "n_water"
+    },
+    "n_water": {
+      "label_en": "Is leaf water (NDMI) at least 1 SD below normal, with a real drop?",
+      "label_ar": "هل ماء الأوراق (NDMI) دون المعتاد بانحراف واحد على الأقل مع هبوط فعلي؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndmi",
+                    "key": "cell_baseline_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndmi",
+                    "key": "cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndmi",
+                    "key": "cell_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "indices",
+                      "index_code": "ndmi",
+                      "key": "cell_baseline_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndmi",
+                    "key": "baseline_deviation"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndmi",
+                    "key": "delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_water",
+      "on_miss": "n_nitrogen"
+    },
+    "r_water": {
+      "label_en": "Leaf water below normal",
+      "label_ar": "ماء الأوراق دون المعتاد",
+      "register": {
+        "code": "olive_cell_dry",
+        "severity": "warning"
+      },
+      "next": "n_nitrogen"
+    },
+    "n_nitrogen": {
+      "label_en": "Is NDRE at least 1 SD below normal, with a real drop?",
+      "label_ar": "هل مؤشر NDRE دون المعتاد بانحراف واحد على الأقل مع هبوط فعلي؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndre",
+                    "key": "cell_baseline_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndre",
+                    "key": "cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndre",
+                    "key": "cell_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop_red_edge"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "indices",
+                      "index_code": "ndre",
+                      "key": "cell_baseline_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndre",
+                    "key": "baseline_deviation"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "ndre",
+                    "key": "delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop_red_edge"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_nitrogen",
+      "on_miss": "n_chlorophyll"
+    },
+    "r_nitrogen": {
+      "label_en": "Nitrogen signal below normal",
+      "label_ar": "إشارة النيتروجين دون المعتاد",
+      "register": {
+        "code": "olive_cell_nitrogen_low",
+        "severity": "warning"
+      },
+      "next": "n_chlorophyll"
+    },
+    "n_chlorophyll": {
+      "label_en": "Is GNDVI at least 1 SD below normal, with a real drop?",
+      "label_ar": "هل مؤشر GNDVI دون المعتاد بانحراف واحد على الأقل مع هبوط فعلي؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "gndvi",
+                    "key": "cell_baseline_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "gndvi",
+                    "key": "cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "gndvi",
+                    "key": "cell_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop_red_edge"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "indices",
+                      "index_code": "gndvi",
+                      "key": "cell_baseline_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "gndvi",
+                    "key": "baseline_deviation"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "drop_z"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "gndvi",
+                    "key": "delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_drop_red_edge"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_chlorophyll",
+      "on_miss": "n_bare"
+    },
+    "r_chlorophyll": {
+      "label_en": "Chlorophyll below normal",
+      "label_ar": "الكلوروفيل دون المعتاد",
+      "register": {
+        "code": "olive_cell_chlorophyll_low",
+        "severity": "warning"
+      },
+      "next": "n_bare"
+    },
+    "n_bare": {
+      "label_en": "Is bare soil (BSI) at least 1 SD above normal, with a real rise?",
+      "label_ar": "هل التربة العارية (BSI) فوق المعتاد بانحراف واحد على الأقل مع ارتفاع فعلي؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "cell_baseline_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "rise_z"
+                  }
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "cell_delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_rise_bare"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "indices",
+                      "index_code": "bsi",
+                      "key": "cell_baseline_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "baseline_deviation"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "rise_z"
+                  }
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "delta"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "min_rise_bare"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_bare",
+      "on_miss": "n_saline"
+    },
+    "r_bare": {
+      "label_en": "More bare soil than normal",
+      "label_ar": "تربة عارية أكثر من المعتاد",
+      "register": {
+        "code": "olive_cell_bare",
+        "severity": "warning"
+      },
+      "next": "n_saline"
+    },
+    "n_saline": {
+      "label_en": "Is the spot weak or dry, on ground recorded as saline?",
+      "label_ar": "هل البقعة ضعيفة أو جافة في أرض مسجلة على أنها مالحة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "any_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "findings",
+                    "code": "olive_cell_vigour_low"
+                  },
+                  "right": true
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "findings",
+                    "code": "olive_cell_dry"
+                  },
+                  "right": true
+                }
+              ]
+            },
+            {
+              "any_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "signals",
+                    "code": "olive_soil_ece",
+                    "key": "value_numeric"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "saline_ece"
+                  }
+                },
+                {
+                  "op": "in",
+                  "left": {
+                    "source": "block",
+                    "field": "salinity_class"
+                  },
+                  "values": [
+                    "moderately_saline",
+                    "strongly_saline",
+                    "very_strongly_saline"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_saline",
+      "on_miss": "n_stop"
+    },
+    "r_saline": {
+      "label_en": "Saline ground under a weak spot",
+      "label_ar": "أرض مالحة تحت بقعة ضعيفة",
+      "register": {
+        "code": "olive_cell_saline",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "valid_pct": {
+      "type": "number",
+      "default": 60,
+      "min": 0,
+      "max": 100,
+      "description": "Least clear share of the cell, in percent, for it to be judged.",
+      "description_ar": "أقل نسبة صافية من الخلية، بالمئة، حتى يُحكم عليها."
+    },
+    "drop_z": {
+      "type": "number",
+      "default": -1,
+      "min": -5,
+      "max": 0,
+      "description": "How many standard deviations below normal counts as low. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية تحت المعتاد الذي يُعد منخفضًا. مقترح."
+    },
+    "rise_z": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 5,
+      "description": "How many standard deviations above normal counts as high for bare soil. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية فوق المعتاد الذي يُعد مرتفعًا للتربة العارية. مقترح."
+    },
+    "min_drop": {
+      "type": "number",
+      "default": -0.05,
+      "min": -1,
+      "max": 0,
+      "description": "Smallest 30-day fall in vigour or NDMI that counts as real. Proposed.",
+      "description_ar": "أصغر هبوط خلال 30 يومًا في الحيوية أو NDMI يُعد حقيقيًا. مقترح."
+    },
+    "min_drop_red_edge": {
+      "type": "number",
+      "default": -0.04,
+      "min": -1,
+      "max": 0,
+      "description": "Smallest 30-day fall in NDRE or GNDVI that counts as real. Proposed.",
+      "description_ar": "أصغر هبوط خلال 30 يومًا في NDRE أو GNDVI يُعد حقيقيًا. مقترح."
+    },
+    "min_rise_bare": {
+      "type": "number",
+      "default": 0.05,
+      "min": 0,
+      "max": 1,
+      "description": "Smallest 30-day rise in bare soil (BSI) that counts as real. Proposed.",
+      "description_ar": "أصغر ارتفاع خلال 30 يومًا في التربة العارية (BSI) يُعد حقيقيًا. مقترح."
+    },
+    "kaolin_days": {
+      "type": "number",
+      "default": 14,
+      "min": 0,
+      "max": 60,
+      "description": "Days after a kaolin spray when lower vigour is expected. Proposed.",
+      "description_ar": "عدد الأيام بعد رش الكاولين التي يُتوقع فيها انخفاض الحيوية. مقترح."
+    },
+    "pruning_days": {
+      "type": "number",
+      "default": 45,
+      "min": 0,
+      "max": 120,
+      "description": "Days after pruning when lower vigour is expected. Proposed.",
+      "description_ar": "عدد الأيام بعد التقليم التي يُتوقع فيها انخفاض الحيوية. مقترح."
+    },
+    "saline_ece": {
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 20,
+      "description": "Soil salinity (ECe, dS/m) from which it can explain a weak spot. Guide.",
+      "description_ar": "ملوحة التربة (ECe، ديسيسيمنز/م) التي قد تفسر ضعف البقعة. من الدليل."
+    },
+    "small_msavi_floor": {
+      "type": "number",
+      "default": 0.08,
+      "min": -1,
+      "max": 1,
+      "description": "Low end of the guide's healthy MSAVI range for small olive trees at 10 m.",
+      "description_ar": "الحد الأدنى للنطاق السليم لمؤشر MSAVI لأشجار الزيتون الصغيرة بدقة 10 م، من الدليل."
+    },
+    "medium_savi_floor": {
+      "type": "number",
+      "default": 0.15,
+      "min": -1,
+      "max": 1,
+      "description": "Low end of the guide's healthy SAVI range for medium olive trees at 10 m.",
+      "description_ar": "الحد الأدنى للنطاق السليم لمؤشر SAVI لأشجار الزيتون المتوسطة بدقة 10 م، من الدليل."
+    },
+    "large_ndvi_floor": {
+      "type": "number",
+      "default": 0.35,
+      "min": -1,
+      "max": 1,
+      "description": "Low end of the guide's healthy NDVI range for large olive trees at 10 m.",
+      "description_ar": "الحد الأدنى للنطاق السليم لمؤشر NDVI لأشجار الزيتون الكبيرة بدقة 10 م، من الدليل."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_cell_cloudy"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "This cell was too cloudy to judge. The next clear image will be used.",
+      "text_ar": "كانت الخلية غائمة فلم يُحكم عليها. ستُستخدم الصورة الصافية التالية."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_vigour_expected"
+      ],
+      "status": "good",
+      "action_type": "no_action",
+      "text_en": "Vigour is lower here, as expected after a kaolin spray or pruning. No action.",
+      "text_ar": "الحيوية أقل هنا، وهو متوقع بعد رش الكاولين أو التقليم. لا يلزم إجراء."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_cell_below_range"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. Check the spot; this is a reason to look, not to treat. If the trees look healthy, check the recorded tree size.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. افحص البقعة؛ فهذا سبب للنظر لا للعلاج. وإذا بدت الأشجار سليمة فراجع حجم الأشجار المسجل."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour. The images show no clear cause: inspect the trees for pests, wilt and root problems.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري. لا تُظهر الصور سببًا واضحًا: افحص الأشجار بحثًا عن الآفات والذبول ومشكلات الجذور."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "olive_cell_dry",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r011",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r012",
+      "codes": [
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for nitrogen signal (NDRE). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r013",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for nitrogen signal (NDRE). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r014",
+      "codes": [
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for nitrogen signal (NDRE). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r015",
+      "codes": [
+        "olive_cell_chlorophyll_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r016",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r017",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r018",
+      "codes": [
+        "olive_cell_bare"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r019",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r020",
+      "codes": [
+        "olive_cell_bare",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r021",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and leaf water (NDMI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r022",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and leaf water (NDMI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r023",
+      "codes": [
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and nitrogen signal (NDRE). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r024",
+      "codes": [
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and nitrogen signal (NDRE). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r025",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري والكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r026",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r027",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour. More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري. تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r028",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour. More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري. تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r029",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r030",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r031",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r032",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r033",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r034",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r035",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r036",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r037",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r038",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r039",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r040",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r041",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r042",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r043",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r044",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r045",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r046",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r047",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r048",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r049",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r050",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r051",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r052",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r053",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r054",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r055",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في الكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r056",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and nitrogen signal (NDRE). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r057",
+      "codes": [
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and nitrogen signal (NDRE). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r058",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r059",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r060",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and leaf water (NDMI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r061",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and leaf water (NDMI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r062",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, nitrogen signal (NDRE) and chlorophyll (GNDVI). Nutrition is the likely cause: check leaf colour and take a leaf sample before feeding.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). التغذية هي السبب المرجح: افحص لون الأوراق وخذ عينة أوراق قبل التسميد."
+    },
+    {
+      "code": "r063",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, nitrogen signal (NDRE) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r064",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r065",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and nitrogen signal (NDRE). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r066",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r067",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r068",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r069",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r070",
+      "codes": [
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r071",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r072",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r073",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r074",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r075",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r076",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r077",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r078",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r079",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r080",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r081",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r082",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r083",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r084",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r085",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r086",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r087",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r088",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في إشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r089",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). Water is the likely cause: check the lines and emitters here before anything else.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الماء هو السبب المرجح: افحص الخطوط والنقاطات هنا قبل أي شيء آخر."
+    },
+    {
+      "code": "r090",
+      "codes": [
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r091",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r092",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and nitrogen signal (NDRE). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r093",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r094",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r095",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r096",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r097",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r098",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r099",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_below_range",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Vigour here is below the guide's range for this tree size. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "الحيوية هنا دون نطاق الدليل لهذا الحجم من الأشجار. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r100",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r101",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_vigour_expected"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Lower vigour is expected here after a kaolin spray or pruning, but the spot shows more. This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "انخفاض الحيوية متوقع هنا بعد رش الكاولين أو التقليم، لكن البقعة تُظهر أكثر من ذلك. هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r102",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في ماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    },
+    {
+      "code": "r103",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. Look for missing or dead trees.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. ابحث عن أشجار مفقودة أو ميتة."
+    },
+    {
+      "code": "r104",
+      "codes": [
+        "olive_cell_bare",
+        "olive_cell_chlorophyll_low",
+        "olive_cell_dry",
+        "olive_cell_nitrogen_low",
+        "olive_cell_saline",
+        "olive_cell_vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "This spot is below its seasonal normal for canopy vigour, leaf water (NDMI), nitrogen signal (NDRE) and chlorophyll (GNDVI). More bare soil shows here than normal. The ground is saline, which is the likely cause: check soil salinity and leaching at this spot.",
+      "text_ar": "هذه البقعة دون معتادها الموسمي في حيوية المجموع الخضري وماء الأوراق (NDMI) وإشارة النيتروجين (NDRE) والكلوروفيل (GNDVI). تظهر هنا تربة عارية أكثر من المعتاد. الأرض مالحة، وهذا هو السبب المرجح: افحص ملوحة التربة والغسيل في هذه البقعة."
+    }
+  ]
+}

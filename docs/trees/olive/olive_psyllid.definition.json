@@ -1,0 +1,207 @@
+{
+  "code": "olive_psyllid",
+  "name_en": "Olive — psyllid",
+  "name_ar": "الزيتون — بسيلا الزيتون",
+  "description_en": "Acts on psyllid before bud break, and reads the count per flower cluster from bud break to fruit set.",
+  "description_ar": "تتعامل مع البسيلا قبل تفتح البراعم، وتقرأ العدد لكل عنقود زهري من تفتح البراعم إلى العقد.",
+  "readiness_note_en": "Needs scouting for psyllid on shoots, and counts per flower cluster.",
+  "readiness_note_ar": "تحتاج إلى استكشاف البسيلا على الأفرع، وعدّها لكل عنقود زهري.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_psyllid_severe",
+  "registers": [
+    "olive_psyllid_severe",
+    "olive_psyllid_high",
+    "olive_psyllid_winter"
+  ],
+  "nodes": {
+    "n_psyllid_severe": {
+      "label_en": "Bud break to fruit set: are there more than 30 psyllids per flower cluster?",
+      "label_ar": "من تفتح البراعم إلى العقد: هل يوجد أكثر من 30 بسيلا لكل عنقود زهري؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break",
+                "flowering",
+                "fruit_set"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_psyllid_per_raceme",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "severe_count"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_psyllid_severe",
+      "on_miss": "n_psyllid_high"
+    },
+    "r_psyllid_severe": {
+      "label_en": "Severe psyllid on flowers",
+      "label_ar": "إصابة شديدة بالبسيلا على الأزهار",
+      "register": {
+        "code": "olive_psyllid_severe",
+        "severity": "critical"
+      },
+      "next": "n_psyllid_winter"
+    },
+    "n_psyllid_high": {
+      "label_en": "Bud break to fruit set: are there 6 psyllids or more per flower cluster?",
+      "label_ar": "من تفتح البراعم إلى العقد: هل يوجد 6 بسيلا أو أكثر لكل عنقود زهري؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break",
+                "flowering",
+                "fruit_set"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "signals",
+                "code": "olive_psyllid_per_raceme",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "treat_count"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_psyllid_high",
+      "on_miss": "n_psyllid_winter"
+    },
+    "r_psyllid_high": {
+      "label_en": "Psyllid at the action level",
+      "label_ar": "البسيلا عند حد التدخل",
+      "register": {
+        "code": "olive_psyllid_high",
+        "severity": "warning"
+      },
+      "next": "n_psyllid_winter"
+    },
+    "n_psyllid_winter": {
+      "label_en": "Rest: was psyllid seen on the shoots?",
+      "label_ar": "السكون: هل شوهدت البسيلا على الأفرع؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "rest"
+              ]
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "olive_psyllid_seen",
+                "key": "value_boolean"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_psyllid_winter",
+      "on_miss": "n_stop"
+    },
+    "r_psyllid_winter": {
+      "label_en": "Psyllid on shoots at rest",
+      "label_ar": "بسيلا على الأفرع وقت السكون",
+      "register": {
+        "code": "olive_psyllid_winter",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "treat_count": {
+      "type": "number",
+      "default": 6,
+      "min": 0,
+      "max": 200,
+      "description": "Psyllids per flower cluster to act on. Guide (Tunisia).",
+      "description_ar": "عدد البسيلا لكل عنقود زهري الذي يستدعي التدخل. من الدليل (تونس)."
+    },
+    "severe_count": {
+      "type": "number",
+      "default": 30,
+      "min": 0,
+      "max": 500,
+      "description": "Psyllids per flower cluster for heavy loss. Guide (Tunisia).",
+      "description_ar": "عدد البسيلا لكل عنقود زهري المسبب لفقد كبير. من الدليل (تونس)."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_psyllid_severe"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "More than 30 psyllids per flower cluster: losses above 40% were measured at this level. Confirm the count today and treat.",
+      "text_ar": "أكثر من 30 بسيلا لكل عنقود زهري: قيس فقد يزيد على 40% عند هذا المستوى. تأكد من العدد اليوم وعالج."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_psyllid_high"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Psyllid is at the action level. Treat if confirmed: about 13% loss was measured at 6 to 8 per flower cluster.",
+      "text_ar": "البسيلا عند حد التدخل. عالج إذا تأكدت الإصابة: قيس فقد نحو 13% عند 6 إلى 8 لكل عنقود زهري."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_psyllid_winter"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Psyllid was seen on the shoots. Confirm it, then apply paraffin oil at 1.5% before bud break.",
+      "text_ar": "شوهدت البسيلا على الأفرع. تأكد منها، ثم رش زيت البرافين بتركيز 1.5% قبل تفتح البراعم."
+    }
+  ]
+}
