@@ -8,9 +8,9 @@
  * behind one row.
  */
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/Button";
 import { DataTable } from "@/components/DataTable";
@@ -22,6 +22,7 @@ import { Page } from "@/components/Page";
 import { PageHeader } from "@/components/PageHeader";
 import { Pill } from "@/components/Pill";
 import { StatusBanner } from "@/components/StatusBanner";
+import { Toolbar, type FilterValues } from "@/components/Toolbar";
 import { mapAsyncState, queryState, resolveErrorMessage } from "@/components/asyncState";
 import { needsArabic } from "@/lib/arabicRequired";
 import { localizedField } from "@/lib/localizedField";
@@ -33,6 +34,15 @@ import { useAuthoringScope } from "../../lib/authoringScope";
 import { DecisionEngineSwitch } from "../components/DecisionEngineSwitch";
 import { parseBetaDoc, STARTER_BETA_YAML } from "../lib/betaTree";
 import { betaBasePath, betaTreePath, findingCataloguePath } from "../lib/betaRoutes";
+import {
+  filtersFromParams,
+  GENERIC,
+  matchesFilters,
+  matchesSearch,
+  targetedValues,
+  withFilters,
+} from "../lib/betaTreeFilter";
+import { useTargetNames } from "../lib/useTargetNames";
 
 const INPUT_CLASS = "w-full rounded-lg border border-ap-line px-2.5 py-1.5 text-sm text-ap-ink";
 
@@ -58,6 +68,29 @@ export function BetaTreeListPage(): ReactNode {
   const [nameAr, setNameAr] = useState("");
   const [treeScope, setTreeScope] = useState<"block" | "cell">("cell");
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // Client-side: the list endpoint takes no filter params and already returns
+  // every tree this caller may see, platform or tenant.
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState("");
+  const trees = query.data;
+  const filters = useMemo(() => filtersFromParams(params), [params]);
+  const options = useMemo(
+    () => ({
+      crop: targetedValues(trees ?? [], "crop"),
+      country: targetedValues(trees ?? [], "country"),
+      soil: targetedValues(trees ?? [], "soil"),
+    }),
+    [trees],
+  );
+  const { cropName, countryName } = useTargetNames(scope, options.crop);
+  const shown = useMemo(
+    () => (trees ?? []).filter((row) => matchesSearch(row, search) && matchesFilters(row, filters)),
+    [trees, search, filters],
+  );
+  const isFiltered = search.trim() !== "" || Object.values(filters).some((v) => v.length > 0);
+  const onFilters = (next: FilterValues): void =>
+    setParams((prev) => withFilters(prev, next), { replace: true });
 
   const taken = new Set((query.data ?? []).map((row) => row.code));
   const trimmedCode = code.trim();
@@ -120,7 +153,7 @@ export function BetaTreeListPage(): ReactNode {
 
   // Never cast a query result: `mapAsyncState` carries loading and error
   // through and only touches the success payload.
-  const rows = mapAsyncState(queryState(query), (list): readonly BetaTreeSummary[] => list);
+  const rows = mapAsyncState(queryState(query), (): readonly BetaTreeSummary[] => shown);
 
   return (
     <Page>
@@ -149,12 +182,69 @@ export function BetaTreeListPage(): ReactNode {
           }
         />
       ) : null}
+      <Toolbar
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: t("list.filters.search"),
+        }}
+        axisLayout="inline"
+        axes={[
+          {
+            key: "crop",
+            label: t("list.filters.crop"),
+            options: [
+              { value: GENERIC, label: t("list.filters.anyCrop") },
+              ...options.crop.map((path) => ({ value: path, label: cropName(path) })),
+            ],
+          },
+          {
+            key: "country",
+            label: t("list.filters.country"),
+            options: [
+              { value: GENERIC, label: t("list.filters.anyCountry") },
+              ...options.country.map((code) => ({ value: code, label: countryName(code) })),
+            ],
+          },
+          {
+            key: "soil",
+            label: t("list.filters.soil"),
+            options: [
+              { value: GENERIC, label: t("list.filters.anySoil") },
+              ...options.soil.map((soil) => ({
+                value: soil,
+                label: t(`decisionTrees:targeting.soilValues.${soil}`),
+              })),
+            ],
+          },
+        ]}
+        values={filters}
+        onValuesChange={onFilters}
+        resultCount={trees ? { shown: shown.length, total: trees.length } : undefined}
+      />
       <DataTable<BetaTreeSummary>
         state={rows}
+        filtered={isFiltered}
         rowKey={(row) => row.code}
         rowHref={(row) => `${base}/${row.code}`}
         errorMessage={t("list.loadFailed")}
         empty={<EmptyState message={t("list.empty")} />}
+        noResults={
+          <EmptyState
+            message={t("list.filters.noMatch")}
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSearch("");
+                  onFilters({});
+                }}
+              >
+                {t("list.filters.clear")}
+              </Button>
+            }
+          />
+        }
         caption={t("list.title")}
         columns={[
           {
@@ -168,6 +258,22 @@ export function BetaTreeListPage(): ReactNode {
             cell: (row) => (
               <span dir="ltr" className="font-mono text-xs">
                 {row.code}
+              </span>
+            ),
+          },
+          {
+            key: "targets",
+            header: t("list.columns.targets"),
+            cell: (row) => (
+              <span className="flex flex-col">
+                <span>
+                  {row.crop_paths.map(cropName).join(t("list.separator")) ||
+                    t("list.filters.anyCrop")}
+                </span>
+                <span className="text-xs text-ap-muted">
+                  {row.country_codes.map(countryName).join(t("list.separator")) ||
+                    t("list.filters.anyCountry")}
+                </span>
               </span>
             ),
           },
