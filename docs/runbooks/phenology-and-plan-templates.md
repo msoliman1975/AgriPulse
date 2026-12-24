@@ -151,6 +151,16 @@ No olive manual is seeded yet.
 - The 37 scouting signals and four scout forms switch on for every olive block.
 - The 16 trees are unpublished beta drafts: `docs/trees/olive/README.md`.
 
+## Olive operation manuals (public 0120)
+
+Four **draft** manuals from the Organic Olive Manual, edition 1.4: oil, green
+table and black table (section 13, bearing trees) and new planting (section
+9.5). Review and publish each one under Platform > Operation manuals; farms
+see a manual only after it is published. A block on plain `olive` matches only
+the new-planting manual: give it an end use to offer the other three.
+
+The migration's docstring says how the weekly tasks became activities.
+
 ## Medjool corrections (public 0118-0119)
 
 - 0118 gives every Medjool stage a Kc, day-weighted from the monthly values
