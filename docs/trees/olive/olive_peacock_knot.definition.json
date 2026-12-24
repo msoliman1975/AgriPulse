@@ -1,0 +1,253 @@
+{
+  "code": "olive_peacock_knot",
+  "name_en": "Olive — peacock spot and olive knot",
+  "name_ar": "الزيتون — عين الطاووس والسل البكتيري",
+  "description_en": "Flags weather that favours peacock spot, and gives the copper timing when either disease is seen. Koroneiki is less susceptible than most.",
+  "description_ar": "تنبه إلى الطقس الملائم لعين الطاووس، وتعطي موعد النحاس عند رؤية أي من المرضين. صنف الكرونايكي أقل حساسية من معظم الأصناف.",
+  "readiness_note_en": "Needs the farm's weather and scouting for leaf spots and shoot knots.",
+  "readiness_note_ar": "تحتاج إلى طقس المزرعة، واستكشاف بقع الأوراق وعقد الأفرع.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_peacock_spot_seen",
+  "registers": [
+    "olive_peacock_spot_seen",
+    "olive_knot_seen",
+    "olive_peacock_weather"
+  ],
+  "nodes": {
+    "n_peacock_spot_seen": {
+      "label_en": "Was peacock spot seen on the leaves?",
+      "label_ar": "هل شوهدت بقع عين الطاووس على الأوراق؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_peacock_spot",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_peacock_spot_seen",
+      "on_miss": "n_knot_seen"
+    },
+    "r_peacock_spot_seen": {
+      "label_en": "Peacock spot on leaves",
+      "label_ar": "عين الطاووس على الأوراق",
+      "register": {
+        "code": "olive_peacock_spot_seen",
+        "severity": "warning"
+      },
+      "next": "n_knot_seen"
+    },
+    "n_knot_seen": {
+      "label_en": "Was olive knot seen on the shoots?",
+      "label_ar": "هل شوهدت عقد السل البكتيري على الأفرع؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_knot",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_knot_seen",
+      "on_miss": "n_peacock_weather"
+    },
+    "r_knot_seen": {
+      "label_en": "Olive knot on shoots",
+      "label_ar": "السل البكتيري على الأفرع",
+      "register": {
+        "code": "olive_knot_seen",
+        "severity": "warning"
+      },
+      "next": "n_peacock_weather"
+    },
+    "n_peacock_weather": {
+      "label_en": "Harvest to flowering: is it 15 to 21 °C with 6 hours of leaf wetness or more?",
+      "label_ar": "من الحصاد إلى التزهير: هل الحرارة بين 15 و21 °م مع 6 ساعات بلل للأوراق أو أكثر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "harvest",
+                "post_harvest",
+                "rest",
+                "bud_break",
+                "flowering"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "derived_today",
+                "field": "temp_mean_c"
+              },
+              "right": {
+                "source": "params",
+                "name": "wet_mean_min_c"
+              }
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "weather",
+                "scope": "derived_today",
+                "field": "temp_mean_c"
+              },
+              "right": {
+                "source": "params",
+                "name": "wet_mean_max_c"
+              }
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather_index",
+                "index_code": "leaf_wetness",
+                "key": "value"
+              },
+              "right": {
+                "source": "params",
+                "name": "wet_hours"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_peacock_weather",
+      "on_miss": "n_stop"
+    },
+    "r_peacock_weather": {
+      "label_en": "Peacock spot weather",
+      "label_ar": "طقس ملائم لعين الطاووس",
+      "register": {
+        "code": "olive_peacock_weather",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "wet_mean_min_c": {
+      "type": "number",
+      "default": 15,
+      "min": 0,
+      "max": 40,
+      "description": "Lowest mean temperature (°C) for infection. Guide.",
+      "description_ar": "أقل متوسط حرارة (°م) للعدوى. من الدليل."
+    },
+    "wet_mean_max_c": {
+      "type": "number",
+      "default": 21,
+      "min": 0,
+      "max": 40,
+      "description": "Highest mean temperature (°C) for infection. Guide.",
+      "description_ar": "أعلى متوسط حرارة (°م) للعدوى. من الدليل."
+    },
+    "wet_hours": {
+      "type": "number",
+      "default": 6,
+      "min": 0,
+      "max": 24,
+      "description": "Hours of leaf wetness in a day for infection. Proposed.",
+      "description_ar": "ساعات بلل الأوراق في اليوم اللازمة للعدوى. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_peacock_spot_seen"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Peacock spot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up.",
+      "text_ar": "شوهدت بقع عين الطاووس. تأكد منها، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_knot_seen"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive knot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up.",
+      "text_ar": "شوهد السل البكتيري. تأكد منه، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_peacock_weather"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The weather favours peacock spot infection. Inspect the lower and inner leaves.",
+      "text_ar": "الطقس ملائم للعدوى بعين الطاووس. افحص الأوراق السفلية والداخلية."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_knot_seen",
+        "olive_peacock_spot_seen"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Peacock spot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up. Olive knot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up.",
+      "text_ar": "شوهدت بقع عين الطاووس. تأكد منها، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي. شوهد السل البكتيري. تأكد منه، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_peacock_spot_seen",
+        "olive_peacock_weather"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Peacock spot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up. The weather favours peacock spot infection. Inspect the lower and inner leaves.",
+      "text_ar": "شوهدت بقع عين الطاووس. تأكد منها، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي. الطقس ملائم للعدوى بعين الطاووس. افحص الأوراق السفلية والداخلية."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_knot_seen",
+        "olive_peacock_weather"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive knot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up. The weather favours peacock spot infection. Inspect the lower and inner leaves.",
+      "text_ar": "شوهد السل البكتيري. تأكد منه، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي. الطقس ملائم للعدوى بعين الطاووس. افحص الأوراق السفلية والداخلية."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_knot_seen",
+        "olive_peacock_spot_seen",
+        "olive_peacock_weather"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Peacock spot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up. Olive knot was seen. Confirm it, then plan copper hydroxide for the next March or November timing. Keep the total at or below 28 kg of copper per hectare over 7 years; AgriPulse does not add it up. The weather favours peacock spot infection. Inspect the lower and inner leaves.",
+      "text_ar": "شوهدت بقع عين الطاووس. تأكد منها، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي. شوهد السل البكتيري. تأكد منه، ثم خطط لرش هيدروكسيد النحاس في الموعد التالي، مارس أو نوفمبر. لا تتجاوز 28 كجم نحاس للهكتار خلال 7 سنوات؛ أجري بلس لا يجمع هذا الإجمالي. الطقس ملائم للعدوى بعين الطاووس. افحص الأوراق السفلية والداخلية."
+    }
+  ]
+}

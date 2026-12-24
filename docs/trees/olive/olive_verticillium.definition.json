@@ -1,0 +1,141 @@
+{
+  "code": "olive_verticillium",
+  "name_en": "Olive — Verticillium wilt",
+  "name_ar": "الزيتون — الذبول الفيرتيسيليومي",
+  "description_en": "Acts on wilt symptoms, and points the scout to weak spots in the cool season. Picual is the most susceptible variety.",
+  "description_ar": "تتعامل مع أعراض الذبول، وتوجه المستكشف إلى البقع الضعيفة في الموسم البارد. صنف البيكوال هو الأكثر حساسية.",
+  "readiness_note_en": "Needs scouting for wilt and clear satellite images of the block grid.",
+  "readiness_note_ar": "تحتاج إلى استكشاف الذبول وصور فضائية صافية لشبكة القطعة.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_wilt_seen",
+  "registers": [
+    "olive_wilt_seen",
+    "olive_weak_spot"
+  ],
+  "nodes": {
+    "n_wilt_seen": {
+      "label_en": "Were Verticillium wilt symptoms seen?",
+      "label_ar": "هل شوهدت أعراض الذبول الفيرتيسيليومي؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "olive_wilt",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_wilt_seen",
+      "on_miss": "n_weak_spot"
+    },
+    "r_wilt_seen": {
+      "label_en": "Verticillium wilt symptoms",
+      "label_ar": "أعراض الذبول الفيرتيسيليومي",
+      "register": {
+        "code": "olive_wilt_seen",
+        "severity": "critical"
+      },
+      "next": "n_weak_spot"
+    },
+    "n_weak_spot": {
+      "label_en": "Post-harvest to flowering: is a spot 2 SD or more below the rest of the block (NDVI)?",
+      "label_ar": "من ما بعد الحصاد إلى التزهير: هل توجد بقعة دون بقية القطعة بانحرافين معياريين أو أكثر (NDVI)؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "post_harvest",
+                "rest",
+                "bud_break",
+                "flowering"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "grid",
+                "index_code": "ndvi",
+                "field": "worst_z"
+              },
+              "right": {
+                "source": "params",
+                "name": "spot_sd"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_weak_spot",
+      "on_miss": "n_stop"
+    },
+    "r_weak_spot": {
+      "label_en": "Weak spot in the cool season",
+      "label_ar": "بقعة ضعيفة في الموسم البارد",
+      "register": {
+        "code": "olive_weak_spot",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "spot_sd": {
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "description": "Standard deviations below the block's NDVI for a weak spot. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية تحت متوسط NDVI للقطعة لاعتبار البقعة ضعيفة. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_wilt_seen"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "Verticillium wilt symptoms were seen. Isolate the area, confirm with a laboratory test, and remove dead trees with their roots.",
+      "text_ar": "شوهدت أعراض الذبول الفيرتيسيليومي. اعزل المنطقة، وتأكد بتحليل معملي، وأزل الأشجار الميتة مع جذورها."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_weak_spot"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A spot in this block is much weaker than the rest. Inspect it for wilt.",
+      "text_ar": "توجد في القطعة بقعة أضعف كثيرًا من بقيتها. افحصها بحثًا عن الذبول."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_weak_spot",
+        "olive_wilt_seen"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "Verticillium wilt symptoms were seen. Isolate the area, confirm with a laboratory test, and remove dead trees with their roots. A spot in this block is much weaker than the rest. Inspect it for wilt.",
+      "text_ar": "شوهدت أعراض الذبول الفيرتيسيليومي. اعزل المنطقة، وتأكد بتحليل معملي، وأزل الأشجار الميتة مع جذورها. توجد في القطعة بقعة أضعف كثيرًا من بقيتها. افحصها بحثًا عن الذبول."
+    }
+  ]
+}

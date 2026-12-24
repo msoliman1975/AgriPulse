@@ -1,0 +1,216 @@
+{
+  "code": "olive_moths",
+  "name_en": "Olive — olive and jasmine moths",
+  "name_ar": "الزيتون — فراشة الزيتون ودودة الياسمين",
+  "description_en": "Times Bt around flowering when olive moths are caught, and flags jasmine moth in young shoots.",
+  "description_ar": "تحدد موعد رش Bt حول التزهير عند صيد فراشة الزيتون، وتنبه إلى دودة الياسمين في النموات الحديثة.",
+  "readiness_note_en": "Needs olive moth trap counts and the share of trees with jasmine moth.",
+  "readiness_note_ar": "تحتاج إلى عدّ مصائد فراشة الزيتون ونسبة الأشجار المصابة بدودة الياسمين.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_moth_before_bloom",
+  "registers": [
+    "olive_moth_before_bloom",
+    "olive_moth_after_set",
+    "olive_jasmine_moth_high"
+  ],
+  "nodes": {
+    "n_moth_before_bloom": {
+      "label_en": "Bud break: are olive moths being caught?",
+      "label_ar": "تفتح البراعم: هل تُصطاد فراشة الزيتون؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_moth_catch",
+                "key": "value_numeric"
+              },
+              "right": 0
+            }
+          ]
+        }
+      },
+      "on_match": "r_moth_before_bloom",
+      "on_miss": "n_moth_after_set"
+    },
+    "r_moth_before_bloom": {
+      "label_en": "Olive moth before flowering",
+      "label_ar": "فراشة الزيتون قبل التزهير",
+      "register": {
+        "code": "olive_moth_before_bloom",
+        "severity": "warning"
+      },
+      "next": "n_moth_after_set"
+    },
+    "n_moth_after_set": {
+      "label_en": "Fruit set: are olive moths being caught?",
+      "label_ar": "العقد: هل تُصطاد فراشة الزيتون؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "fruit_set"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_moth_catch",
+                "key": "value_numeric"
+              },
+              "right": 0
+            }
+          ]
+        }
+      },
+      "on_match": "r_moth_after_set",
+      "on_miss": "n_jasmine_moth_high"
+    },
+    "r_moth_after_set": {
+      "label_en": "Olive moth at fruit set",
+      "label_ar": "فراشة الزيتون عند العقد",
+      "register": {
+        "code": "olive_moth_after_set",
+        "severity": "warning"
+      },
+      "next": "n_jasmine_moth_high"
+    },
+    "n_jasmine_moth_high": {
+      "label_en": "Bud break to fruit set: does jasmine moth infest more than 5% of trees?",
+      "label_ar": "من تفتح البراعم إلى العقد: هل تصيب دودة الياسمين أكثر من 5% من الأشجار؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "bud_break",
+                "flowering",
+                "fruit_set"
+              ]
+            },
+            {
+              "op": "gt",
+              "left": {
+                "source": "signals",
+                "code": "olive_jasmine_moth_trees",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "jasmine_pct"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_jasmine_moth_high",
+      "on_miss": "n_stop"
+    },
+    "r_jasmine_moth_high": {
+      "label_en": "Jasmine moth on more than 5% of trees",
+      "label_ar": "دودة الياسمين على أكثر من 5% من الأشجار",
+      "register": {
+        "code": "olive_jasmine_moth_high",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "jasmine_pct": {
+      "type": "number",
+      "default": 5,
+      "min": 0,
+      "max": 100,
+      "description": "Share of trees (%) infested by jasmine moth to act on. Guide.",
+      "description_ar": "نسبة الأشجار (%) المصابة بدودة الياسمين التي تستدعي التدخل. من الدليل."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_moth_before_bloom"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive moths are being caught. Inspect the flower buds, and time Bt kurstaki just before the flowers open.",
+      "text_ar": "تُصطاد فراشة الزيتون. افحص البراعم الزهرية، وحدد موعد رش Bt kurstaki قبيل تفتح الأزهار."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_moth_after_set"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive moths are being caught at fruit set. Inspect the small fruit, and time Bt kurstaki just after fruit set.",
+      "text_ar": "تُصطاد فراشة الزيتون عند العقد. افحص الثمار الصغيرة، وحدد موعد رش Bt kurstaki بعد العقد مباشرة."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_jasmine_moth_high"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Jasmine moth is on more than 5% of trees. Confirm on the young shoots; in young plantings use Bt or release Trichogramma.",
+      "text_ar": "دودة الياسمين على أكثر من 5% من الأشجار. تأكد على النموات الحديثة؛ وفي الزراعات الحديثة استخدم Bt أو أطلق التريكوجراما."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_jasmine_moth_high",
+        "olive_moth_before_bloom"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive moths are being caught. Inspect the flower buds, and time Bt kurstaki just before the flowers open. Jasmine moth is on more than 5% of trees. Confirm on the young shoots; in young plantings use Bt or release Trichogramma.",
+      "text_ar": "تُصطاد فراشة الزيتون. افحص البراعم الزهرية، وحدد موعد رش Bt kurstaki قبيل تفتح الأزهار. دودة الياسمين على أكثر من 5% من الأشجار. تأكد على النموات الحديثة؛ وفي الزراعات الحديثة استخدم Bt أو أطلق التريكوجراما."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_jasmine_moth_high",
+        "olive_moth_after_set"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Olive moths are being caught at fruit set. Inspect the small fruit, and time Bt kurstaki just after fruit set. Jasmine moth is on more than 5% of trees. Confirm on the young shoots; in young plantings use Bt or release Trichogramma.",
+      "text_ar": "تُصطاد فراشة الزيتون عند العقد. افحص الثمار الصغيرة، وحدد موعد رش Bt kurstaki بعد العقد مباشرة. دودة الياسمين على أكثر من 5% من الأشجار. تأكد على النموات الحديثة؛ وفي الزراعات الحديثة استخدم Bt أو أطلق التريكوجراما."
+    }
+  ]
+}

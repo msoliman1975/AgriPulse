@@ -13,7 +13,7 @@ a plan template (`public.plan_templates`, `/api/v1/plan-templates`).
 - **Phenology stages** are platform-curated, resolved per crop **path**
   (`crop` → `variety` → `strain`, deepest wins, same governance as
   thresholds). Each stage has an `advance` mode:
-  - `calendar_doy` (perennials, e.g. **mango**, **Medjool**): the stage
+  - `calendar_doy` (perennials, e.g. **mango**, **Medjool**, **olive**): the stage
     starts on a day of year, every season.
   - `days_from_planting` (annuals, e.g. **potato**): the stage starts N days
     after the block's planting date.
@@ -136,6 +136,32 @@ Published in prod: six mango cultivars (`mango-alphonso-eg`, `-crimson-`,
 (`medjool-organic-bearing-eg`, `medjool-organic-new-planting-eg`). Public
 0110 filled their Arabic product, dosage and notes; the Medjool Arabic is a
 translation of the English seed and wants review by the platform team.
+
+No olive manual is seeded yet.
+
+## Olive (public 0116-0119)
+
+- A new olive block needs an end use and a cultivar: `olive.oil.koroneiki`,
+  `olive.green.toffahi`, `olive.black.kalamata`. The end use sets the dates;
+  Maraki and Wateken carry their own. A block already on plain `olive` keeps
+  it and follows the oil calendar.
+- The stage dates are the guide's and rated Low confidence there. The Kc values
+  assume 60% ground cover, so they overstate young or widely spaced blocks.
+- Heat units count from bud break at base 15 °C and are information only.
+- The 37 scouting signals and four scout forms switch on for every olive block.
+- The 16 trees are unpublished beta drafts: `docs/trees/olive/README.md`.
+
+## Medjool corrections (public 0118-0119)
+
+- 0118 gives every Medjool stage a Kc, day-weighted from the monthly values
+  measured in Jordan on 11-year palms. They apply to the palm's shaded ground,
+  not the whole block area. It also limits the live canopy tree to Medjool.
+- 0119 adds one **unpublished** version each to canopy diagnosis, data
+  readiness, heat units and thermal water. `docs/trees/medjool_v2` keeps the
+  bodies as first approved; the corrected ones are in the database.
+- The stage dates are unchanged. Appendix 1 has Bahariya and Jordan about a
+  month later; an agronomist should settle it, because the manuals follow the
+  present dates.
 
 ## Verifying live
 

@@ -74,7 +74,7 @@ async def test_from_defaults_to_planting_date_and_stays_open(
 ) -> None:
     async with await _client(admin_session, f"cv-a-{uuid4().hex[:6]}") as c:
         block_id = await _block(c)
-        r = await _assign(c, block_id, "olive", planting_date="2019-03-04")
+        r = await _assign(c, block_id, "grape", planting_date="2019-03-04")
         assert r.status_code == 201, r.text
         body = r.json()
         # from mirrors the planting date; they coincide in the common case.
@@ -92,7 +92,7 @@ async def test_assigning_auto_closes_the_open_assignment(
     async with await _client(admin_session, f"cv-b-{uuid4().hex[:6]}") as c:
         block_id = await _block(c)
         await _assign(c, block_id, "potato", planting_date="2024-11-08")
-        r = await _assign(c, block_id, "olive", effective_from="2025-04-11")
+        r = await _assign(c, block_id, "grape", effective_from="2025-04-11")
         assert r.status_code == 201, r.text
 
         rows = (await c.get(f"/api/v1/blocks/{block_id}/crop-assignments")).json()
@@ -101,8 +101,8 @@ async def test_assigning_auto_closes_the_open_assignment(
         # overlapping, and done in the same request.
         assert by_crop["potato"]["effective_to"] == "2025-04-11"
         assert by_crop["potato"]["is_active_now"] is False
-        assert by_crop["olive"]["effective_to"] is None
-        assert by_crop["olive"]["is_active_now"] is True
+        assert by_crop["grape"]["effective_to"] is None
+        assert by_crop["grape"]["is_active_now"] is True
 
 
 @pytest.mark.asyncio
@@ -136,7 +136,7 @@ async def test_inverted_range_is_rejected(admin_session: AsyncSession) -> None:
     async with await _client(admin_session, f"cv-e-{uuid4().hex[:6]}") as c:
         block_id = await _block(c)
         r = await _assign(
-            c, block_id, "olive", effective_from="2026-06-01", effective_to="2026-01-01"
+            c, block_id, "grape", effective_from="2026-06-01", effective_to="2026-01-01"
         )
         assert r.status_code == 422, r.text
         assert "must be after" in r.json()["detail"]

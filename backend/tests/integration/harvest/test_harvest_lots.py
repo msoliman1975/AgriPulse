@@ -47,10 +47,10 @@ async def test_picks_take_their_defaults_and_number_themselves(
     )
     async with _client(admin) as c:
         crops = (await c.get("/api/v1/crops")).json()
-        olive = next(x for x in crops if x["code"] == "olive")
+        grape = next(x for x in crops if x["code"] == "grape")
         r = await c.post(
             f"/api/v1/blocks/{block_id}/crop-assignments",
-            json={"crop_id": olive["id"], "season_label": "2026", "planting_date": "2018-02-01"},
+            json={"crop_id": grape["id"], "season_label": "2026", "planting_date": "2018-02-01"},
         )
         assert r.status_code == 201, r.text
         assignment = r.json()["id"]

@@ -1,0 +1,601 @@
+{
+  "code": "olive_nutrition",
+  "name_en": "Olive — leaf nutrition",
+  "name_ar": "الزيتون — تغذية الأوراق",
+  "description_en": "Reads the last leaf test against the guide's levels, and asks for a test when none was done in 2 years. Results count for one year.",
+  "description_ar": "تقرأ آخر تحليل أوراق مقابل مستويات الدليل، وتطلب تحليلًا إذا مر عامان دون تحليل. وتُعتمد النتائج لمدة سنة.",
+  "readiness_note_en": "Needs leaf tests for nitrogen, phosphorus and potassium.",
+  "readiness_note_ar": "تحتاج إلى تحليل الأوراق للنيتروجين والفوسفور والبوتاسيوم.",
+  "scope": "block",
+  "crop_path": "olive",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_n_deficient",
+  "registers": [
+    "olive_n_deficient",
+    "olive_n_low",
+    "olive_n_high",
+    "olive_p_deficient",
+    "olive_k_deficient",
+    "olive_k_low",
+    "olive_leaf_test_due"
+  ],
+  "nodes": {
+    "n_n_deficient": {
+      "label_en": "Is leaf nitrogen below 1.4%?",
+      "label_ar": "هل نيتروجين الأوراق دون 1.4%؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_n",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "n_deficient"
+          }
+        }
+      },
+      "on_match": "r_n_deficient",
+      "on_miss": "n_n_low"
+    },
+    "r_n_deficient": {
+      "label_en": "Leaf nitrogen deficient",
+      "label_ar": "نقص النيتروجين في الأوراق",
+      "register": {
+        "code": "olive_n_deficient",
+        "severity": "warning"
+      },
+      "next": "n_p_deficient"
+    },
+    "n_n_low": {
+      "label_en": "Is leaf nitrogen 1.4 to 1.5%?",
+      "label_ar": "هل نيتروجين الأوراق بين 1.4 و1.5%؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_n",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "n_adequate"
+          }
+        }
+      },
+      "on_match": "r_n_low",
+      "on_miss": "n_n_high"
+    },
+    "r_n_low": {
+      "label_en": "Leaf nitrogen below optimum",
+      "label_ar": "نيتروجين الأوراق دون الأمثل",
+      "register": {
+        "code": "olive_n_low",
+        "severity": "info"
+      },
+      "next": "n_p_deficient"
+    },
+    "n_n_high": {
+      "label_en": "Is leaf nitrogen above 2.55%?",
+      "label_ar": "هل نيتروجين الأوراق فوق 2.55%؟",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_n",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "n_excess"
+          }
+        }
+      },
+      "on_match": "r_n_high",
+      "on_miss": "n_p_deficient"
+    },
+    "r_n_high": {
+      "label_en": "Leaf nitrogen too high",
+      "label_ar": "نيتروجين الأوراق زائد",
+      "register": {
+        "code": "olive_n_high",
+        "severity": "warning"
+      },
+      "next": "n_p_deficient"
+    },
+    "n_p_deficient": {
+      "label_en": "Is leaf phosphorus below 0.05%?",
+      "label_ar": "هل فوسفور الأوراق دون 0.05%؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_p",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "p_deficient"
+          }
+        }
+      },
+      "on_match": "r_p_deficient",
+      "on_miss": "n_k_deficient"
+    },
+    "r_p_deficient": {
+      "label_en": "Leaf phosphorus deficient",
+      "label_ar": "نقص الفوسفور في الأوراق",
+      "register": {
+        "code": "olive_p_deficient",
+        "severity": "warning"
+      },
+      "next": "n_k_deficient"
+    },
+    "n_k_deficient": {
+      "label_en": "Is leaf potassium below 0.4%?",
+      "label_ar": "هل بوتاسيوم الأوراق دون 0.4%؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_k",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "k_deficient"
+          }
+        }
+      },
+      "on_match": "r_k_deficient",
+      "on_miss": "n_k_low"
+    },
+    "r_k_deficient": {
+      "label_en": "Leaf potassium deficient",
+      "label_ar": "نقص البوتاسيوم في الأوراق",
+      "register": {
+        "code": "olive_k_deficient",
+        "severity": "warning"
+      },
+      "next": "n_leaf_test_due"
+    },
+    "n_k_low": {
+      "label_en": "Is leaf potassium 0.4 to 0.8%?",
+      "label_ar": "هل بوتاسيوم الأوراق بين 0.4 و0.8%؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "signals",
+            "code": "olive_leaf_k",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "k_adequate"
+          }
+        }
+      },
+      "on_match": "r_k_low",
+      "on_miss": "n_leaf_test_due"
+    },
+    "r_k_low": {
+      "label_en": "Leaf potassium below optimum",
+      "label_ar": "بوتاسيوم الأوراق دون الأمثل",
+      "register": {
+        "code": "olive_k_low",
+        "severity": "info"
+      },
+      "next": "n_leaf_test_due"
+    },
+    "n_leaf_test_due": {
+      "label_en": "Pit hardening: was no leaf test done in the last 2 years?",
+      "label_ar": "تصلّب النواة: ألم يُجرَ تحليل أوراق خلال آخر عامين؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pit_hardening"
+              ]
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_leaf_n",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "test_days"
+                }
+              }
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_leaf_p",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "test_days"
+                }
+              }
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "signals",
+                  "code": "olive_leaf_k",
+                  "key": "days_since_latest"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "test_days"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_leaf_test_due",
+      "on_miss": "n_stop"
+    },
+    "r_leaf_test_due": {
+      "label_en": "Leaf test due",
+      "label_ar": "موعد تحليل الأوراق",
+      "register": {
+        "code": "olive_leaf_test_due",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "test_days": {
+      "type": "number",
+      "default": 730,
+      "min": 30,
+      "max": 1500,
+      "description": "Longest time between leaf tests, in days. Guide.",
+      "description_ar": "أطول مدة بين تحليلات الأوراق، بالأيام. من الدليل."
+    },
+    "n_deficient": {
+      "type": "number",
+      "default": 1.4,
+      "min": 0,
+      "max": 5,
+      "description": "Leaf nitrogen (%) below which it is deficient. Guide.",
+      "description_ar": "نيتروجين الأوراق (%) الذي يُعد دونه ناقصًا. من الدليل."
+    },
+    "n_adequate": {
+      "type": "number",
+      "default": 1.5,
+      "min": 0,
+      "max": 5,
+      "description": "Leaf nitrogen (%) from which it is adequate. Guide.",
+      "description_ar": "نيتروجين الأوراق (%) الذي يُعد عنده كافيًا. من الدليل."
+    },
+    "n_excess": {
+      "type": "number",
+      "default": 2.55,
+      "min": 0,
+      "max": 5,
+      "description": "Leaf nitrogen (%) above which it is too high. Guide.",
+      "description_ar": "نيتروجين الأوراق (%) الذي يُعد فوقه زائدًا. من الدليل."
+    },
+    "p_deficient": {
+      "type": "number",
+      "default": 0.05,
+      "min": 0,
+      "max": 1,
+      "description": "Leaf phosphorus (%) below which it is deficient. Guide.",
+      "description_ar": "فوسفور الأوراق (%) الذي يُعد دونه ناقصًا. من الدليل."
+    },
+    "k_deficient": {
+      "type": "number",
+      "default": 0.4,
+      "min": 0,
+      "max": 5,
+      "description": "Leaf potassium (%) below which it is deficient. Guide.",
+      "description_ar": "بوتاسيوم الأوراق (%) الذي يُعد دونه ناقصًا. من الدليل."
+    },
+    "k_adequate": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0,
+      "max": 5,
+      "description": "Leaf potassium (%) from which it is adequate. Guide.",
+      "description_ar": "بوتاسيوم الأوراق (%) الذي يُعد عنده كافيًا. من الدليل."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_n_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها."
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "olive_n_low"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is just below optimum. Review the nitrogen programme.",
+      "text_ar": "نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين."
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "olive_n_high"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس."
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير."
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "olive_k_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "olive_k_low"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "olive_leaf_test_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "No leaf test is recorded in the last 2 years. Take leaf samples in July.",
+      "text_ar": "لا يوجد تحليل أوراق مسجل خلال آخر عامين. خذ عينات الأوراق في يوليو."
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "olive_n_deficient",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير."
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "olive_k_low",
+        "olive_n_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r011",
+      "codes": [
+        "olive_n_low",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf nitrogen is just below optimum. Review the nitrogen programme.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين."
+    },
+    {
+      "code": "r012",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_low"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source. Leaf nitrogen is just below optimum. Review the nitrogen programme.",
+      "text_ar": "بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به. نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين."
+    },
+    {
+      "code": "r013",
+      "codes": [
+        "olive_k_low",
+        "olive_n_low"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is just below optimum. Review the nitrogen programme. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r014",
+      "codes": [
+        "olive_n_high",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير."
+    },
+    {
+      "code": "r015",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_high"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r016",
+      "codes": [
+        "olive_k_low",
+        "olive_n_high"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r017",
+      "codes": [
+        "olive_k_deficient",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r018",
+      "codes": [
+        "olive_k_low",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r019",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_deficient",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r020",
+      "codes": [
+        "olive_k_low",
+        "olive_n_deficient",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is deficient (below 1.4%). Plan permitted organic nitrogen sources. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "نيتروجين الأوراق ناقص (دون 1.4%). خطط لمصادر نيتروجين عضوية مسموح بها. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r021",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_low",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source. Leaf nitrogen is just below optimum. Review the nitrogen programme.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به. نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين."
+    },
+    {
+      "code": "r022",
+      "codes": [
+        "olive_k_low",
+        "olive_n_low",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf nitrogen is just below optimum. Review the nitrogen programme. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. نيتروجين الأوراق دون الأمثل قليلًا. راجع برنامج النيتروجين. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    },
+    {
+      "code": "r023",
+      "codes": [
+        "olive_k_deficient",
+        "olive_n_high",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is deficient (below 0.4%). Plan a permitted potassium source.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق ناقص (دون 0.4%). خطط لمصدر بوتاسيوم مسموح به."
+    },
+    {
+      "code": "r024",
+      "codes": [
+        "olive_k_low",
+        "olive_n_high",
+        "olive_p_deficient"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "Leaf nitrogen is too high (above 2.55%). Reduce it: it favours peacock spot. Leaf phosphorus is deficient (below 0.05%). Plan a permitted phosphorus source for December or January. Leaf potassium is below optimum. Review the potassium programme.",
+      "text_ar": "نيتروجين الأوراق زائد (فوق 2.55%). قلله: فهو يشجع عين الطاووس. فوسفور الأوراق ناقص (دون 0.05%). خطط لمصدر فوسفور مسموح به في ديسمبر أو يناير. بوتاسيوم الأوراق دون الأمثل. راجع برنامج البوتاسيوم."
+    }
+  ]
+}

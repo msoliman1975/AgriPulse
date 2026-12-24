@@ -1,0 +1,91 @@
+{
+  "code": "olive_harvest_green",
+  "name_en": "Olive — harvest timing (green table)",
+  "name_ar": "الزيتون — موعد الحصاد (المائدة الأخضر)",
+  "description_en": "Green table olives are picked at full size, before the skin changes colour.",
+  "description_ar": "يُجنى زيتون المائدة الأخضر عند اكتمال الحجم وقبل تغيّر لون القشرة.",
+  "readiness_note_en": "Needs the growth stage and a maturity index on 100 fruits.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو ومؤشر النضج على 100 ثمرة.",
+  "scope": "block",
+  "crop_path": "olive.green",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_green_ready",
+  "registers": [
+    "olive_green_ready"
+  ],
+  "nodes": {
+    "n_green_ready": {
+      "label_en": "Maturation or harvest: is the maturity index 1 or higher?",
+      "label_ar": "النضج أو الحصاد: هل مؤشر النضج 1 أو أعلى؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "maturation",
+                "harvest"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "signals",
+                "code": "olive_maturity_index",
+                "key": "value_numeric"
+              },
+              "right": {
+                "source": "params",
+                "name": "maturity_pick"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_green_ready",
+      "on_miss": "n_stop"
+    },
+    "r_green_ready": {
+      "label_en": "Green olives close to colour change",
+      "label_ar": "الزيتون الأخضر قريب من تغيّر اللون",
+      "register": {
+        "code": "olive_green_ready",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "maturity_pick": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 7,
+      "description": "Maturity index at which the skin starts to lighten. Proposed.",
+      "description_ar": "مؤشر النضج الذي تبدأ عنده القشرة في التفتح. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "olive_green_ready"
+      ],
+      "status": "issue",
+      "action_type": "harvest_window",
+      "text_en": "The fruit is moving towards colour change. Check that it is full size and pick now, before it colours.",
+      "text_ar": "الثمار تقترب من تغيّر اللون. تأكد من اكتمال الحجم واجنِ الآن قبل التلوّن."
+    }
+  ]
+}

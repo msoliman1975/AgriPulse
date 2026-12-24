@@ -1,0 +1,572 @@
+[
+  {
+    "code": "olive_cell_cloudy",
+    "name_en": "Cell too cloudy to judge",
+    "name_ar": "الخلية غائمة فلا يُحكم عليها",
+    "clause_en": "cell too cloudy to judge",
+    "clause_ar": "الخلية غائمة فلا يُحكم عليها",
+    "default_status": "na",
+    "description_en": "Less than 60% of this cell was clear on the latest image.",
+    "description_ar": "أقل من 60% من هذه الخلية كان صافيًا في أحدث صورة."
+  },
+  {
+    "code": "olive_cell_vigour_low",
+    "name_en": "Canopy vigour below normal",
+    "name_ar": "حيوية المجموع الخضري دون المعتاد",
+    "clause_en": "canopy vigour below normal",
+    "clause_ar": "حيوية المجموع الخضري دون المعتاد",
+    "default_status": "issue",
+    "description_en": "At least 1 standard deviation from the seasonal normal of the cell, or of the block when the cell has under 3 past scenes, with a real 30-day change. Proposed for olive.",
+    "description_ar": "انحراف معياري واحد على الأقل عن المعتاد الموسمي للخلية، أو للقطعة إذا كان للخلية أقل من 3 صور سابقة، مع تغير فعلي خلال 30 يومًا. مقترح للزيتون."
+  },
+  {
+    "code": "olive_vigour_expected",
+    "name_en": "Lower vigour expected after kaolin or pruning",
+    "name_ar": "انخفاض متوقع في الحيوية بعد الكاولين أو التقليم",
+    "clause_en": "lower vigour expected after kaolin or pruning",
+    "clause_ar": "انخفاض متوقع في الحيوية بعد الكاولين أو التقليم",
+    "default_status": "good",
+    "description_en": "Vigour fell within 14 days of a kaolin spray or 45 days of pruning. Guide pattern; the days are Proposed.",
+    "description_ar": "انخفضت الحيوية خلال 14 يومًا من رش الكاولين أو 45 يومًا من التقليم. النمط من الدليل، وعدد الأيام مقترح."
+  },
+  {
+    "code": "olive_cell_below_range",
+    "name_en": "Vigour below the guide's range for this tree size",
+    "name_ar": "الحيوية دون نطاق الدليل لهذا الحجم من الأشجار",
+    "clause_en": "vigour below the guide's range for this tree size",
+    "clause_ar": "الحيوية دون نطاق الدليل لهذا الحجم من الأشجار",
+    "default_status": "issue",
+    "description_en": "Below the guide's healthy range at 10 m for the recorded tree size. Used only without history, or when the weakness is steady. Saline farms read in the lower half of the range.",
+    "description_ar": "دون النطاق السليم في الدليل بدقة 10 م لحجم الأشجار المسجل. يُستخدم فقط عند غياب التاريخ أو ثبات الضعف. والمزارع المالحة تقرأ في النصف الأدنى من النطاق."
+  },
+  {
+    "code": "olive_cell_dry",
+    "name_en": "Leaf water below normal",
+    "name_ar": "ماء الأوراق دون المعتاد",
+    "clause_en": "leaf water below normal",
+    "clause_ar": "ماء الأوراق دون المعتاد",
+    "default_status": "issue",
+    "description_en": "At least 1 standard deviation from the seasonal normal of the cell, or of the block when the cell has under 3 past scenes, with a real 30-day change. Proposed for olive.",
+    "description_ar": "انحراف معياري واحد على الأقل عن المعتاد الموسمي للخلية، أو للقطعة إذا كان للخلية أقل من 3 صور سابقة، مع تغير فعلي خلال 30 يومًا. مقترح للزيتون."
+  },
+  {
+    "code": "olive_cell_nitrogen_low",
+    "name_en": "Nitrogen signal below normal",
+    "name_ar": "إشارة النيتروجين دون المعتاد",
+    "clause_en": "nitrogen signal below normal",
+    "clause_ar": "إشارة النيتروجين دون المعتاد",
+    "default_status": "issue",
+    "description_en": "At least 1 standard deviation from the seasonal normal of the cell, or of the block when the cell has under 3 past scenes, with a real 30-day change. Proposed for olive.",
+    "description_ar": "انحراف معياري واحد على الأقل عن المعتاد الموسمي للخلية، أو للقطعة إذا كان للخلية أقل من 3 صور سابقة، مع تغير فعلي خلال 30 يومًا. مقترح للزيتون."
+  },
+  {
+    "code": "olive_cell_chlorophyll_low",
+    "name_en": "Chlorophyll below normal",
+    "name_ar": "الكلوروفيل دون المعتاد",
+    "clause_en": "chlorophyll below normal",
+    "clause_ar": "الكلوروفيل دون المعتاد",
+    "default_status": "issue",
+    "description_en": "At least 1 standard deviation from the seasonal normal of the cell, or of the block when the cell has under 3 past scenes, with a real 30-day change. Proposed for olive.",
+    "description_ar": "انحراف معياري واحد على الأقل عن المعتاد الموسمي للخلية، أو للقطعة إذا كان للخلية أقل من 3 صور سابقة، مع تغير فعلي خلال 30 يومًا. مقترح للزيتون."
+  },
+  {
+    "code": "olive_cell_bare",
+    "name_en": "More bare soil than normal",
+    "name_ar": "تربة عارية أكثر من المعتاد",
+    "clause_en": "more bare soil than normal",
+    "clause_ar": "تربة عارية أكثر من المعتاد",
+    "default_status": "issue",
+    "description_en": "At least 1 standard deviation from the seasonal normal of the cell, or of the block when the cell has under 3 past scenes, with a real 30-day change. Proposed for olive.",
+    "description_ar": "انحراف معياري واحد على الأقل عن المعتاد الموسمي للخلية، أو للقطعة إذا كان للخلية أقل من 3 صور سابقة، مع تغير فعلي خلال 30 يومًا. مقترح للزيتون."
+  },
+  {
+    "code": "olive_cell_saline",
+    "name_en": "Saline ground under a weak spot",
+    "name_ar": "أرض مالحة تحت بقعة ضعيفة",
+    "clause_en": "saline ground under a weak spot",
+    "clause_ar": "أرض مالحة تحت بقعة ضعيفة",
+    "default_status": "issue",
+    "description_en": "Soil ECe is 3 dS/m or more, or the block's salinity class is moderate or worse. Guide.",
+    "description_ar": "ملوحة التربة 3 ديسيسيمنز/م أو أكثر، أو فئة ملوحة القطعة متوسطة أو أشد. من الدليل."
+  },
+  {
+    "code": "olive_water_critical",
+    "name_en": "Leaf water falling in a critical period",
+    "name_ar": "ماء الأوراق يهبط في فترة حرجة",
+    "clause_en": "leaf water falling in a critical period",
+    "clause_ar": "ماء الأوراق يهبط في فترة حرجة",
+    "default_status": "alert",
+    "description_en": "NDMI fell by 0.04 or more over 30 days. The stages are the guide's; the limit is Proposed.",
+    "description_ar": "انخفض NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا. المراحل من الدليل، والحد مقترح."
+  },
+  {
+    "code": "olive_water_planned",
+    "name_en": "Leaf water falling as planned",
+    "name_ar": "ماء الأوراق يهبط كما هو مخطط",
+    "clause_en": "leaf water falling as planned",
+    "clause_ar": "ماء الأوراق يهبط كما هو مخطط",
+    "default_status": "good",
+    "description_en": "NDMI fell by 0.04 or more over 30 days. The stages are the guide's; the limit is Proposed.",
+    "description_ar": "انخفض NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا. المراحل من الدليل، والحد مقترح."
+  },
+  {
+    "code": "olive_water_unplanned",
+    "name_en": "Leaf water falling at pit hardening",
+    "name_ar": "ماء الأوراق يهبط عند تصلّب النواة",
+    "clause_en": "leaf water falling at pit hardening",
+    "clause_ar": "ماء الأوراق يهبط عند تصلّب النواة",
+    "default_status": "issue",
+    "description_en": "NDMI fell by 0.04 or more over 30 days. The stages are the guide's; the limit is Proposed.",
+    "description_ar": "انخفض NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا. المراحل من الدليل، والحد مقترح."
+  },
+  {
+    "code": "olive_water_harvest",
+    "name_en": "Leaf water falling before harvest",
+    "name_ar": "ماء الأوراق يهبط قبل الحصاد",
+    "clause_en": "leaf water falling before harvest",
+    "clause_ar": "ماء الأوراق يهبط قبل الحصاد",
+    "default_status": "good",
+    "description_en": "NDMI fell by 0.04 or more over 30 days. The stages are the guide's; the limit is Proposed.",
+    "description_ar": "انخفض NDMI بمقدار 0.04 أو أكثر خلال 30 يومًا. المراحل من الدليل، والحد مقترح."
+  },
+  {
+    "code": "olive_soil_too_saline",
+    "name_en": "Soil salinity above olive's tolerance",
+    "name_ar": "ملوحة التربة فوق حد تحمّل الزيتون",
+    "clause_en": "soil salinity above olive's tolerance",
+    "clause_ar": "ملوحة التربة فوق حد تحمّل الزيتون",
+    "default_status": "alert",
+    "description_en": "Olive tolerates a soil ECe of about 3-6 dS/m. Guide.",
+    "description_ar": "يتحمّل الزيتون ملوحة تربة بين 3 و6 ديسيسيمنز/م تقريبًا. من الدليل."
+  },
+  {
+    "code": "olive_soil_saline_watch",
+    "name_en": "Soil salinity in the watch range",
+    "name_ar": "ملوحة التربة في نطاق المتابعة",
+    "clause_en": "soil salinity in the watch range",
+    "clause_ar": "ملوحة التربة في نطاق المتابعة",
+    "default_status": "issue",
+    "description_en": "Olive tolerates a soil ECe of about 3-6 dS/m. Guide.",
+    "description_ar": "يتحمّل الزيتون ملوحة تربة بين 3 و6 ديسيسيمنز/م تقريبًا. من الدليل."
+  },
+  {
+    "code": "olive_frost_risk",
+    "name_en": "Frost that can damage buds",
+    "name_ar": "صقيع قد يضر البراعم",
+    "clause_en": "frost that can damage buds",
+    "clause_ar": "صقيع قد يضر البراعم",
+    "default_status": "alert",
+    "description_en": "72-hour forecast minimum at or below -5 °C at rest or bud break. Guide.",
+    "description_ar": "الحد الأدنى المتوقع خلال 72 ساعة عند -5 °م أو أقل في السكون أو تفتح البراعم. من الدليل."
+  },
+  {
+    "code": "olive_chill_short",
+    "name_en": "Too few cold days",
+    "name_ar": "أيام برودة غير كافية",
+    "clause_en": "too few cold days",
+    "clause_ar": "أيام برودة غير كافية",
+    "default_status": "issue",
+    "description_en": "Days below 15 °C since 1 November, counted by hand. The figure comes from an Israeli variety; Egyptian varieties have not been measured. Guide.",
+    "description_ar": "أيام تقل حرارتها عن 15 °م منذ 1 نوفمبر، تُعد يدويًا. الرقم عن صنف إسرائيلي، ولم تُقس الأصناف المصرية. من الدليل."
+  },
+  {
+    "code": "olive_flower_humid",
+    "name_en": "Humid weather at flowering",
+    "name_ar": "طقس رطب وقت التزهير",
+    "clause_en": "humid weather at flowering",
+    "clause_ar": "طقس رطب وقت التزهير",
+    "default_status": "issue",
+    "description_en": "72-hour mean humidity above 80%. The limit is the guide's; the window is Proposed.",
+    "description_ar": "متوسط الرطوبة خلال 72 ساعة فوق 80%. الحد من الدليل، والمدة مقترحة."
+  },
+  {
+    "code": "olive_flower_rain",
+    "name_en": "Rain forecast at flowering",
+    "name_ar": "مطر متوقع وقت التزهير",
+    "clause_en": "rain forecast at flowering",
+    "clause_ar": "مطر متوقع وقت التزهير",
+    "default_status": "issue",
+    "description_en": "Any rain during flowering can cut fruit set. Guide; the 1 mm amount is Proposed.",
+    "description_ar": "أي مطر أثناء التزهير قد يقلل العقد. من الدليل، ومقدار 1 مم مقترح."
+  },
+  {
+    "code": "olive_flower_heat",
+    "name_en": "Heat that can damage pollen",
+    "name_ar": "حرارة قد تضر حبوب اللقاح",
+    "clause_en": "heat that can damage pollen",
+    "clause_ar": "حرارة قد تضر حبوب اللقاح",
+    "default_status": "issue",
+    "description_en": "Forecast maximum 30 °C with minimum 20 °C or higher. Guide.",
+    "description_ar": "حد أقصى متوقع 30 °م مع حد أدنى 20 °م أو أكثر. من الدليل."
+  },
+  {
+    "code": "olive_bloom_not_recorded",
+    "name_en": "Full bloom not recorded",
+    "name_ar": "الإزهار الكامل غير مسجل",
+    "clause_en": "full bloom not recorded",
+    "clause_ar": "الإزهار الكامل غير مسجل",
+    "default_status": "issue",
+    "description_en": "Harvest windows are counted from full bloom. Guide; the 60 days are Proposed.",
+    "description_ar": "يُحسب موعد الحصاد من الإزهار الكامل. من الدليل، ومدة 60 يومًا مقترحة."
+  },
+  {
+    "code": "olive_fly_late",
+    "name_en": "Olive fly at the action level near harvest",
+    "name_ar": "ذبابة الزيتون عند حد التدخل قرب الحصاد",
+    "clause_en": "olive fly at the action level near harvest",
+    "clause_ar": "ذبابة الزيتون عند حد التدخل قرب الحصاد",
+    "default_status": "alert",
+    "description_en": "Female flies per McPhail trap per week, from trials in Corfu; no Egyptian threshold was found. Guide.",
+    "description_ar": "إناث الذبابة لكل مصيدة ماكفيل في الأسبوع، من تجارب في كورفو؛ ولم يُعثر على حد مصري. من الدليل."
+  },
+  {
+    "code": "olive_fly_growth",
+    "name_en": "Olive fly at the action level",
+    "name_ar": "ذبابة الزيتون عند حد التدخل",
+    "clause_en": "olive fly at the action level",
+    "clause_ar": "ذبابة الزيتون عند حد التدخل",
+    "default_status": "alert",
+    "description_en": "Female flies per McPhail trap per week, from trials in Corfu; no Egyptian threshold was found. Guide.",
+    "description_ar": "إناث الذبابة لكل مصيدة ماكفيل في الأسبوع، من تجارب في كورفو؛ ولم يُعثر على حد مصري. من الدليل."
+  },
+  {
+    "code": "olive_fly_first",
+    "name_en": "First olive flies on susceptible fruit",
+    "name_ar": "أول ذباب زيتون مع ثمار قابلة للإصابة",
+    "clause_en": "first olive flies on susceptible fruit",
+    "clause_ar": "أول ذباب زيتون مع ثمار قابلة للإصابة",
+    "default_status": "issue",
+    "description_en": "Fruit becomes susceptible at pit hardening. Guide; any catch as the trigger is Proposed.",
+    "description_ar": "تصبح الثمار قابلة للإصابة عند تصلّب النواة. من الدليل، واعتبار أي صيد سببًا للتنبيه مقترح."
+  },
+  {
+    "code": "olive_traps_overdue",
+    "name_en": "Fly traps overdue",
+    "name_ar": "فحص مصائد الذباب متأخر",
+    "clause_en": "fly traps overdue",
+    "clause_ar": "فحص مصائد الذباب متأخر",
+    "default_status": "issue",
+    "description_en": "Traps are read every week. Also fires when no check was ever recorded. Guide.",
+    "description_ar": "تُقرأ المصائد كل أسبوع. وينطبق أيضًا إذا لم يُسجل أي فحص. من الدليل."
+  },
+  {
+    "code": "olive_kaolin_overdue",
+    "name_en": "Kaolin cover overdue",
+    "name_ar": "رش الكاولين متأخر",
+    "clause_en": "kaolin cover overdue",
+    "clause_ar": "رش الكاولين متأخر",
+    "default_status": "issue",
+    "description_en": "Kaolin is repeated every 2 weeks. Also fires when no spray was ever recorded. Guide.",
+    "description_ar": "يُكرر الكاولين كل أسبوعين. وينطبق أيضًا إذا لم يُسجل أي رش. من الدليل."
+  },
+  {
+    "code": "olive_fallen_fruit_left",
+    "name_en": "Fallen fruit not cleared",
+    "name_ar": "الثمار المتساقطة لم تُزل",
+    "clause_en": "fallen fruit not cleared",
+    "clause_ar": "الثمار المتساقطة لم تُزل",
+    "default_status": "issue",
+    "description_en": "The fly overwinters in fallen fruit. Guide; the 30 days are Proposed.",
+    "description_ar": "تقضي الذبابة الشتاء في الثمار المتساقطة. من الدليل، ومدة 30 يومًا مقترحة."
+  },
+  {
+    "code": "olive_fly_heat",
+    "name_en": "Heat that lowers fly eggs",
+    "name_ar": "حرارة تقلل بيض الذبابة",
+    "clause_en": "heat that lowers fly eggs",
+    "clause_ar": "حرارة تقلل بيض الذبابة",
+    "default_status": "good",
+    "description_en": "Forecast maximum 37.8 °C or higher. Guide.",
+    "description_ar": "حد أقصى متوقع 37.8 °م أو أكثر. من الدليل."
+  },
+  {
+    "code": "olive_moth_before_bloom",
+    "name_en": "Olive moth before flowering",
+    "name_ar": "فراشة الزيتون قبل التزهير",
+    "clause_en": "olive moth before flowering",
+    "clause_ar": "فراشة الزيتون قبل التزهير",
+    "default_status": "issue",
+    "description_en": "Bt kurstaki works on the flower generation just before flowering. Guide.",
+    "description_ar": "يؤثر Bt kurstaki على جيل الأزهار قبيل التزهير. من الدليل."
+  },
+  {
+    "code": "olive_moth_after_set",
+    "name_en": "Olive moth at fruit set",
+    "name_ar": "فراشة الزيتون عند العقد",
+    "clause_en": "olive moth at fruit set",
+    "clause_ar": "فراشة الزيتون عند العقد",
+    "default_status": "issue",
+    "description_en": "Bt kurstaki works on the fruit generation just after fruit set. Guide.",
+    "description_ar": "يؤثر Bt kurstaki على جيل الثمار بعد العقد مباشرة. من الدليل."
+  },
+  {
+    "code": "olive_jasmine_moth_high",
+    "name_en": "Jasmine moth on more than 5% of trees",
+    "name_ar": "دودة الياسمين على أكثر من 5% من الأشجار",
+    "clause_en": "jasmine moth on more than 5% of trees",
+    "clause_ar": "دودة الياسمين على أكثر من 5% من الأشجار",
+    "default_status": "issue",
+    "description_en": "More than 5% of trees infested. Guide.",
+    "description_ar": "أكثر من 5% من الأشجار مصابة. من الدليل."
+  },
+  {
+    "code": "olive_psyllid_severe",
+    "name_en": "Severe psyllid on flowers",
+    "name_ar": "إصابة شديدة بالبسيلا على الأزهار",
+    "clause_en": "severe psyllid on flowers",
+    "clause_ar": "إصابة شديدة بالبسيلا على الأزهار",
+    "default_status": "alert",
+    "description_en": "Psyllids per flower cluster, from Tunisian trials; no Egyptian threshold was found. Guide.",
+    "description_ar": "عدد البسيلا لكل عنقود زهري، من تجارب تونسية؛ ولم يُعثر على حد مصري. من الدليل."
+  },
+  {
+    "code": "olive_psyllid_high",
+    "name_en": "Psyllid at the action level",
+    "name_ar": "البسيلا عند حد التدخل",
+    "clause_en": "psyllid at the action level",
+    "clause_ar": "البسيلا عند حد التدخل",
+    "default_status": "issue",
+    "description_en": "Psyllids per flower cluster, from Tunisian trials; no Egyptian threshold was found. Guide.",
+    "description_ar": "عدد البسيلا لكل عنقود زهري، من تجارب تونسية؛ ولم يُعثر على حد مصري. من الدليل."
+  },
+  {
+    "code": "olive_psyllid_winter",
+    "name_en": "Psyllid on shoots at rest",
+    "name_ar": "بسيلا على الأفرع وقت السكون",
+    "clause_en": "psyllid on shoots at rest",
+    "clause_ar": "بسيلا على الأفرع وقت السكون",
+    "default_status": "issue",
+    "description_en": "Paraffin oil at 1.5% before bud break. Guide.",
+    "description_ar": "زيت البرافين بتركيز 1.5% قبل تفتح البراعم. من الدليل."
+  },
+  {
+    "code": "olive_black_scale_serious",
+    "name_en": "Serious black scale",
+    "name_ar": "إصابة شديدة بالحشرة القشرية السوداء",
+    "clause_en": "serious black scale",
+    "clause_ar": "إصابة شديدة بالحشرة القشرية السوداء",
+    "default_status": "issue",
+    "description_en": "Paraffin oil in late July, repeated in mid-August if needed. Guide.",
+    "description_ar": "زيت البرافين أواخر يوليو، ويُكرر منتصف أغسطس عند الحاجة. من الدليل."
+  },
+  {
+    "code": "olive_leopard_moth",
+    "name_en": "Fresh leopard moth galleries",
+    "name_ar": "أنفاق حديثة لحفار ساق التفاح",
+    "clause_en": "fresh leopard moth galleries",
+    "clause_ar": "أنفاق حديثة لحفار ساق التفاح",
+    "default_status": "issue",
+    "description_en": "Traps or mating disruption against leopard moth. Guide.",
+    "description_ar": "المصائد أو تشويش التزاوج ضد حفار ساق التفاح. من الدليل."
+  },
+  {
+    "code": "olive_bark_beetle_seen",
+    "name_en": "Bark beetle in branches",
+    "name_ar": "خنفساء القلف في الفروع",
+    "clause_en": "bark beetle in branches",
+    "clause_ar": "خنفساء القلف في الفروع",
+    "default_status": "issue",
+    "description_en": "Infested branches are removed and burned. Guide.",
+    "description_ar": "تُزال الفروع المصابة وتُحرق. من الدليل."
+  },
+  {
+    "code": "olive_peacock_spot_seen",
+    "name_en": "Peacock spot on leaves",
+    "name_ar": "عين الطاووس على الأوراق",
+    "clause_en": "peacock spot on leaves",
+    "clause_ar": "عين الطاووس على الأوراق",
+    "default_status": "issue",
+    "description_en": "Copper hydroxide in March or November, within 28 kg of copper per hectare over 7 years. Guide.",
+    "description_ar": "هيدروكسيد النحاس في مارس أو نوفمبر، ضمن 28 كجم نحاس للهكتار خلال 7 سنوات. من الدليل."
+  },
+  {
+    "code": "olive_knot_seen",
+    "name_en": "Olive knot on shoots",
+    "name_ar": "السل البكتيري على الأفرع",
+    "clause_en": "olive knot on shoots",
+    "clause_ar": "السل البكتيري على الأفرع",
+    "default_status": "issue",
+    "description_en": "Copper hydroxide in March or November, within 28 kg of copper per hectare over 7 years. Guide.",
+    "description_ar": "هيدروكسيد النحاس في مارس أو نوفمبر، ضمن 28 كجم نحاس للهكتار خلال 7 سنوات. من الدليل."
+  },
+  {
+    "code": "olive_peacock_weather",
+    "name_en": "Peacock spot weather",
+    "name_ar": "طقس ملائم لعين الطاووس",
+    "clause_en": "peacock spot weather",
+    "clause_ar": "طقس ملائم لعين الطاووس",
+    "default_status": "issue",
+    "description_en": "Mean temperature 15-21 °C with 6 hours of leaf wetness or more. The temperatures are the guide's; the hours are Proposed.",
+    "description_ar": "متوسط حرارة 15-21 °م مع 6 ساعات بلل للأوراق أو أكثر. الحرارة من الدليل، وعدد الساعات مقترح."
+  },
+  {
+    "code": "olive_wilt_seen",
+    "name_en": "Verticillium wilt symptoms",
+    "name_ar": "أعراض الذبول الفيرتيسيليومي",
+    "clause_en": "Verticillium wilt symptoms",
+    "clause_ar": "أعراض الذبول الفيرتيسيليومي",
+    "default_status": "alert",
+    "description_en": "Isolate, confirm in a laboratory, remove dead trees with roots. Guide.",
+    "description_ar": "العزل، والتأكد في معمل، وإزالة الأشجار الميتة مع الجذور. من الدليل."
+  },
+  {
+    "code": "olive_weak_spot",
+    "name_en": "Weak spot in the cool season",
+    "name_ar": "بقعة ضعيفة في الموسم البارد",
+    "clause_en": "weak spot in the cool season",
+    "clause_ar": "بقعة ضعيفة في الموسم البارد",
+    "default_status": "issue",
+    "description_en": "NDVI at least 2 standard deviations below the rest of the block. Guide pattern; the limit is Proposed.",
+    "description_ar": "NDVI دون بقية القطعة بانحرافين معياريين على الأقل. النمط من الدليل، والحد مقترح."
+  },
+  {
+    "code": "olive_oil_too_acid",
+    "name_en": "Oil acidity above the extra virgin limit",
+    "name_ar": "حموضة الزيت فوق حد البكر الممتاز",
+    "clause_en": "oil acidity above the extra virgin limit",
+    "clause_ar": "حموضة الزيت فوق حد البكر الممتاز",
+    "default_status": "alert",
+    "description_en": "Extra virgin oil has at most 0.8% free acidity. Guide.",
+    "description_ar": "لا تتجاوز حموضة الزيت البكر الممتاز 0.8%. من الدليل."
+  },
+  {
+    "code": "olive_oil_ready",
+    "name_en": "Fruit ready for oil",
+    "name_ar": "الثمار جاهزة لعصر الزيت",
+    "clause_en": "fruit ready for oil",
+    "clause_ar": "الثمار جاهزة لعصر الزيت",
+    "default_status": "issue",
+    "description_en": "Maturity index 2.5 or higher on 100 healthy fruits. Guide.",
+    "description_ar": "مؤشر النضج 2.5 أو أعلى على 100 ثمرة سليمة. من الدليل."
+  },
+  {
+    "code": "olive_harvest_window_open",
+    "name_en": "Harvest window open",
+    "name_ar": "نافذة الحصاد مفتوحة",
+    "clause_en": "harvest window open",
+    "clause_ar": "نافذة الحصاد مفتوحة",
+    "default_status": "issue",
+    "description_en": "Days after full bloom: Picual 184-192, Coratina 193-199, Arbequina 213-217, Koroneiki 216-224. Guide.",
+    "description_ar": "الأيام بعد الإزهار الكامل: بيكوال 184-192، كوراتينا 193-199، أربيكوينا 213-217، كرونايكي 216-224. من الدليل."
+  },
+  {
+    "code": "olive_green_ready",
+    "name_en": "Green olives close to colour change",
+    "name_ar": "الزيتون الأخضر قريب من تغيّر اللون",
+    "clause_en": "green olives close to colour change",
+    "clause_ar": "الزيتون الأخضر قريب من تغيّر اللون",
+    "default_status": "issue",
+    "description_en": "Green olives are picked before colour change. Guide; index 1 as the trigger is Proposed.",
+    "description_ar": "يُجنى الزيتون الأخضر قبل تغيّر اللون. من الدليل، واعتبار المؤشر 1 حدًا للتنبيه مقترح."
+  },
+  {
+    "code": "olive_black_ready",
+    "name_en": "Black olives ready to pick",
+    "name_ar": "الزيتون الأسود جاهز للجني",
+    "clause_en": "black olives ready to pick",
+    "clause_ar": "الزيتون الأسود جاهز للجني",
+    "default_status": "issue",
+    "description_en": "Maturity index 4.3 or higher, measured on Manzanillo. Guide.",
+    "description_ar": "مؤشر النضج 4.3 أو أعلى، مقيس على صنف منزانيللو. من الدليل."
+  },
+  {
+    "code": "olive_n_deficient",
+    "name_en": "Leaf nitrogen deficient",
+    "name_ar": "نقص النيتروجين في الأوراق",
+    "clause_en": "leaf nitrogen deficient",
+    "clause_ar": "نقص النيتروجين في الأوراق",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_n_low",
+    "name_en": "Leaf nitrogen below optimum",
+    "name_ar": "نيتروجين الأوراق دون الأمثل",
+    "clause_en": "leaf nitrogen below optimum",
+    "clause_ar": "نيتروجين الأوراق دون الأمثل",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_n_high",
+    "name_en": "Leaf nitrogen too high",
+    "name_ar": "نيتروجين الأوراق زائد",
+    "clause_en": "leaf nitrogen too high",
+    "clause_ar": "نيتروجين الأوراق زائد",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_p_deficient",
+    "name_en": "Leaf phosphorus deficient",
+    "name_ar": "نقص الفوسفور في الأوراق",
+    "clause_en": "leaf phosphorus deficient",
+    "clause_ar": "نقص الفوسفور في الأوراق",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_k_deficient",
+    "name_en": "Leaf potassium deficient",
+    "name_ar": "نقص البوتاسيوم في الأوراق",
+    "clause_en": "leaf potassium deficient",
+    "clause_ar": "نقص البوتاسيوم في الأوراق",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_k_low",
+    "name_en": "Leaf potassium below optimum",
+    "name_ar": "بوتاسيوم الأوراق دون الأمثل",
+    "clause_en": "leaf potassium below optimum",
+    "clause_ar": "بوتاسيوم الأوراق دون الأمثل",
+    "default_status": "issue",
+    "description_en": "Leaf analysis on July samples: nitrogen below 1.4% deficient, 1.5% and above adequate, above 2.55% excessive; phosphorus below 0.05% deficient; potassium below 0.4% deficient, above 0.8% adequate. Guide.",
+    "description_ar": "تحليل أوراق من عينات يوليو: النيتروجين دون 1.4% ناقص، و1.5% فأكثر كافٍ، وفوق 2.55% زائد؛ والفوسفور دون 0.05% ناقص؛ والبوتاسيوم دون 0.4% ناقص، وفوق 0.8% كافٍ. من الدليل."
+  },
+  {
+    "code": "olive_leaf_test_due",
+    "name_en": "Leaf test due",
+    "name_ar": "موعد تحليل الأوراق",
+    "clause_en": "leaf test due",
+    "clause_ar": "موعد تحليل الأوراق",
+    "default_status": "issue",
+    "description_en": "Leaves are sampled in July, at least every 2 years. Also fires when no test was ever recorded. Guide.",
+    "description_ar": "تؤخذ عينات الأوراق في يوليو، مرة كل عامين على الأقل. وينطبق أيضًا إذا لم يُسجل أي تحليل. من الدليل."
+  },
+  {
+    "code": "olive_root_rot_seen",
+    "name_en": "Root rot in new trees",
+    "name_ar": "عفن الجذور في الأشجار الجديدة",
+    "clause_en": "root rot in new trees",
+    "clause_ar": "عفن الجذور في الأشجار الجديدة",
+    "default_status": "alert",
+    "description_en": "Soil drench of humic acid at 2.5 g/L. Guide.",
+    "description_ar": "سقي التربة بحمض الهيوميك بتركيز 2.5 جم/لتر. من الدليل."
+  },
+  {
+    "code": "olive_bud_mite_seen",
+    "name_en": "Bud mite on young growth",
+    "name_ar": "حلم براعم الزيتون على النموات الحديثة",
+    "clause_en": "bud mite on young growth",
+    "clause_ar": "حلم براعم الزيتون على النموات الحديثة",
+    "default_status": "issue",
+    "description_en": "Release of Neoseiulus barkeri; the guide gives no rate.",
+    "description_ar": "إطلاق Neoseiulus barkeri؛ ولا يذكر الدليل معدلًا."
+  },
+  {
+    "code": "olive_young_uninspected",
+    "name_en": "Young planting not inspected",
+    "name_ar": "الزراعة الحديثة لم تُفحص",
+    "clause_en": "young planting not inspected",
+    "clause_ar": "الزراعة الحديثة لم تُفحص",
+    "default_status": "issue",
+    "description_en": "Young trees are inspected at least every 2 weeks. Also fires when no inspection was ever recorded. Proposed.",
+    "description_ar": "تُفحص الأشجار الصغيرة كل أسبوعين على الأقل. وينطبق أيضًا إذا لم يُسجل أي فحص. مقترح."
+  }
+]
