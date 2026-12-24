@@ -4562,7 +4562,15 @@ global:
       #   tree still gives cards on Medjool blocks.
       #   Rollback: api to 418b949. The rows stay; downgrade public to 0115
       #   to remove them.
-      tag: "e62355c"
+      # 96f0af1 = #957, public migration 0120 only: four DRAFT olive operation
+      #   manuals (oil, green table, black table, new planting), 98 sources
+      #   and 8 inputs. No app code; workers and frontend unchanged. Farms
+      #   see a manual only after it is published in the app.
+      #   Watch: the migration job finishes; Operation manuals lists the
+      #   four olive drafts.
+      #   Rollback: api to e62355c. The drafts stay; downgrade public to
+      #   0119 to remove them.
+      tag: "96f0af1"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
