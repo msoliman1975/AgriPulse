@@ -14,7 +14,8 @@
       "scope": "Scope",
       "version": "Draft",
       "published": "Published",
-      "updated": "Updated"
+      "updated": "Updated",
+      "targets": "Crop and country"
     },
     "scope": {
       "block": "Per block",
@@ -36,7 +37,19 @@
       "save": "Create",
       "saving": "Creating...",
       "failed": "The tree was not created."
-    }
+    },
+    "filters": {
+      "search": "Search trees",
+      "crop": "Crop",
+      "country": "Country",
+      "soil": "Soil",
+      "anyCrop": "All crops (generic)",
+      "anyCountry": "Any country",
+      "anySoil": "Any soil",
+      "noMatch": "No tree matches these filters.",
+      "clear": "Clear filters"
+    },
+    "separator": ", "
   },
   "designer": {
     "backToList": "Beta designer",

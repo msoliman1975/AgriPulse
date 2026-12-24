@@ -214,6 +214,10 @@ export interface BetaTreeSummary {
   name_ar: string | null;
   /** NULL = platform-shipped; non-NULL = the caller's own tenant tree. */
   tenant_id: string | null;
+  /** Where the tree runs. An empty list means "any". */
+  crop_paths: string[];
+  country_codes: string[];
+  soil_textures: string[];
   scope: "block" | "cell";
   /** The published version. `current_version_id` points at it, so a tree
    *  with a number here is live and one with null has never been published. */
