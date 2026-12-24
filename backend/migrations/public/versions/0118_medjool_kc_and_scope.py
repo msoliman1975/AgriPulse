@@ -51,6 +51,14 @@ STAGE_KC: dict[str, str] = {
 }
 
 
+TARGET_CANOPY = sa.text(
+    "UPDATE public.decision_trees t SET crop_path = :p, crop_paths = ARRAY[:p]::text[],"
+    " crop_id = (SELECT id FROM public.crops WHERE code = 'date_palm') "
+    "WHERE t.code = :code AND t.tenant_id IS NULL"
+    " AND t.crop_path IS NULL AND cardinality(t.crop_paths) = 0"
+)
+
+
 def with_kc(doc: dict[str, Any]) -> dict[str, Any]:
     return {
         **doc,
@@ -88,15 +96,7 @@ def upgrade() -> None:
     doc = _override(conn)
     if doc and isinstance(doc.get("stages"), list):
         _save(conn, with_kc(doc))
-    conn.execute(
-        sa.text(
-            "UPDATE public.decision_trees t SET crop_path = :p, crop_paths = ARRAY[:p]::text[],"
-            " crop_id = (SELECT id FROM public.crops WHERE code = 'date_palm') "
-            "WHERE t.code = :code AND t.tenant_id IS NULL"
-            " AND t.crop_path IS NULL AND cardinality(t.crop_paths) = 0"
-        ),
-        {"p": PATH, "code": CANOPY},
-    )
+    conn.execute(TARGET_CANOPY, {"p": PATH, "code": CANOPY})
 
 
 def downgrade() -> None:
