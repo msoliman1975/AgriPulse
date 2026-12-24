@@ -4548,7 +4548,21 @@ global:
       #   condition"). No migration, no new env. Workers stay 8bfe412.
       #   Watch: Farm Health block reasoning reads without "kind condition".
       #   Rollback: api to e2b21c4.
-      tag: "418b949"
+      # e62355c = #953, api (418b949..e62355c touches backend/ only in #953, and
+      #   only migrations, their data and tests; no app code). Runs public
+      #   0116-0119: olive varieties, growth stages, Kc, attributes, 37
+      #   scouting signals and 16 decision trees as unpublished drafts; a Kc
+      #   for every Medjool stage; the live Medjool canopy tree limited to
+      #   date_palm.medjool; 4 unpublished Medjool draft versions. A new
+      #   olive block must name an end use and cultivar; blocks on plain
+      #   olive keep working. No tree is published, no engine switch, no new
+      #   env. Workers stay 8bfe412 (no app code changed).
+      #   Watch: the migration job finishes; Medjool irrigation advice moves
+      #   with the new Kc (0.64-1.12, was 0.85 in most stages); the canopy
+      #   tree still gives cards on Medjool blocks.
+      #   Rollback: api to 418b949. The rows stay; downgrade public to 0115
+      #   to remove them.
+      tag: "e62355c"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
@@ -5518,7 +5532,13 @@ global:
       #   Watch: the Beta designer opens and its tabs work; farm settings >
       #   members shows names.
       #   Rollback: frontend to e2b21c4.
-      tag: "418b949"
+      # e62355c = #951 and #952, frontend. Scout shows Arabic task names,
+      #   statuses and display name, and has a demo-video phone mode; the
+      #   Decision trees page says why archiving or restoring a tree failed
+      #   instead of doing nothing.
+      #   Watch: the Beta designer opens and its tabs work; Scout in Arabic.
+      #   Rollback: frontend to 418b949.
+      tag: "e62355c"
     tileServer:
       tag: "676746a"
 # Top-level env merges into every service chart's own env map (api + workers
