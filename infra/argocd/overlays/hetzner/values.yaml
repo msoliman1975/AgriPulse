@@ -5538,7 +5538,15 @@ global:
       #   instead of doing nothing.
       #   Watch: the Beta designer opens and its tabs work; Scout in Arabic.
       #   Rollback: frontend to 418b949.
-      tag: "e62355c"
+      # 9adfa11 = #955, frontend only. The Beta designer list filters by crop,
+      #   country and soil, with an "All crops (generic)" option, a search
+      #   box and a crop-and-country column; platform and tenant alike. Uses
+      #   fields the list endpoint already returned; api and workers
+      #   unchanged.
+      #   Watch: the Beta designer opens and its tabs work; Crop > Olive
+      #   lists the olive trees.
+      #   Rollback: frontend to e62355c.
+      tag: "9adfa11"
     tileServer:
       tag: "676746a"
 # Top-level env merges into every service chart's own env map (api + workers
