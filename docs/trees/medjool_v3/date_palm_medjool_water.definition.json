@@ -1,0 +1,737 @@
+{
+  "code": "date_palm_medjool_water",
+  "name_en": "Date palm Medjool — water and irrigation",
+  "name_ar": "نخيل المجدول — المياه والري",
+  "description_en": "Is this spot short of water, too wet for ripening fruit, or about to be hit by cold? Reads leaf water and soil moisture against the limits for the palm size and the cell's own history. One low reading means watch; two mean irrigate. Unlike mango there is no planned water cut before harvest: Medjool needs steady water, so from Khalal to Tamar the tree asks whether the soil is too wet. Cold is here because the answer to it is irrigation.",
+  "description_ar": "هل تنقص هذه البقعة المياه، أم أنها أرطب مما يناسب نضج الثمار، أم أن البرد قادم؟ تقرأ ماء الأوراق ورطوبة التربة مقابل حدود حجم النخيل وتاريخ الخلية نفسها. قراءة واحدة منخفضة تعني المراقبة، وقراءتان تعنيان الري. وخلافًا للمانجو لا يوجد خفض مياه مخطط قبل الحصاد: المجدول يحتاج مياهًا ثابتة، لذا تسأل الشجرة من الخلال إلى التمر هل التربة أرطب من اللازم. والبرد هنا لأن علاجه الري.",
+  "readiness_note_en": "Needs the palm size, satellite images (NDMI, SMI) and the farm's weather.",
+  "readiness_note_ar": "تحتاج حجم النخيل وصورًا فضائية (NDMI وSMI) وطقس المزرعة.",
+  "scope": "cell",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_cold_crown_damage",
+  "registers": [
+    "cold_crown_damage",
+    "cold_leaf_damage",
+    "cold_irrigate_ahead",
+    "size_missing",
+    "palm_soil_wet_ripening",
+    "dry",
+    "soil_dry",
+    "heat_ahead"
+  ],
+  "nodes": {
+    "n_cold_crown_damage": {
+      "label_en": "Did yesterday's minimum reach −12 °C?",
+      "label_ar": "هل وصلت الصغرى أمس إلى −12 °م؟",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "source": "weather",
+            "scope": "derived_yesterday",
+            "field": "temp_min_c"
+          },
+          "right": {
+            "source": "params",
+            "name": "crown_damage_c"
+          }
+        }
+      },
+      "on_match": "r_cold_crown_damage",
+      "on_miss": "n_cold_leaf_damage"
+    },
+    "r_cold_crown_damage": {
+      "label_en": "Cold: outer crown likely dried",
+      "label_ar": "برد: جفاف محتمل للسعف الخارجي",
+      "register": {
+        "code": "cold_crown_damage",
+        "severity": "critical"
+      },
+      "next": "n_cold_irrigate_ahead"
+    },
+    "n_cold_leaf_damage": {
+      "label_en": "Did yesterday's minimum reach −6 °C?",
+      "label_ar": "هل وصلت الصغرى أمس إلى −6 °م؟",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "source": "weather",
+            "scope": "derived_yesterday",
+            "field": "temp_min_c"
+          },
+          "right": {
+            "source": "params",
+            "name": "leaf_damage_c"
+          }
+        }
+      },
+      "on_match": "r_cold_leaf_damage",
+      "on_miss": "n_cold_irrigate_ahead"
+    },
+    "r_cold_leaf_damage": {
+      "label_en": "Cold: leaflet tips likely yellowed",
+      "label_ar": "برد: اصفرار محتمل لأطراف الوريقات",
+      "register": {
+        "code": "cold_leaf_damage",
+        "severity": "warning"
+      },
+      "next": "n_cold_irrigate_ahead"
+    },
+    "n_cold_irrigate_ahead": {
+      "label_en": "Is a minimum near −5 °C forecast in the next 72 hours?",
+      "label_ar": "هل يُتوقع أن تقترب الصغرى من −5 °م خلال 72 ساعة؟",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "source": "weather",
+            "scope": "forecast_72h",
+            "field": "air_temp_c_min"
+          },
+          "right": {
+            "source": "params",
+            "name": "cold_irrigate_c"
+          }
+        }
+      },
+      "on_match": "r_cold_irrigate_ahead",
+      "on_miss": "n_cold_any"
+    },
+    "r_cold_irrigate_ahead": {
+      "label_en": "Cold ahead: irrigate first",
+      "label_ar": "برد قادم: اروِ أولًا",
+      "register": {
+        "code": "cold_irrigate_ahead",
+        "severity": "warning"
+      },
+      "next": "n_cold_any"
+    },
+    "n_cold_any": {
+      "label_en": "Was any cold problem found?",
+      "label_ar": "هل وُجدت أي مشكلة برد؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "cold_crown_damage"
+              },
+              "right": true
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "cold_leaf_damage"
+              },
+              "right": true
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "cold_irrigate_ahead"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "n_stop",
+      "on_miss": "n_size_small"
+    },
+    "n_size_small": {
+      "label_en": "Are the palms recorded as small?",
+      "label_ar": "هل النخيل مسجّل بحجم صغير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "small"
+        }
+      },
+      "on_match": "n_limits_small",
+      "on_miss": "n_size_medium"
+    },
+    "n_limits_small": {
+      "label_en": "Load the limits for small palms",
+      "label_ar": "حمّل حدود النخيل بحجم صغير",
+      "set": {
+        "ndmi_floor": {
+          "source": "params",
+          "name": "small_ndmi_floor"
+        },
+        "smi_floor": {
+          "source": "params",
+          "name": "small_smi_floor"
+        }
+      },
+      "next": "n_ripening"
+    },
+    "n_size_medium": {
+      "label_en": "Are the palms recorded as medium?",
+      "label_ar": "هل النخيل مسجّل بحجم متوسط؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "medium"
+        }
+      },
+      "on_match": "n_limits_medium",
+      "on_miss": "n_size_large"
+    },
+    "n_limits_medium": {
+      "label_en": "Load the limits for medium palms",
+      "label_ar": "حمّل حدود النخيل بحجم متوسط",
+      "set": {
+        "ndmi_floor": {
+          "source": "params",
+          "name": "medium_ndmi_floor"
+        },
+        "smi_floor": {
+          "source": "params",
+          "name": "medium_smi_floor"
+        }
+      },
+      "next": "n_ripening"
+    },
+    "n_size_large": {
+      "label_en": "Are the palms recorded as large?",
+      "label_ar": "هل النخيل مسجّل بحجم كبير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "large"
+        }
+      },
+      "on_match": "n_limits_large",
+      "on_miss": "r_size_missing"
+    },
+    "n_limits_large": {
+      "label_en": "Load the limits for large palms",
+      "label_ar": "حمّل حدود النخيل بحجم كبير",
+      "set": {
+        "ndmi_floor": {
+          "source": "params",
+          "name": "large_ndmi_floor"
+        },
+        "smi_floor": {
+          "source": "params",
+          "name": "large_smi_floor"
+        }
+      },
+      "next": "n_ripening"
+    },
+    "r_size_missing": {
+      "label_en": "Palm size not recorded",
+      "label_ar": "حجم النخيل غير مسجّل",
+      "register": {
+        "code": "size_missing",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_ripening": {
+      "label_en": "Is fruit ripening on bearing palms (Khalal to Tamar)?",
+      "label_ar": "هل تنضج الثمار على نخيل مثمر (من الخلال إلى التمر)؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "crop_attribute",
+                "code": "palm_phase",
+                "key": "value"
+              },
+              "values": [
+                "onset_of_fruiting",
+                "bearing"
+              ]
+            },
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "khalal",
+                "rutab",
+                "tamar"
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "n_too_wet",
+      "on_miss": "n_leaf_water"
+    },
+    "n_too_wet": {
+      "label_en": "Is the soil wetter than ripening fruit needs?",
+      "label_ar": "هل التربة أرطب مما تحتاجه الثمار أثناء النضج؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "indices",
+            "index_code": "smi",
+            "key": "mean"
+          },
+          "right": {
+            "source": "params",
+            "name": "ripening_smi_ceiling"
+          }
+        }
+      },
+      "on_match": "r_wet",
+      "on_miss": "n_leaf_water"
+    },
+    "r_wet": {
+      "label_en": "Soil too wet for ripening fruit",
+      "label_ar": "التربة أرطب مما يناسب نضج الثمار",
+      "register": {
+        "code": "palm_soil_wet_ripening",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_leaf_water": {
+      "label_en": "Is leaf water (NDMI) below the limit or well below normal?",
+      "label_ar": "هل ماء الأوراق (NDMI) دون الحد أو دون المعتاد بوضوح؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "ndmi_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "cell_baseline_samples"
+                      },
+                      "right": 3
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "cell_z"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "dry_z"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "indices",
+                          "index_code": "ndmi",
+                          "key": "cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "baseline_deviation"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "dry_z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_dry",
+      "on_miss": "n_soil_water"
+    },
+    "r_dry": {
+      "label_en": "Leaf water low",
+      "label_ar": "ماء الأوراق منخفض",
+      "register": {
+        "code": "dry",
+        "severity": "warning"
+      },
+      "next": "n_soil_water"
+    },
+    "n_soil_water": {
+      "label_en": "Is soil moisture (SMI) below the limit?",
+      "label_ar": "هل رطوبة التربة (SMI) دون الحد؟",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "source": "indices",
+            "index_code": "smi",
+            "key": "mean"
+          },
+          "right": {
+            "source": "vars",
+            "name": "smi_floor"
+          }
+        }
+      },
+      "on_match": "r_soil_dry",
+      "on_miss": "n_any_dry"
+    },
+    "r_soil_dry": {
+      "label_en": "Soil moisture low",
+      "label_ar": "رطوبة التربة منخفضة",
+      "register": {
+        "code": "soil_dry",
+        "severity": "warning"
+      },
+      "next": "n_any_dry"
+    },
+    "n_any_dry": {
+      "label_en": "Was any reading short of water?",
+      "label_ar": "هل أظهرت أي قراءة نقصًا في المياه؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "dry"
+              },
+              "right": true
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "soil_dry"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "n_heat",
+      "on_miss": "n_stop"
+    },
+    "n_heat": {
+      "label_en": "Is 45 °C or more forecast in the next 72 hours?",
+      "label_ar": "هل يُتوقع 45 °م أو أكثر خلال 72 ساعة؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "weather",
+            "scope": "forecast_72h",
+            "field": "air_temp_c_max"
+          },
+          "right": {
+            "source": "params",
+            "name": "heat_c"
+          }
+        }
+      },
+      "on_match": "r_heat",
+      "on_miss": "n_stop"
+    },
+    "r_heat": {
+      "label_en": "Hot spell ahead",
+      "label_ar": "موجة حارة قادمة",
+      "register": {
+        "code": "heat_ahead",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "small_ndmi_floor": {
+      "type": "number",
+      "default": -0.155,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_ndmi_floor": {
+      "type": "number",
+      "default": -0.175,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_ndmi_floor": {
+      "type": "number",
+      "default": -0.14,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "small_smi_floor": {
+      "type": "number",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "description": "Soil moisture (SMI) limit for small palms. Proposed: 8% of readings on 13 Medjool blocks fell below it.",
+      "description_ar": "حد رطوبة التربة (SMI) لنخيل صغير. مقترح: وقعت 8% من قراءات 13 قطعة مجدول تحته."
+    },
+    "medium_smi_floor": {
+      "type": "number",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "description": "Soil moisture (SMI) limit for medium palms. Proposed: 8% of readings on 13 Medjool blocks fell below it.",
+      "description_ar": "حد رطوبة التربة (SMI) لنخيل متوسط. مقترح: وقعت 8% من قراءات 13 قطعة مجدول تحته."
+    },
+    "large_smi_floor": {
+      "type": "number",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "description": "Soil moisture (SMI) limit for large palms. Proposed: 8% of readings on 13 Medjool blocks fell below it.",
+      "description_ar": "حد رطوبة التربة (SMI) لنخيل كبير. مقترح: وقعت 8% من قراءات 13 قطعة مجدول تحته."
+    },
+    "ripening_smi_ceiling": {
+      "type": "number",
+      "default": 0.85,
+      "min": 0,
+      "max": 1,
+      "description": "Soil moisture (SMI) above which ripening fruit is at risk. Proposed.",
+      "description_ar": "رطوبة التربة (SMI) التي تتعرض فوقها الثمار الناضجة للخطر. مقترح."
+    },
+    "dry_z": {
+      "type": "number",
+      "default": -1.5,
+      "min": -5,
+      "max": 0,
+      "description": "Standard deviations below the cell's own normal for this time of year. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية دون المعتاد للخلية في هذا الوقت من السنة. مقترح."
+    },
+    "heat_c": {
+      "type": "number",
+      "default": 45,
+      "min": 30,
+      "max": 55,
+      "description": "Forecast maximum that counts as a hot spell, °C. Proposed.",
+      "description_ar": "الحرارة العظمى المتوقعة التي تُعد موجة حارة، °م. مقترح."
+    },
+    "cold_irrigate_c": {
+      "type": "number",
+      "default": -5,
+      "min": -15,
+      "max": 10,
+      "description": "Forecast minimum at which to irrigate ahead of cold, °C. Manual 10.4.",
+      "description_ar": "الصغرى المتوقعة التي يُروى قبلها، °م. الدليل 10.4."
+    },
+    "leaf_damage_c": {
+      "type": "number",
+      "default": -6,
+      "min": -20,
+      "max": 5,
+      "description": "Minimum at which Medjool leaflet tips dry, °C. Manual 10.4.",
+      "description_ar": "الصغرى التي تجف عندها أطراف وريقات المجدول، °م. الدليل 10.4."
+    },
+    "crown_damage_c": {
+      "type": "number",
+      "default": -12,
+      "min": -25,
+      "max": 0,
+      "description": "Minimum at which the outer crown dries, °C. Manual 10.4.",
+      "description_ar": "الصغرى التي يجف عندها السعف الخارجي، °م. الدليل 10.4."
+    }
+  },
+  "combinations": [
+    {
+      "code": "cold_01",
+      "codes": [
+        "cold_crown_damage"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "It was cold enough yesterday to dry the outer crown. Inspect every palm.",
+      "text_ar": "كان البرد أمس كافيًا لتجفيف السعف الخارجي. افحص كل النخيل."
+    },
+    {
+      "code": "cold_02",
+      "codes": [
+        "cold_leaf_damage"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "It was cold enough yesterday to yellow and dry the leaflet tips. Check the palms for cold damage.",
+      "text_ar": "كان البرد أمس كافيًا لاصفرار أطراف الوريقات وجفافها. افحص النخيل بحثًا عن ضرر البرد."
+    },
+    {
+      "code": "cold_03",
+      "codes": [
+        "cold_irrigate_ahead"
+      ],
+      "status": "issue",
+      "action_type": "irrigate",
+      "text_en": "A minimum near −5 °C is forecast. Medjool is sensitive to cold and freshly irrigated soil holds heat, so irrigate the block before the cold arrives.",
+      "text_ar": "يُتوقع أن تقترب الصغرى من −5 °م. المجدول حساس للبرد والتربة المروية حديثًا تختزن الحرارة، لذا اروِ القطعة قبل وصول البرد."
+    },
+    {
+      "code": "cold_04",
+      "codes": [
+        "cold_crown_damage",
+        "cold_irrigate_ahead"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "It was cold enough yesterday to dry the outer crown. Inspect every palm. A minimum near −5 °C is forecast. Medjool is sensitive to cold and freshly irrigated soil holds heat, so irrigate the block before the cold arrives.",
+      "text_ar": "كان البرد أمس كافيًا لتجفيف السعف الخارجي. افحص كل النخيل. يُتوقع أن تقترب الصغرى من −5 °م. المجدول حساس للبرد والتربة المروية حديثًا تختزن الحرارة، لذا اروِ القطعة قبل وصول البرد."
+    },
+    {
+      "code": "cold_05",
+      "codes": [
+        "cold_irrigate_ahead",
+        "cold_leaf_damage"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "It was cold enough yesterday to yellow and dry the leaflet tips. Check the palms for cold damage. A minimum near −5 °C is forecast. Medjool is sensitive to cold and freshly irrigated soil holds heat, so irrigate the block before the cold arrives.",
+      "text_ar": "كان البرد أمس كافيًا لاصفرار أطراف الوريقات وجفافها. افحص النخيل بحثًا عن ضرر البرد. يُتوقع أن تقترب الصغرى من −5 °م. المجدول حساس للبرد والتربة المروية حديثًا تختزن الحرارة، لذا اروِ القطعة قبل وصول البرد."
+    },
+    {
+      "code": "water_both",
+      "codes": [
+        "dry",
+        "soil_dry"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "Leaf water and soil moisture both say this spot is short of water. Irrigate, and check the line and the emitters while you are there.",
+      "text_ar": "ماء الأوراق ورطوبة التربة يتفقان على أن هذه البقعة تنقصها المياه. اروِ، وافحص الخط والنقاطات أثناء ذلك."
+    },
+    {
+      "code": "water_leaf_only",
+      "codes": [
+        "dry"
+      ],
+      "status": "issue",
+      "action_type": "no_action",
+      "text_en": "Leaf water is low but the soil reading does not agree. Watch this spot on the next image before changing the schedule.",
+      "text_ar": "ماء الأوراق منخفض ولا تتفق معه قراءة التربة. راقب هذه البقعة في الصورة القادمة قبل تغيير برنامج الري."
+    },
+    {
+      "code": "water_soil_only",
+      "codes": [
+        "soil_dry"
+      ],
+      "status": "issue",
+      "action_type": "no_action",
+      "text_en": "The soil reads dry but leaf water is normal. Watch this spot on the next image.",
+      "text_ar": "تُقرأ التربة جافة وماء الأوراق طبيعي. راقب هذه البقعة في الصورة القادمة."
+    },
+    {
+      "code": "water_both_heat",
+      "codes": [
+        "dry",
+        "heat_ahead",
+        "soil_dry"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "Leaf water and soil moisture are both low and a hot spell is coming. Irrigate before the heat, and check the line and the emitters.",
+      "text_ar": "ماء الأوراق ورطوبة التربة منخفضان وموجة حارة قادمة. اروِ قبل الحر، وافحص الخط والنقاطات."
+    },
+    {
+      "code": "water_leaf_heat",
+      "codes": [
+        "dry",
+        "heat_ahead"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Leaf water is low and a hot spell is coming. Check the soil by hand, and irrigate before the heat if it is dry.",
+      "text_ar": "ماء الأوراق منخفض وموجة حارة قادمة. افحص التربة باليد، واروِ قبل الحر إن كانت جافة."
+    },
+    {
+      "code": "water_soil_heat",
+      "codes": [
+        "heat_ahead",
+        "soil_dry"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The soil reads dry and a hot spell is coming. Check the soil by hand, and irrigate before the heat if it is dry.",
+      "text_ar": "تُقرأ التربة جافة وموجة حارة قادمة. افحص التربة باليد، واروِ قبل الحر إن كانت جافة."
+    },
+    {
+      "code": "water_too_wet",
+      "codes": [
+        "palm_soil_wet_ripening"
+      ],
+      "status": "issue",
+      "action_type": "irrigate",
+      "text_en": "The soil is wetter than ripening fruit needs, which favours fruit rot and blacknose. Give less water, but keep it steady: do not stop, because swings between wet and dry crack the fruit.",
+      "text_ar": "التربة أرطب مما تحتاجه الثمار أثناء النضج، وهذا يشجع عفن الثمار واسوداد الطرف. قلّل المياه مع ثباتها ولا تقطعها، لأن التقلب بين الرطوبة والجفاف يشقق الثمار."
+    },
+    {
+      "code": "water_size_missing",
+      "codes": [
+        "size_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm size is recorded for this block, so water could not be checked. Set the tree size on the crop assignment.",
+      "text_ar": "لا يوجد حجم نخيل مسجّل لهذه القطعة، فلم يمكن فحص المياه. اضبط حجم الشجرة على تخصيص المحصول."
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "code": "date_palm_medjool_records",
+  "name_en": "Date palm Medjool — record check",
+  "name_ar": "نخيل المجدول — فحص السجلات",
+  "description_en": "Are the records the other seven trees depend on set, and do they agree? Checks palm size, palm phase and soil salinity class. It compares size with phase rather than with the imagery, because at 10 m small and large palms read almost the same. Data quality, not agronomy.",
+  "description_ar": "هل السجلات التي تعتمد عليها الأشجار السبع الأخرى مضبوطة ومتفقة؟ تفحص حجم النخيل ومرحلته وفئة ملوحة التربة. تقارن الحجم بالمرحلة لا بالصور، لأن النخيل الصغير والكبير يُقرآن متقاربين بدقة 10 م. جودة بيانات لا زراعة.",
+  "readiness_note_en": "Needs nothing: it reports what is missing.",
+  "readiness_note_ar": "لا تحتاج شيئًا: فهي تبلّغ عن الناقص.",
+  "scope": "block",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_size_missing",
+  "registers": [
+    "size_missing",
+    "palm_phase_missing",
+    "palm_record_conflict",
+    "salinity_missing"
+  ],
+  "nodes": {
+    "n_size_missing": {
+      "label_en": "Is the palm size missing?",
+      "label_ar": "هل حجم النخيل غير مسجّل؟",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "in",
+            "left": {
+              "source": "crop_attribute",
+              "code": "tree_size_class",
+              "key": "value"
+            },
+            "values": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        }
+      },
+      "on_match": "r_size_missing",
+      "on_miss": "n_palm_phase_missing"
+    },
+    "r_size_missing": {
+      "label_en": "Palm size not recorded",
+      "label_ar": "حجم النخيل غير مسجّل",
+      "register": {
+        "code": "size_missing",
+        "severity": "warning"
+      },
+      "next": "n_palm_phase_missing"
+    },
+    "n_palm_phase_missing": {
+      "label_en": "Is the palm phase missing?",
+      "label_ar": "هل مرحلة النخلة غير مسجّلة؟",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "in",
+            "left": {
+              "source": "crop_attribute",
+              "code": "palm_phase",
+              "key": "value"
+            },
+            "values": [
+              "new_planting",
+              "juvenile",
+              "onset_of_fruiting",
+              "bearing"
+            ]
+          }
+        }
+      },
+      "on_match": "r_palm_phase_missing",
+      "on_miss": "n_palm_record_conflict"
+    },
+    "r_palm_phase_missing": {
+      "label_en": "Palm phase not recorded",
+      "label_ar": "مرحلة النخلة غير مسجّلة",
+      "register": {
+        "code": "palm_phase_missing",
+        "severity": "warning"
+      },
+      "next": "n_palm_record_conflict"
+    },
+    "n_palm_record_conflict": {
+      "label_en": "Do the recorded size and phase contradict each other?",
+      "label_ar": "هل يتعارض الحجم المسجّل مع المرحلة المسجّلة؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "crop_attribute",
+                    "code": "tree_size_class",
+                    "key": "value"
+                  },
+                  "right": "large"
+                },
+                {
+                  "op": "in",
+                  "left": {
+                    "source": "crop_attribute",
+                    "code": "palm_phase",
+                    "key": "value"
+                  },
+                  "values": [
+                    "new_planting",
+                    "juvenile"
+                  ]
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "crop_attribute",
+                    "code": "tree_size_class",
+                    "key": "value"
+                  },
+                  "right": "small"
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "crop_attribute",
+                    "code": "palm_phase",
+                    "key": "value"
+                  },
+                  "right": "bearing"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_palm_record_conflict",
+      "on_miss": "n_salinity_missing"
+    },
+    "r_palm_record_conflict": {
+      "label_en": "Palm size and phase disagree",
+      "label_ar": "حجم النخلة ومرحلتها لا يتفقان",
+      "register": {
+        "code": "palm_record_conflict",
+        "severity": "warning"
+      },
+      "next": "n_salinity_missing"
+    },
+    "n_salinity_missing": {
+      "label_en": "Is the soil salinity class missing?",
+      "label_ar": "هل فئة ملوحة التربة غير مسجّلة؟",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "in",
+            "left": {
+              "source": "block",
+              "field": "salinity_class"
+            },
+            "values": [
+              "non_saline",
+              "slightly_saline",
+              "moderately_saline",
+              "strongly_saline",
+              "very_strongly_saline"
+            ]
+          }
+        }
+      },
+      "on_match": "r_salinity_missing",
+      "on_miss": "n_stop"
+    },
+    "r_salinity_missing": {
+      "label_en": "Soil salinity class not recorded",
+      "label_ar": "فئة ملوحة التربة غير مسجّلة",
+      "register": {
+        "code": "salinity_missing",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {},
+  "combinations": [
+    {
+      "code": "record_01",
+      "codes": [
+        "size_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm size is recorded for this block. The water, canopy and feeding trees stop until it is set. Set the tree size on the crop assignment.",
+      "text_ar": "لا يوجد حجم نخيل مسجّل لهذه القطعة. تتوقف أشجار المياه والسعف والتغذية حتى يُضبط. اضبط حجم الشجرة على تخصيص المحصول."
+    },
+    {
+      "code": "record_02",
+      "codes": [
+        "palm_phase_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm phase is recorded for this block. The bunch and harvest trees stay silent until it is set. Set the palm phase on the crop assignment.",
+      "text_ar": "لا توجد مرحلة نخلة مسجّلة لهذه القطعة. تبقى شجرتا العذوق والحصاد صامتتين حتى تُضبط. اضبط مرحلة النخلة على تخصيص المحصول."
+    },
+    {
+      "code": "record_03",
+      "codes": [
+        "palm_record_conflict"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "The recorded palm size does not fit the recorded palm phase. A wrong record makes the other trees use the wrong limits or skip the block. Check both records in the field.",
+      "text_ar": "حجم النخلة المسجّل لا يناسب مرحلتها المسجّلة. السجل الخطأ يجعل الأشجار الأخرى تستخدم حدودًا خاطئة أو تتجاوز القطعة. راجع السجلين في الحقل."
+    },
+    {
+      "code": "record_04",
+      "codes": [
+        "salinity_missing"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "No soil salinity class is recorded. Date palm loses yield above 4 dS/m: record the class from a laboratory test.",
+      "text_ar": "لا توجد فئة ملوحة تربة مسجّلة. يفقد نخيل التمر من محصوله فوق 4 ديسيسيمنز/م: سجّل الفئة من تحليل معملي."
+    },
+    {
+      "code": "record_05",
+      "codes": [
+        "palm_phase_missing",
+        "size_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm size is recorded for this block. The water, canopy and feeding trees stop until it is set. Set the tree size on the crop assignment. No palm phase is recorded for this block. The bunch and harvest trees stay silent until it is set. Set the palm phase on the crop assignment.",
+      "text_ar": "لا يوجد حجم نخيل مسجّل لهذه القطعة. تتوقف أشجار المياه والسعف والتغذية حتى يُضبط. اضبط حجم الشجرة على تخصيص المحصول. لا توجد مرحلة نخلة مسجّلة لهذه القطعة. تبقى شجرتا العذوق والحصاد صامتتين حتى تُضبط. اضبط مرحلة النخلة على تخصيص المحصول."
+    },
+    {
+      "code": "record_07",
+      "codes": [
+        "salinity_missing",
+        "size_missing"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "No soil salinity class is recorded. Date palm loses yield above 4 dS/m: record the class from a laboratory test. No palm size is recorded for this block. The water, canopy and feeding trees stop until it is set. Set the tree size on the crop assignment.",
+      "text_ar": "لا توجد فئة ملوحة تربة مسجّلة. يفقد نخيل التمر من محصوله فوق 4 ديسيسيمنز/م: سجّل الفئة من تحليل معملي. لا يوجد حجم نخيل مسجّل لهذه القطعة. تتوقف أشجار المياه والسعف والتغذية حتى يُضبط. اضبط حجم الشجرة على تخصيص المحصول."
+    },
+    {
+      "code": "record_09",
+      "codes": [
+        "palm_phase_missing",
+        "salinity_missing"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "No soil salinity class is recorded. Date palm loses yield above 4 dS/m: record the class from a laboratory test. No palm phase is recorded for this block. The bunch and harvest trees stay silent until it is set. Set the palm phase on the crop assignment.",
+      "text_ar": "لا توجد فئة ملوحة تربة مسجّلة. يفقد نخيل التمر من محصوله فوق 4 ديسيسيمنز/م: سجّل الفئة من تحليل معملي. لا توجد مرحلة نخلة مسجّلة لهذه القطعة. تبقى شجرتا العذوق والحصاد صامتتين حتى تُضبط. اضبط مرحلة النخلة على تخصيص المحصول."
+    },
+    {
+      "code": "record_10",
+      "codes": [
+        "palm_record_conflict",
+        "salinity_missing"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "The recorded palm size does not fit the recorded palm phase. A wrong record makes the other trees use the wrong limits or skip the block. Check both records in the field. No soil salinity class is recorded. Date palm loses yield above 4 dS/m: record the class from a laboratory test.",
+      "text_ar": "حجم النخلة المسجّل لا يناسب مرحلتها المسجّلة. السجل الخطأ يجعل الأشجار الأخرى تستخدم حدودًا خاطئة أو تتجاوز القطعة. راجع السجلين في الحقل. لا توجد فئة ملوحة تربة مسجّلة. يفقد نخيل التمر من محصوله فوق 4 ديسيسيمنز/م: سجّل الفئة من تحليل معملي."
+    },
+    {
+      "code": "record_12",
+      "codes": [
+        "palm_phase_missing",
+        "salinity_missing",
+        "size_missing"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "No soil salinity class is recorded. Date palm loses yield above 4 dS/m: record the class from a laboratory test. No palm size is recorded for this block. The water, canopy and feeding trees stop until it is set. Set the tree size on the crop assignment. No palm phase is recorded for this block. The bunch and harvest trees stay silent until it is set. Set the palm phase on the crop assignment.",
+      "text_ar": "لا توجد فئة ملوحة تربة مسجّلة. يفقد نخيل التمر من محصوله فوق 4 ديسيسيمنز/م: سجّل الفئة من تحليل معملي. لا يوجد حجم نخيل مسجّل لهذه القطعة. تتوقف أشجار المياه والسعف والتغذية حتى يُضبط. اضبط حجم الشجرة على تخصيص المحصول. لا توجد مرحلة نخلة مسجّلة لهذه القطعة. تبقى شجرتا العذوق والحصاد صامتتين حتى تُضبط. اضبط مرحلة النخلة على تخصيص المحصول."
+    }
+  ]
+}
