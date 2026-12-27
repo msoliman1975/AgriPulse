@@ -1,0 +1,1156 @@
+{
+  "code": "date_palm_medjool_red_palm_weevil",
+  "name_en": "Date palm Medjool — red palm weevil and crown diseases",
+  "name_ar": "نخيل المجدول — سوسة النخيل الحمراء وأمراض القمة",
+  "description_en": "Is a palm infested, or is the farm letting the weevil in? Urgent sightings come first and end the walk: weevil signs, or a disease that must be reported. Then untreated cuts, drone and image hints, trap catches, and the one farm practice that matters most today. Mango has no equivalent. A steady canopy does not mean a healthy trunk, so scouting comes before imagery.",
+  "description_ar": "هل توجد نخلة مصابة أم أن المزرعة تفتح الباب للسوسة؟ تأتي المشاهدات العاجلة أولًا وتنهي المسار: علامات السوسة أو مرض يجب الإبلاغ عنه. ثم الجروح غير المعالجة وإشارات المسيّرة والصور وصيد المصائد وأهم ممارسة في المزرعة اليوم. لا مقابل لها في المانجو. ثبات السعف لا يعني سلامة الجذع، لذا يأتي الاستكشاف قبل الصور.",
+  "readiness_note_en": "Needs monthly palm inspections and trap records. Drone results are optional.",
+  "readiness_note_ar": "تحتاج فحصًا شهريًا للنخيل وسجلات المصائد. نتائج المسيّرة اختيارية.",
+  "scope": "block",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_rpw_signs_reported",
+  "registers": [
+    "rpw_signs_reported",
+    "wilt_suspect",
+    "wijam_suspect",
+    "rpw_untreated_wounds",
+    "rpw_drone_thermal",
+    "crown_collapse_cell",
+    "rpw_trap_high",
+    "rpw_infested_waste",
+    "rpw_inspection_overdue",
+    "rpw_roots_exposed",
+    "rpw_trap_service_due"
+  ],
+  "nodes": {
+    "n_rpw_signs_reported": {
+      "label_en": "Has a scout reported weevil signs or an infested palm?",
+      "label_ar": "هل أبلغ المستكشف عن علامات السوسة أو نخلة مصابة؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_rpw_symptom_seen",
+                "key": "value_boolean"
+              },
+              "right": true
+            },
+            {
+              "all_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "signals",
+                    "code": "date_rpw_infested_palm",
+                    "key": "value_boolean"
+                  },
+                  "right": true
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "signals",
+                    "code": "date_rpw_infested_palm",
+                    "key": "days_since_latest"
+                  },
+                  "right": 30
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_rpw_signs_reported",
+      "on_miss": "n_wilt_suspect"
+    },
+    "r_rpw_signs_reported": {
+      "label_en": "Weevil signs reported",
+      "label_ar": "علامات السوسة مسجّلة",
+      "register": {
+        "code": "rpw_signs_reported",
+        "severity": "critical"
+      },
+      "next": "n_stop"
+    },
+    "n_wilt_suspect": {
+      "label_en": "Is one side of a frond's midrib whitening from the base?",
+      "label_ar": "هل تبيضّ جهة واحدة من العرق الوسطي من القاعدة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_rachis_one_side_whitening",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_wilt_suspect",
+      "on_miss": "n_wijam_suspect"
+    },
+    "r_wilt_suspect": {
+      "label_en": "Possible Bayoud or Fusarium wilt",
+      "label_ar": "اشتباه بيوض أو ذبول فيوزاريوم",
+      "register": {
+        "code": "wilt_suspect",
+        "severity": "critical"
+      },
+      "next": "n_stop"
+    },
+    "n_wijam_suspect": {
+      "label_en": "Are leaves stunted with yellow streaks (Al-Wijam)?",
+      "label_ar": "هل الأوراق متقزمة بتخطيط أصفر (الوجام)؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_yellow_streaking_stunting",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_wijam_suspect",
+      "on_miss": "n_rpw_untreated_wounds"
+    },
+    "r_wijam_suspect": {
+      "label_en": "Possible Al-Wijam",
+      "label_ar": "اشتباه الوجام",
+      "register": {
+        "code": "wijam_suspect",
+        "severity": "critical"
+      },
+      "next": "n_stop"
+    },
+    "n_rpw_untreated_wounds": {
+      "label_en": "Are there fresh untreated cuts while weevils can lay eggs?",
+      "label_ar": "هل توجد جروح حديثة غير معالجة والسوسة قادرة على وضع البيض؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_offshoot_or_frond_cut",
+                "key": "value_boolean"
+              },
+              "right": true
+            },
+            {
+              "not": {
+                "op": "eq",
+                "left": {
+                  "source": "signals",
+                  "code": "date_wounds_treated",
+                  "key": "value_boolean"
+                },
+                "right": true
+              }
+            },
+            {
+              "not": {
+                "op": "le",
+                "left": {
+                  "source": "weather",
+                  "scope": "derived_today",
+                  "field": "temp_mean_c"
+                },
+                "right": {
+                  "source": "params",
+                  "name": "egg_laying_min_c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_rpw_untreated_wounds",
+      "on_miss": "n_rpw_drone_thermal"
+    },
+    "r_rpw_untreated_wounds": {
+      "label_en": "Untreated fresh cuts",
+      "label_ar": "جروح حديثة غير معالجة",
+      "register": {
+        "code": "rpw_untreated_wounds",
+        "severity": "critical"
+      },
+      "next": "n_rpw_drone_thermal"
+    },
+    "n_rpw_drone_thermal": {
+      "label_en": "Did a drone flight find abnormally warm crowns?",
+      "label_ar": "هل وجدت رحلة المسيّرة قممًا دافئة غير طبيعية؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_drone_crown_temp_anomaly",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_rpw_drone_thermal",
+      "on_miss": "n_crown_collapse_cell"
+    },
+    "r_rpw_drone_thermal": {
+      "label_en": "Drone found warm crowns",
+      "label_ar": "المسيّرة وجدت قممًا دافئة",
+      "register": {
+        "code": "rpw_drone_thermal",
+        "severity": "warning"
+      },
+      "next": "n_rpw_trap_high"
+    },
+    "n_crown_collapse_cell": {
+      "label_en": "Has greenness collapsed in one spot far below the block?",
+      "label_ar": "هل انهارت الخضرة في بقعة واحدة دون القطعة بكثير؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "grid",
+            "index_code": "ndvi",
+            "field": "worst_z"
+          },
+          "right": {
+            "source": "params",
+            "name": "collapse_z"
+          }
+        }
+      },
+      "on_match": "r_crown_collapse_cell",
+      "on_miss": "n_rpw_trap_high"
+    },
+    "r_crown_collapse_cell": {
+      "label_en": "Crown collapse in one spot",
+      "label_ar": "انهيار في بقعة واحدة",
+      "register": {
+        "code": "crown_collapse_cell",
+        "severity": "warning"
+      },
+      "next": "n_rpw_trap_high"
+    },
+    "n_rpw_trap_high": {
+      "label_en": "Is the catch per trap at the action level?",
+      "label_ar": "هل صيد المصيدة عند حد التدخل؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "signals",
+            "code": "date_rpw_trap_catch_value",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "trap_catch_high"
+          }
+        }
+      },
+      "on_match": "r_rpw_trap_high",
+      "on_miss": "n_rpw_infested_waste"
+    },
+    "r_rpw_trap_high": {
+      "label_en": "Trap catch at the action level",
+      "label_ar": "صيد المصائد عند حد التدخل",
+      "register": {
+        "code": "rpw_trap_high",
+        "severity": "warning"
+      },
+      "next": "n_rpw_infested_waste"
+    },
+    "n_rpw_infested_waste": {
+      "label_en": "Is infested palm waste lying in the farm?",
+      "label_ar": "هل توجد مخلفات نخيل مصابة في المزرعة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_infested_waste_left",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_rpw_infested_waste",
+      "on_miss": "n_rpw_inspection_overdue"
+    },
+    "r_rpw_infested_waste": {
+      "label_en": "Infested waste left",
+      "label_ar": "مخلفات مصابة متروكة",
+      "register": {
+        "code": "rpw_infested_waste",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_rpw_inspection_overdue": {
+      "label_en": "Was the last full inspection more than 30 days ago, or never recorded?",
+      "label_ar": "هل مر أكثر من 30 يومًا على آخر فحص كامل أو لم يُسجّل قط؟",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "le",
+            "left": {
+              "source": "signals",
+              "code": "date_rpw_inspection_done",
+              "key": "days_since_latest"
+            },
+            "right": {
+              "source": "params",
+              "name": "inspect_days"
+            }
+          }
+        }
+      },
+      "on_match": "r_rpw_inspection_overdue",
+      "on_miss": "n_rpw_roots_exposed"
+    },
+    "r_rpw_inspection_overdue": {
+      "label_en": "Monthly inspection due",
+      "label_ar": "الفحص الشهري مستحق",
+      "register": {
+        "code": "rpw_inspection_overdue",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_rpw_roots_exposed": {
+      "label_en": "Are aerial roots exposed or rodents feeding at the palm base?",
+      "label_ar": "هل الجذور الهوائية مكشوفة أو تتغذى القوارض عند قاعدة النخلة؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_aerial_roots_exposed",
+                "key": "value_boolean"
+              },
+              "right": true
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_rodent_damage_seen",
+                "key": "value_boolean"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_rpw_roots_exposed",
+      "on_miss": "n_rpw_trap_service_due"
+    },
+    "r_rpw_roots_exposed": {
+      "label_en": "Palm bases attract weevils",
+      "label_ar": "قواعد النخيل تجذب السوسة",
+      "register": {
+        "code": "rpw_roots_exposed",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_rpw_trap_service_due": {
+      "label_en": "Has it been more than 15 days since the traps were serviced?",
+      "label_ar": "هل مر أكثر من 15 يومًا منذ خدمة المصائد؟",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "source": "signals",
+            "code": "date_trap_serviced",
+            "key": "days_since_latest"
+          },
+          "right": {
+            "source": "params",
+            "name": "trap_service_days"
+          }
+        }
+      },
+      "on_match": "r_rpw_trap_service_due",
+      "on_miss": "n_stop"
+    },
+    "r_rpw_trap_service_due": {
+      "label_en": "Trap service due",
+      "label_ar": "خدمة المصائد مستحقة",
+      "register": {
+        "code": "rpw_trap_service_due",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "egg_laying_min_c": {
+      "type": "number",
+      "default": 15.45,
+      "min": 0,
+      "max": 40,
+      "description": "Daily mean temperature below which weevils do not lay eggs, °C.",
+      "description_ar": "متوسط الحرارة اليومي الذي لا تضع السوسة البيض دونه، °م."
+    },
+    "collapse_z": {
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "description": "How far below the block one spot must fall, in standard deviations. Proposed.",
+      "description_ar": "مقدار هبوط البقعة دون القطعة، بالانحرافات المعيارية. مقترح."
+    },
+    "trap_catch_high": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 100,
+      "description": "Weevils per trap per fortnight at which to act. Proposed.",
+      "description_ar": "عدد السوس لكل مصيدة كل أسبوعين الذي يستدعي التدخل. مقترح."
+    },
+    "inspect_days": {
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "max": 120,
+      "description": "Days between full palm inspections. Manual 10.1.",
+      "description_ar": "عدد الأيام بين فحوص النخيل الكاملة. الدليل 10.1."
+    },
+    "trap_service_days": {
+      "type": "number",
+      "default": 15,
+      "min": 1,
+      "max": 60,
+      "description": "Days between trap services. Manual 10.1.",
+      "description_ar": "عدد الأيام بين خدمات المصائد. الدليل 10.1."
+    }
+  },
+  "combinations": [
+    {
+      "code": "weevil_01",
+      "codes": [
+        "rpw_signs_reported"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "Weevil signs were reported. Confirm on the lowest metre of the trunk, then inspect every palm in the block. Remove, burn and bury a palm whose crown is destroyed. Spraying the outside does not cure it.",
+      "text_ar": "سُجّلت علامات السوسة. أكّد على أول متر من الجذع ثم افحص كل نخلة في القطعة. أزل النخلة المدمّرة القمة واحرقها وادفنها. الرش الخارجي لا يعالجها."
+    },
+    {
+      "code": "weevil_02",
+      "codes": [
+        "wilt_suspect"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "One-sided whitening is the sign of Fusarium wilt and of Bayoud, a quarantine disease not found in Egypt. Isolate the palm, move nothing from it, and tell plant protection.",
+      "text_ar": "ابيضاض جهة واحدة علامة ذبول الفيوزاريوم والبيوض، وهو مرض حجر غير موجود في مصر. اعزل النخلة ولا تنقل منها شيئًا وأبلغ وقاية النبات."
+    },
+    {
+      "code": "weevil_03",
+      "codes": [
+        "wijam_suspect"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "Stunting with yellow streaks matches Al-Wijam, a disease not reported from Egypt. Sample the palm and tell plant protection.",
+      "text_ar": "التقزم مع التخطيط الأصفر يطابق الوجام، وهو مرض غير مسجّل في مصر. خذ عينة من النخلة وأبلغ وقاية النبات."
+    },
+    {
+      "code": "weevil_04",
+      "codes": [
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك."
+    },
+    {
+      "code": "weevil_05",
+      "codes": [
+        "rpw_drone_thermal"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا."
+    },
+    {
+      "code": "weevil_06",
+      "codes": [
+        "crown_collapse_cell"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول."
+    },
+    {
+      "code": "weevil_07",
+      "codes": [
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_08",
+      "codes": [
+        "rpw_infested_waste"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى."
+    },
+    {
+      "code": "weevil_09",
+      "codes": [
+        "rpw_inspection_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_10",
+      "codes": [
+        "rpw_roots_exposed"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_11",
+      "codes": [
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "other",
+      "text_en": "The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_12",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا."
+    },
+    {
+      "code": "weevil_13",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول."
+    },
+    {
+      "code": "weevil_14",
+      "codes": [
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_15",
+      "codes": [
+        "rpw_infested_waste",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى."
+    },
+    {
+      "code": "weevil_16",
+      "codes": [
+        "rpw_inspection_overdue",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_17",
+      "codes": [
+        "rpw_roots_exposed",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_18",
+      "codes": [
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_19",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_20",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_infested_waste"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا."
+    },
+    {
+      "code": "weevil_21",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_inspection_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_22",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_roots_exposed"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_23",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_24",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_25",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_infested_waste"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول."
+    },
+    {
+      "code": "weevil_26",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_inspection_overdue"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_27",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_roots_exposed"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_28",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_29",
+      "codes": [
+        "rpw_infested_waste",
+        "rpw_trap_high"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_30",
+      "codes": [
+        "rpw_inspection_overdue",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_31",
+      "codes": [
+        "rpw_roots_exposed",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_32",
+      "codes": [
+        "rpw_trap_high",
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_33",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_34",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_infested_waste",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا."
+    },
+    {
+      "code": "weevil_35",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_inspection_overdue",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_36",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_roots_exposed",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_37",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_38",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_39",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_infested_waste",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول."
+    },
+    {
+      "code": "weevil_40",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_inspection_overdue",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_41",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_roots_exposed",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_42",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_43",
+      "codes": [
+        "rpw_infested_waste",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_44",
+      "codes": [
+        "rpw_inspection_overdue",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_45",
+      "codes": [
+        "rpw_roots_exposed",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_46",
+      "codes": [
+        "rpw_trap_high",
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_47",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_infested_waste",
+        "rpw_trap_high"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_48",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_inspection_overdue",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_49",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_roots_exposed",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_50",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_high",
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_51",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_infested_waste",
+        "rpw_trap_high"
+      ],
+      "status": "alert",
+      "action_type": "other",
+      "text_en": "Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_52",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_inspection_overdue",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_53",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_roots_exposed",
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_54",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_high",
+        "rpw_trap_service_due"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_55",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_infested_waste",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_56",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_inspection_overdue",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_57",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_roots_exposed",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_58",
+      "codes": [
+        "rpw_drone_thermal",
+        "rpw_trap_high",
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. A drone flight found palms with abnormal crown temperature, an early weevil sign. Inspect those trunks first. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. وجدت رحلة المسيّرة نخيلًا بحرارة قمة غير طبيعية، وهي علامة مبكرة للسوسة. افحص جذوعها أولًا. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    },
+    {
+      "code": "weevil_59",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_infested_waste",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Infested palm waste is breeding weevils. Chop, burn and bury it, and never move it to another farm. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. مخلفات النخيل المصابة تكاثر السوس. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد."
+    },
+    {
+      "code": "weevil_60",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_inspection_overdue",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The monthly weevil inspection is due. Check every palm, starting with the lowest metre of the trunk, where young palms are hit first.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الفحص الشهري للسوسة مستحق. افحص كل نخلة بدءًا بأول متر من الجذع حيث يُصاب النخيل الصغير أولًا."
+    },
+    {
+      "code": "weevil_61",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_roots_exposed",
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. Exposed roots or rodent damage at the palm base attract weevils. Cover the roots with soil and control rats and mice.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. الجذور المكشوفة أو ضرر القوارض عند القاعدة يجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران."
+    },
+    {
+      "code": "weevil_62",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_trap_high",
+        "rpw_trap_service_due",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Fresh cuts are untreated and it is warm enough for weevils to lay eggs. Treat every cut today with a treatment your certificate permits. Greenness has collapsed in one spot, a late sign of damage. Check the palms there for weevil, bud rot and wilt. Traps are catching weevils. Inspect the palms near those traps this week, and stop removing offshoots until the catch falls. The weevil traps need new bait and water. Record the catch when you service them.",
+      "text_ar": "توجد جروح حديثة غير معالجة والجو دافئ بما يكفي لوضع بيض السوسة. عالج كل جرح اليوم بمعاملة تسمح بها شهادتك. انهارت الخضرة في بقعة واحدة، وهي علامة ضرر متأخرة. افحص النخيل هناك للسوسة وتعفن البرعم والذبول. المصائد تصيد السوس. افحص النخيل قرب تلك المصائد هذا الأسبوع، وأوقف فصل الفسائل حتى ينخفض الصيد. تحتاج مصائد السوسة إلى طعم وماء جديدين. سجّل الصيد عند خدمتها."
+    }
+  ]
+}

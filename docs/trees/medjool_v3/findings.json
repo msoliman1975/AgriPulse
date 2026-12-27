@@ -1,0 +1,42 @@
+[
+  {
+    "code": "palm_phase_missing",
+    "name_en": "Palm phase not recorded",
+    "name_ar": "مرحلة النخلة غير مسجّلة",
+    "clause_en": "the palm phase is not recorded",
+    "clause_ar": "مرحلة النخلة غير مسجّلة",
+    "default_status": "na",
+    "description_en": "New planting, juvenile, onset of fruiting or bearing. The bunch, harvest, feeding and canopy trees need it.",
+    "description_ar": "زراعة جديدة أو فتية أو بداية الإثمار أو مثمرة. تحتاجها أشجار العذوق والحصاد والتغذية والسعف."
+  },
+  {
+    "code": "palm_record_conflict",
+    "name_en": "Palm size and phase disagree",
+    "name_ar": "حجم النخلة ومرحلتها لا يتفقان",
+    "clause_en": "the recorded palm size does not fit the recorded palm phase",
+    "clause_ar": "حجم النخلة المسجّل لا يناسب مرحلتها المسجّلة",
+    "default_status": "issue",
+    "description_en": "Large with a new or juvenile planting, or small with bearing palms. The two records are compared with each other: at 10 m the imagery cannot tell palm sizes apart.",
+    "description_ar": "كبير مع زراعة جديدة أو فتية، أو صغير مع نخيل مثمر. يُقارن السجلان ببعضهما لأن الصور بدقة 10 م لا تفرّق بين أحجام النخيل."
+  },
+  {
+    "code": "palm_soil_wet_ripening",
+    "name_en": "Soil too wet for ripening fruit",
+    "name_ar": "التربة أرطب مما يناسب نضج الثمار",
+    "clause_en": "the soil is wetter than ripening fruit needs",
+    "clause_ar": "التربة أرطب مما تحتاجه الثمار أثناء النضج",
+    "default_status": "issue",
+    "description_en": "Manual: avoid excess soil moisture during Khalal, which favours fruit rot and blacknose. The limit is Proposed.",
+    "description_ar": "الدليل: تجنّب زيادة رطوبة التربة في الخلال لأنها تشجع عفن الثمار واسوداد الطرف. الحد مقترح."
+  },
+  {
+    "code": "palm_young_soil_dry",
+    "name_en": "New palm: soil shrinking from the plant",
+    "name_ar": "نخلة جديدة: التربة تنفصل عن النبات",
+    "clause_en": "the soil has dried and pulled away from new plants",
+    "clause_ar": "جفّت التربة وانفصلت عن النباتات الجديدة",
+    "default_status": "alert",
+    "description_en": "Manual 8.5: in the first weeks the surface soil must not dry and shrink away from the plant.",
+    "description_ar": "الدليل 8.5: في الأسابيع الأولى يجب ألا تجف التربة السطحية وتنفصل عن النبات."
+  }
+]

@@ -1,0 +1,516 @@
+{
+  "code": "date_palm_medjool_feeding",
+  "name_en": "Date palm Medjool — feeding",
+  "name_ar": "نخيل المجدول — التغذية",
+  "description_en": "Does this spot need feeding? Reads red-edge (NDRE) for nitrogen and GNDVI for chlorophyll against the limits for the palm size and the cell's own history. After harvest the card becomes the yearly organic feed for bearing palms. New plantings are skipped: at 10 m their pixels are almost all sand.",
+  "description_ar": "هل تحتاج هذه البقعة إلى تسميد؟ تقرأ الحافة الحمراء (NDRE) للنيتروجين وGNDVI للكلوروفيل مقابل حدود حجم النخيل وتاريخ الخلية. وبعد الحصاد تصبح البطاقة تسميدًا عضويًا سنويًا للنخيل المثمر. وتُستثنى الزراعات الجديدة لأن بكسلاتها بدقة 10 م رمل في معظمها.",
+  "readiness_note_en": "Needs the palm size and phase, and satellite images (NDRE, GNDVI).",
+  "readiness_note_ar": "تحتاج حجم النخيل ومرحلته وصورًا فضائية (NDRE وGNDVI).",
+  "scope": "cell",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_new",
+  "registers": [
+    "size_missing",
+    "nutrient_low",
+    "chlorophyll_low",
+    "post_harvest_feed_due"
+  ],
+  "nodes": {
+    "n_new": {
+      "label_en": "Is this a new planting?",
+      "label_ar": "هل هذه زراعة جديدة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "palm_phase",
+            "key": "value"
+          },
+          "right": "new_planting"
+        }
+      },
+      "on_match": "n_stop",
+      "on_miss": "n_size_small"
+    },
+    "n_size_small": {
+      "label_en": "Are the palms recorded as small?",
+      "label_ar": "هل النخيل مسجّل بحجم صغير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "small"
+        }
+      },
+      "on_match": "n_limits_small",
+      "on_miss": "n_size_medium"
+    },
+    "n_limits_small": {
+      "label_en": "Load the limits for small palms",
+      "label_ar": "حمّل حدود النخيل بحجم صغير",
+      "set": {
+        "ndre_floor": {
+          "source": "params",
+          "name": "small_ndre_floor"
+        },
+        "gndvi_floor": {
+          "source": "params",
+          "name": "small_gndvi_floor"
+        }
+      },
+      "next": "n_nitrogen"
+    },
+    "n_size_medium": {
+      "label_en": "Are the palms recorded as medium?",
+      "label_ar": "هل النخيل مسجّل بحجم متوسط؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "medium"
+        }
+      },
+      "on_match": "n_limits_medium",
+      "on_miss": "n_size_large"
+    },
+    "n_limits_medium": {
+      "label_en": "Load the limits for medium palms",
+      "label_ar": "حمّل حدود النخيل بحجم متوسط",
+      "set": {
+        "ndre_floor": {
+          "source": "params",
+          "name": "medium_ndre_floor"
+        },
+        "gndvi_floor": {
+          "source": "params",
+          "name": "medium_gndvi_floor"
+        }
+      },
+      "next": "n_nitrogen"
+    },
+    "n_size_large": {
+      "label_en": "Are the palms recorded as large?",
+      "label_ar": "هل النخيل مسجّل بحجم كبير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "large"
+        }
+      },
+      "on_match": "n_limits_large",
+      "on_miss": "r_size_missing"
+    },
+    "n_limits_large": {
+      "label_en": "Load the limits for large palms",
+      "label_ar": "حمّل حدود النخيل بحجم كبير",
+      "set": {
+        "ndre_floor": {
+          "source": "params",
+          "name": "large_ndre_floor"
+        },
+        "gndvi_floor": {
+          "source": "params",
+          "name": "large_gndvi_floor"
+        }
+      },
+      "next": "n_nitrogen"
+    },
+    "r_size_missing": {
+      "label_en": "Palm size not recorded",
+      "label_ar": "حجم النخيل غير مسجّل",
+      "register": {
+        "code": "size_missing",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_nitrogen": {
+      "label_en": "Is red-edge (NDRE) below the limit or well below normal?",
+      "label_ar": "هل الحافة الحمراء (NDRE) دون الحد أو دون المعتاد بوضوح؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndre",
+                "key": "mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "ndre_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "cell_baseline_samples"
+                      },
+                      "right": 3
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "cell_z"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "feed_z"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "indices",
+                          "index_code": "ndre",
+                          "key": "cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "baseline_deviation"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "feed_z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_nitrogen",
+      "on_miss": "n_chlorophyll"
+    },
+    "r_nitrogen": {
+      "label_en": "Leaf nitrogen low",
+      "label_ar": "نيتروجين الأوراق منخفض",
+      "register": {
+        "code": "nutrient_low",
+        "severity": "warning"
+      },
+      "next": "n_chlorophyll"
+    },
+    "n_chlorophyll": {
+      "label_en": "Is leaf chlorophyll (GNDVI) below the limit or well below normal?",
+      "label_ar": "هل كلوروفيل الأوراق (GNDVI) دون الحد أو دون المعتاد بوضوح؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "gndvi",
+                "key": "mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "gndvi_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "gndvi",
+                        "key": "cell_baseline_samples"
+                      },
+                      "right": 3
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "gndvi",
+                        "key": "cell_z"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "feed_z"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "indices",
+                          "index_code": "gndvi",
+                          "key": "cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "gndvi",
+                        "key": "baseline_deviation"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "feed_z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_chlorophyll",
+      "on_miss": "n_after_harvest"
+    },
+    "r_chlorophyll": {
+      "label_en": "Leaf chlorophyll low",
+      "label_ar": "كلوروفيل الأوراق منخفض",
+      "register": {
+        "code": "chlorophyll_low",
+        "severity": "warning"
+      },
+      "next": "n_after_harvest"
+    },
+    "n_after_harvest": {
+      "label_en": "Are these bearing palms after harvest?",
+      "label_ar": "هل هذا نخيل مثمر بعد الحصاد؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "crop_attribute",
+                "code": "palm_phase",
+                "key": "value"
+              },
+              "values": [
+                "onset_of_fruiting",
+                "bearing"
+              ]
+            },
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "post_harvest"
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_feed_due",
+      "on_miss": "n_stop"
+    },
+    "r_feed_due": {
+      "label_en": "Yearly organic feed due",
+      "label_ar": "التسميد العضوي السنوي مستحق",
+      "register": {
+        "code": "post_harvest_feed_due",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "small_ndre_floor": {
+      "type": "number",
+      "default": 0.012,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_ndre_floor": {
+      "type": "number",
+      "default": 0.011,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_ndre_floor": {
+      "type": "number",
+      "default": 0.021,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "small_gndvi_floor": {
+      "type": "number",
+      "default": 0.233,
+      "min": -1,
+      "max": 1,
+      "description": "GNDVI limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد GNDVI لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_gndvi_floor": {
+      "type": "number",
+      "default": 0.228,
+      "min": -1,
+      "max": 1,
+      "description": "GNDVI limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد GNDVI لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_gndvi_floor": {
+      "type": "number",
+      "default": 0.257,
+      "min": -1,
+      "max": 1,
+      "description": "GNDVI limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد GNDVI لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "feed_z": {
+      "type": "number",
+      "default": -1.5,
+      "min": -5,
+      "max": 0,
+      "description": "Standard deviations below the cell's own normal for this time of year. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية دون المعتاد للخلية في هذا الوقت من السنة. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "feed_both_low",
+      "codes": [
+        "chlorophyll_low",
+        "nutrient_low"
+      ],
+      "status": "alert",
+      "action_type": "fertilize",
+      "text_en": "Two separate readings agree that these palms are short of food. Confirm with a leaf test and feed with an input your certificate permits.",
+      "text_ar": "قراءتان مستقلتان تتفقان على نقص التغذية في هذا النخيل. أكّد بتحليل أوراق وسمّد بمدخل تسمح به شهادتك."
+    },
+    {
+      "code": "feed_nitrogen",
+      "codes": [
+        "nutrient_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Leaf nitrogen reads low, but chlorophyll does not agree. Check the leaves before you feed.",
+      "text_ar": "نيتروجين الأوراق منخفض ولا يتفق معه الكلوروفيل. افحص الأوراق قبل التسميد."
+    },
+    {
+      "code": "feed_chlorophyll",
+      "codes": [
+        "chlorophyll_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Leaf chlorophyll is low while nitrogen is not. Old fronds can cause this. If the leaflets are dull and brittle, test the leaves for manganese.",
+      "text_ar": "كلوروفيل الأوراق منخفض بينما النيتروجين ليس كذلك. قد يسبب السعف المسن ذلك. إن كانت الوريقات باهتة وهشة فحلّل المنجنيز في الأوراق."
+    },
+    {
+      "code": "feed_yearly",
+      "codes": [
+        "post_harvest_feed_due"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "The yearly organic feed is due after harvest. Spread well-rotted organic fertiliser in the basin and mix it into the topsoil: at least 5 kg per year of palm age, up to about 50 kg per palm.",
+      "text_ar": "التسميد العضوي السنوي مستحق بعد الحصاد. انثر سمادًا عضويًا متحللًا جيدًا في الحوض واخلطه بالتربة السطحية: 5 كجم على الأقل لكل سنة من عمر النخلة وحتى نحو 50 كجم للنخلة."
+    },
+    {
+      "code": "feed_yearly_nitrogen",
+      "codes": [
+        "nutrient_low",
+        "post_harvest_feed_due"
+      ],
+      "status": "alert",
+      "action_type": "fertilize",
+      "text_en": "The yearly organic feed is due and leaf nitrogen is already low. Feed this area first. Spread well-rotted organic fertiliser in the basin and mix it into the topsoil: at least 5 kg per year of palm age, up to about 50 kg per palm.",
+      "text_ar": "التسميد العضوي السنوي مستحق ونيتروجين الأوراق منخفض بالفعل. سمّد هذه المنطقة أولًا. انثر سمادًا عضويًا متحللًا جيدًا في الحوض واخلطه بالتربة السطحية: 5 كجم على الأقل لكل سنة من عمر النخلة وحتى نحو 50 كجم للنخلة."
+    },
+    {
+      "code": "feed_yearly_chlorophyll",
+      "codes": [
+        "chlorophyll_low",
+        "post_harvest_feed_due"
+      ],
+      "status": "issue",
+      "action_type": "fertilize",
+      "text_en": "The yearly organic feed is due and leaf chlorophyll is low. Feed, and check the age of the fronds. Spread well-rotted organic fertiliser in the basin and mix it into the topsoil: at least 5 kg per year of palm age, up to about 50 kg per palm.",
+      "text_ar": "التسميد العضوي السنوي مستحق وكلوروفيل الأوراق منخفض. سمّد وافحص عمر السعف. انثر سمادًا عضويًا متحللًا جيدًا في الحوض واخلطه بالتربة السطحية: 5 كجم على الأقل لكل سنة من عمر النخلة وحتى نحو 50 كجم للنخلة."
+    },
+    {
+      "code": "feed_yearly_both",
+      "codes": [
+        "chlorophyll_low",
+        "nutrient_low",
+        "post_harvest_feed_due"
+      ],
+      "status": "alert",
+      "action_type": "fertilize",
+      "text_en": "Both food readings are low just when the palms should rebuild for next season. Feed now. Spread well-rotted organic fertiliser in the basin and mix it into the topsoil: at least 5 kg per year of palm age, up to about 50 kg per palm.",
+      "text_ar": "قراءتا التغذية منخفضتان في الوقت الذي يجب أن يستعيد فيه النخيل قوته للموسم القادم. سمّد الآن. انثر سمادًا عضويًا متحللًا جيدًا في الحوض واخلطه بالتربة السطحية: 5 كجم على الأقل لكل سنة من عمر النخلة وحتى نحو 50 كجم للنخلة."
+    },
+    {
+      "code": "feed_size_missing",
+      "codes": [
+        "size_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm size is recorded for this block, so feeding could not be checked. Set the tree size on the crop assignment.",
+      "text_ar": "لا يوجد حجم نخيل مسجّل لهذه القطعة، فلم يمكن فحص التغذية. اضبط حجم الشجرة على تخصيص المحصول."
+    }
+  ]
+}

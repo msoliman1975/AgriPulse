@@ -1,0 +1,275 @@
+{
+  "code": "date_palm_medjool_rpw_detection",
+  "root": "n_symptom",
+  "nodes": {
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_ndre": {
+      "next": "n_collapse",
+      "label_ar": "NDRE القطعة لم يرتفع في موسمه",
+      "label_en": "Block NDRE did not rise in season",
+      "register": {
+        "code": "rpw_block_ndre_flat",
+        "severity": "info"
+      }
+    },
+    "n_season": {
+      "on_miss": "n_collapse",
+      "label_ar": "هل هي فترة يونيو–ديسمبر (الكمري إلى التمر) حين ترتفع خضرة الحافة الحمراء في السليم؟",
+      "label_en": "Is it June–December (Kimri to Tamar), when healthy palms' red-edge greenness rises?",
+      "on_match": "n_ndre_trend",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "kimri",
+            "khalal",
+            "rutab",
+            "tamar"
+          ]
+        }
+      }
+    },
+    "n_symptom": {
+      "on_miss": "n_drone_hot",
+      "label_ar": "هل أبلغ المستكشف عن علامات السوسة (ثقوب وضع البيض، ثقوب، سائل بني، ألياف ممضوغة، شرانق، قمة مائلة)؟",
+      "label_en": "Has a scout reported RPW signs (egg notches, holes, oozing brown fluid, chewed fibre, cocoons, off-centre crown)?",
+      "on_match": "r_symptom",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_rpw_symptom_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_symptom": {
+      "next": "n_drone_hot",
+      "label_ar": "علامات السوسة مسجّلة على نخلة",
+      "label_en": "RPW signs reported on a palm",
+      "register": {
+        "code": "rpw_signs_reported",
+        "severity": "critical"
+      }
+    },
+    "n_collapse": {
+      "on_miss": "n_stop",
+      "label_ar": "هل توجد خلية انهار فيها NDVI بعيدًا عن القطعة (ضرر متقدم)؟",
+      "label_en": "Is there a cell where NDVI collapsed far below the block (advanced damage)?",
+      "on_match": "r_collapse",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "worst_z",
+            "source": "grid",
+            "index_code": "ndvi"
+          },
+          "right": {
+            "name": "collapse_z",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_collapse": {
+      "next": "n_stop",
+      "label_ar": "انهيار NDVI في خلية",
+      "label_en": "NDVI collapse in one cell",
+      "register": {
+        "code": "crown_collapse_cell",
+        "severity": "warning"
+      }
+    },
+    "n_drone_hot": {
+      "on_miss": "n_drone_ndre",
+      "label_ar": "هل حددت رحلة المسيّرة الحرارية نخيلًا بأقصى حرارة تاج أو تباين غير طبيعي؟",
+      "label_en": "Did the drone thermal flight flag palms with abnormal maximum crown temperature or spread?",
+      "on_match": "r_drone_hot",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_drone_crown_temp_anomaly",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_drone_hot": {
+      "next": "n_drone_ndre",
+      "label_ar": "حراري المسيّرة: شذوذ حرارة التاج",
+      "label_en": "Drone thermal: crown temperature anomaly",
+      "register": {
+        "code": "rpw_drone_thermal",
+        "severity": "warning"
+      }
+    },
+    "n_drone_ndre": {
+      "on_miss": "n_season",
+      "label_ar": "هل حددت سلاسل NDRE من المسيّرة نخيلًا افتقدت ارتفاع الخضرة يونيو–ديسمبر؟",
+      "label_en": "Did drone NDRE time series flag palms that missed the June–December greenness rise?",
+      "on_match": "r_drone_ndre",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_drone_ndre_no_seasonal_rise",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_ndre_trend": {
+      "on_miss": "n_collapse",
+      "label_ar": "هل NDRE للقطعة ثابت أو هابط بدل أن يرتفع؟",
+      "label_en": "Is the block's NDRE falling instead of rising?",
+      "on_match": "r_ndre",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "trend_direction",
+            "source": "indices",
+            "index_code": "ndre"
+          },
+          "right": "falling"
+        }
+      }
+    },
+    "r_drone_ndre": {
+      "next": "n_season",
+      "label_ar": "NDRE المسيّرة: نخلة افتقدت ارتفاع الخضرة الموسمي",
+      "label_en": "Drone NDRE: palm missed the seasonal greenness rise",
+      "register": {
+        "code": "rpw_drone_ndre",
+        "severity": "warning"
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — كشف سوسة النخيل الحمراء",
+  "name_en": "Date palm Medjool — Red Palm Weevil detection",
+  "registers": [
+    "rpw_signs_reported",
+    "rpw_drone_thermal",
+    "rpw_drone_ndre",
+    "rpw_block_ndre_flat",
+    "crown_collapse_cell"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {
+    "collapse_z": {
+      "max": 6,
+      "min": 0,
+      "type": "number",
+      "default": 3
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "rpw_signs_reported"
+      ],
+      "status": "alert",
+      "text_ar": "سُجّلت علامات السوسة. أكّد على الجذع ضمن متر من الأرض؛ أزل النخلة المدمّرة القمة واحرقها وادفنها، وافحص كل نخلة في القطعة. الرش الخارجي لا يعالج الإصابة داخل النخلة.",
+      "text_en": "RPW signs were reported. Confirm on the trunk within 1 m of the ground; remove, burn and bury a palm whose crown is destroyed, and inspect every palm in the block. External spraying does not cure an infestation inside the palm.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "rpw_drone_ndre",
+        "rpw_drone_thermal"
+      ],
+      "status": "alert",
+      "text_ar": "حددت المسيّرة النخيل نفسها بحرارة التاج وبغياب ارتفاع NDRE الموسمي — أقوى إشارتين عن بعد في دراسة المسيّرة. افحص جذوعها أولًا.",
+      "text_en": "The drone flagged the same palms by crown temperature and by a missing seasonal NDRE rise — the two strongest remote signals in the drone study. Inspect those trunks first.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "rpw_drone_thermal"
+      ],
+      "status": "issue",
+      "text_ar": "حددت رحلة المسيّرة الحرارية نخيلًا بحرارة تاج غير طبيعية. في دراسة المسيّرة ظهر ذلك من يونيو في مرحلة شديدة قبل أعراض التاج. افحص النخيل المحددة.",
+      "text_en": "The drone thermal flight flagged palms with abnormal crown temperature. In the drone study this appeared from June at a severe stage, before visible crown symptoms. Inspect the flagged palms.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "rpw_drone_ndre"
+      ],
+      "status": "issue",
+      "text_ar": "حدد NDRE المسيّرة نخيلًا لم تخضرّ مع الموسم. الصورة الواحدة كانت ستُظهرها سليمة؛ افحصها.",
+      "text_en": "Drone NDRE flagged palms that did not green up with the season. A single image would have shown them as healthy; inspect them.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_signs_reported"
+      ],
+      "status": "alert",
+      "text_ar": "علامات السوسة مسجّلة وتاج انهار في الصور. أزل النخلة المنهارة وأتلفها وافحص جيرانها.",
+      "text_en": "RPW signs are reported and a crown has collapsed in the imagery. Remove and destroy the collapsed palm and inspect its neighbours.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "crown_collapse_cell"
+      ],
+      "status": "issue",
+      "text_ar": "انهار تاج في الصور. بدقة 10 م هذا ضرر متأخر؛ افحص النخلة للسوسة وتعفن البرعم والذبول.",
+      "text_en": "A crown has collapsed in the imagery. At 10 m this is late-stage damage; check the palm for Red Palm Weevil, bud rot and wilt.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "rpw_block_ndre_flat"
+      ],
+      "status": "issue",
+      "text_ar": "خضرة الحافة الحمراء للقطعة لم ترتفع في موسمها. هذه إشارة ضعيفة على مستوى القطعة فقط؛ اطلب رحلة مسيّرة أو افحص النخيل.",
+      "text_en": "The block's red-edge greenness did not rise in season. This is a weak, block-level hint only; order a drone flight or inspect the palms.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "crown_collapse_cell",
+        "rpw_block_ndre_flat"
+      ],
+      "status": "alert",
+      "text_ar": "خضرة القطعة لم ترتفع وانهار تاج في خلية. افحص النخلة المنهارة وجيرانها للسوسة.",
+      "text_en": "Block greenness did not rise and one cell's crown collapsed. Inspect the collapsed palm and its neighbours for RPW.",
+      "action_type": "scout"
+    }
+  ],
+  "description_ar": "يجد النخيل المصاب. يبقى السعف أخضر بينما تدمّر اليرقات الجذع، فترى الأقمار السوسة متأخرة. تضع الشجرة تقارير المستكشف أولًا ثم إشارات المسيّرة (حرارة التاج وغياب ارتفاع NDRE الموسمي)، وتستخدم بيانات الأقمار كإشارات ضعيفة أو متأخرة فقط. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+  "description_en": "Finds infested palms. The canopy stays green while larvae destroy the trunk, so satellites see the weevil late. The tree puts scout reports first, then drone signals (crown temperature and the missing seasonal NDRE rise), and uses satellite data only as weak or late hints. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة، وسجلات الاستكشاف لأعراض السوسة ونتائج الطائرة المسيّرة، وصور مؤشر النيتروجين، وشبكة مؤشر الغطاء لتحديد النخيل المطلوب فحصه.",
+  "readiness_note_en": "Needs the block's growth stage, scout records of weevil symptoms and drone findings, NDRE imagery, and the NDVI grid to point at the palms to inspect."
+}

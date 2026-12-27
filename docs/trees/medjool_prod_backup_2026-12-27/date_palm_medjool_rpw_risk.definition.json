@@ -1,0 +1,508 @@
+{
+  "code": "date_palm_medjool_rpw_risk",
+  "root": "n_wound",
+  "nodes": {
+    "n_age": {
+      "on_miss": "n_roots",
+      "label_ar": "هل النخيل صغير أو متوسط (أكثر الأعمار قابلية)؟",
+      "label_en": "Are these young or mid-size palms (most susceptible age)?",
+      "on_match": "r_age",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "key": "value",
+            "code": "palm_phase",
+            "source": "crop_attribute"
+          },
+          "values": [
+            "new_planting",
+            "juvenile",
+            "onset_of_fruiting"
+          ]
+        }
+      }
+    },
+    "r_age": {
+      "next": "n_roots",
+      "label_ar": "عمر قابل للإصابة — الإصابة غالبًا ضمن متر من الأرض",
+      "label_en": "Susceptible age — attacks mostly within 1 m of the ground",
+      "register": {
+        "code": "rpw_susceptible_age",
+        "severity": "info"
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "n_trap": {
+      "on_miss": "n_trap_up",
+      "label_ar": "هل الصيد لكل مصيدة كل أسبوعين عند حد التدخل أو أعلى؟",
+      "label_en": "Is the trap catch per trap per fortnight at or above the action level?",
+      "on_match": "r_trap",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "key": "value_numeric",
+            "code": "date_rpw_trap_catch_value",
+            "source": "signals"
+          },
+          "right": {
+            "name": "trap_catch_high",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_trap": {
+      "next": "n_trap_up",
+      "label_ar": "صيد المصائد عند حد التدخل",
+      "label_en": "Trap catch at the action level",
+      "register": {
+        "code": "rpw_trap_high",
+        "severity": "warning"
+      }
+    },
+    "n_flood": {
+      "on_miss": "n_age",
+      "label_ar": "هل القطعة تُروى بالغمر؟",
+      "label_en": "Is the block flood-irrigated?",
+      "on_match": "r_flood",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_categorical",
+            "code": "date_irrigation_method",
+            "source": "signals"
+          },
+          "right": "flood"
+        }
+      }
+    },
+    "n_roots": {
+      "on_miss": "n_rodents",
+      "label_ar": "هل الجذور الهوائية عند قاعدة النخلة مكشوفة؟",
+      "label_en": "Are aerial roots at the palm base left uncovered?",
+      "on_match": "r_roots",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_aerial_roots_exposed",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_waste": {
+      "on_miss": "n_inspect",
+      "label_ar": "هل تُركت مخلفات نخيل مصابة بجوار الممرات أو الحواف؟",
+      "label_en": "Is infested palm waste left beside paths or field edges?",
+      "on_match": "r_waste",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_infested_waste_left",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_wound": {
+      "on_miss": "n_prune_season",
+      "label_ar": "هل فُصلت فسائل أو قُطع سعف خلال الأسبوع الماضي؟",
+      "label_en": "Were offshoots removed or fronds cut in the last week?",
+      "on_match": "n_wound_temp",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_offshoot_or_frond_cut",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_flood": {
+      "next": "n_age",
+      "label_ar": "ري بالغمر — 88% من إصابات الأحساء",
+      "label_en": "Flood irrigation — 88% of Al-Ahsa infestations",
+      "register": {
+        "code": "rpw_flood_irrigation",
+        "severity": "warning"
+      }
+    },
+    "r_prune": {
+      "next": "n_flood",
+      "label_ar": "الشتاء: أأمن نافذة لأعمال الجروح — عالج كل جرح",
+      "label_en": "Winter: the safest window for wound-making work — treat every cut",
+      "register": {
+        "code": "rpw_wound_window",
+        "severity": "info"
+      }
+    },
+    "r_roots": {
+      "next": "n_rodents",
+      "label_ar": "جذور هوائية مكشوفة",
+      "label_en": "Exposed aerial roots",
+      "register": {
+        "code": "rpw_roots_exposed",
+        "severity": "info"
+      }
+    },
+    "r_waste": {
+      "next": "n_inspect",
+      "label_ar": "مخلفات مصابة متروكة في المزرعة",
+      "label_en": "Infested waste left in the farm",
+      "register": {
+        "code": "rpw_infested_waste",
+        "severity": "warning"
+      }
+    },
+    "r_wound": {
+      "next": "n_prune_season",
+      "label_ar": "جروح حديثة غير معالجة والسوسة قادرة على وضع البيض",
+      "label_en": "Untreated fresh cuts while weevils can lay eggs",
+      "register": {
+        "code": "rpw_untreated_wounds",
+        "severity": "critical"
+      }
+    },
+    "n_inspect": {
+      "on_miss": "n_trap",
+      "label_ar": "هل مر أكثر من شهر منذ فحص كل النخيل؟",
+      "label_en": "Has it been more than a month since every palm was inspected?",
+      "on_match": "r_inspect",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "key": "days_since_latest",
+            "code": "date_rpw_inspection_done",
+            "source": "signals"
+          },
+          "right": {
+            "name": "inspect_days",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_rodents": {
+      "on_miss": "n_waste",
+      "label_ar": "هل يوجد ضرر تغذية فئران عند قواعد النخيل؟",
+      "label_en": "Is there rat or mouse feeding damage at palm bases?",
+      "on_match": "r_rodents",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_rodent_damage_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_trap_up": {
+      "on_miss": "n_trap_service",
+      "label_ar": "هل صيد المصائد في ازدياد؟",
+      "label_en": "Is the trap catch rising?",
+      "on_match": "r_trap_up",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_trend_direction",
+            "code": "date_rpw_trap_catch_value",
+            "source": "signals"
+          },
+          "right": "rising"
+        }
+      }
+    },
+    "r_inspect": {
+      "next": "n_trap",
+      "label_ar": "الفحص الشهري للنخيل متأخر",
+      "label_en": "Monthly palm inspection overdue",
+      "register": {
+        "code": "rpw_inspection_overdue",
+        "severity": "warning"
+      }
+    },
+    "r_rodents": {
+      "next": "n_waste",
+      "label_ar": "تغذية الفئران — تجذب السوسة",
+      "label_en": "Rodent feeding — attracts the weevil",
+      "register": {
+        "code": "rpw_rodents",
+        "severity": "info"
+      }
+    },
+    "r_service": {
+      "next": "n_stop",
+      "label_ar": "تجديد طعم المصائد والماء مستحق",
+      "label_en": "Trap bait and water due",
+      "register": {
+        "code": "rpw_trap_service_due",
+        "severity": "info"
+      }
+    },
+    "r_trap_up": {
+      "next": "n_trap_service",
+      "label_ar": "صيد المصائد في ازدياد",
+      "label_en": "Trap catch rising",
+      "register": {
+        "code": "rpw_trap_rising",
+        "severity": "info"
+      }
+    },
+    "n_wound_temp": {
+      "on_miss": "n_prune_season",
+      "label_ar": "هل متوسط الحرارة اليومي فوق 15.45 °م أو غير معروف (قد تضع السوسة البيض)؟",
+      "label_en": "Is the daily mean temperature above 15.45 °C, or unknown (weevils may lay eggs)?",
+      "on_match": "n_wound_treated",
+      "condition": {
+        "tree": {
+          "not": {
+            "op": "le",
+            "left": {
+              "field": "temp_mean_c",
+              "scope": "derived_today",
+              "source": "weather"
+            },
+            "right": {
+              "name": "oviposition_min_c",
+              "source": "params"
+            }
+          }
+        }
+      }
+    },
+    "n_prune_season": {
+      "on_miss": "n_flood",
+      "label_ar": "هل هو موسم التقليم الشتوي (مرحلة السكون)؟",
+      "label_en": "Is it the winter pruning season (dormancy stage)?",
+      "on_match": "r_prune",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "dormancy"
+          ]
+        }
+      }
+    },
+    "n_trap_service": {
+      "on_miss": "n_stop",
+      "label_ar": "هل مرّ على المصائد أكثر من 15 يومًا دون تجديد الطعم والماء؟",
+      "label_en": "Have traps gone more than 15 days without new bait and water?",
+      "on_match": "r_service",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "key": "days_since_latest",
+            "code": "date_trap_serviced",
+            "source": "signals"
+          },
+          "right": {
+            "name": "trap_service_days",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_wound_treated": {
+      "on_miss": "r_wound",
+      "label_ar": "هل عولجت الجروح معالجة وقائية؟",
+      "label_en": "Were the cuts given a protective treatment?",
+      "on_match": "n_prune_season",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_wounds_treated",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — خطر سوسة النخيل الحمراء والوقاية",
+  "name_en": "Date palm Medjool — Red Palm Weevil risk and prevention",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "rpw_untreated_wounds",
+    "rpw_wound_window",
+    "rpw_flood_irrigation",
+    "rpw_susceptible_age",
+    "rpw_roots_exposed",
+    "rpw_rodents",
+    "rpw_infested_waste",
+    "rpw_inspection_overdue",
+    "rpw_trap_high",
+    "rpw_trap_rising",
+    "rpw_trap_service_due"
+  ],
+  "parameters": {
+    "inspect_days": {
+      "max": 120.0,
+      "min": 7.0,
+      "type": "number",
+      "default": 30
+    },
+    "trap_catch_high": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "number",
+      "default": 1.0
+    },
+    "oviposition_min_c": {
+      "max": 30.0,
+      "min": 5.0,
+      "type": "number",
+      "default": 15.45
+    },
+    "trap_service_days": {
+      "max": 60.0,
+      "min": 7.0,
+      "type": "number",
+      "default": 15
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "text_ar": "جروح حديثة غير معالجة والحرارة تسمح بوضع البيض. عالج كل جرح اليوم بمعاملة وقائية مسموحة في شهادتك العضوية.",
+      "text_en": "Fresh cuts are untreated while temperatures allow egg-laying. Treat every cut today with a protective treatment permitted under your organic certificate.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "rpw_trap_high",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "text_ar": "السوسة نشطة والجروح غير معالجة. عالج كل جرح اليوم وأوقف فصل الفسائل حتى ينخفض الصيد.",
+      "text_en": "Weevils are active and fresh cuts are untreated. Treat every cut today and stop offshoot removal until the catch falls.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "rpw_susceptible_age",
+        "rpw_untreated_wounds"
+      ],
+      "status": "alert",
+      "text_ar": "جروح غير معالجة على نخيل صغير في طقس وضع البيض. عالجها في اليوم نفسه وافحص قواعد الجذوع ضمن متر من الأرض.",
+      "text_en": "Untreated cuts on young palms in egg-laying weather. Treat the same day and check trunk bases within 1 m of the ground.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "rpw_trap_high",
+        "rpw_trap_rising"
+      ],
+      "status": "alert",
+      "text_ar": "الصيد عند حد التدخل وما زال يرتفع. افحص كل نخلة في القطعة هذا الأسبوع بدءًا من قواعد الجذوع.",
+      "text_en": "Trap catch is at the action level and still rising. Inspect every palm in the block this week, starting at trunk bases.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "rpw_trap_high"
+      ],
+      "status": "issue",
+      "text_ar": "الصيد عند حد التدخل. افحص النخيل قرب المصائد الصائدة وأبقِ المصائد 1–4 لكل هكتار قرب حواف البستان.",
+      "text_en": "Trap catch is at the action level. Inspect palms near the catching traps, and keep traps at 1–4 per hectare near the orchard edges.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "rpw_flood_irrigation",
+        "rpw_susceptible_age"
+      ],
+      "status": "issue",
+      "text_ar": "النخيل الصغير تحت الري بالغمر هو أعلى توليفة خطرًا في الأحساء. خطّط للتحول إلى التنقيط وأبعد الماء عن قاعدة الجذع.",
+      "text_en": "Young palms under flood irrigation are the highest-risk combination in Al-Ahsa. Plan a move to drip and keep water off the trunk base.",
+      "action_type": "other"
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "rpw_inspection_overdue",
+        "rpw_trap_high"
+      ],
+      "status": "alert",
+      "text_ar": "المصائد تصطاد والفحص الشهري متأخر. افحص كل نخلة بما فيها الذكور والبذري على الطرق والحواف.",
+      "text_en": "Traps are catching and the monthly inspection is overdue. Inspect every palm, including male and seedling palms on roads and edges.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r008",
+      "codes": [
+        "rpw_infested_waste"
+      ],
+      "status": "alert",
+      "text_ar": "مخلفات نخيل مصابة في المزرعة وستكون بؤرة للسوسة. قطّعها واحرقها وادفنها ولا تنقلها إلى مزرعة أخرى.",
+      "text_en": "Infested palm waste is lying in the farm and will breed weevils. Chop, burn and bury it; never move it to another farm.",
+      "action_type": "other"
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "rpw_rodents",
+        "rpw_roots_exposed"
+      ],
+      "status": "issue",
+      "text_ar": "الجذور الهوائية المكشوفة وتغذية الفئران عند القاعدة تجذبان السوسة. غطِّ الجذور بالتربة وكافح الفئران.",
+      "text_en": "Exposed aerial roots and rodent feeding at the palm base both attract the weevil. Cover the roots with soil and control rats and mice.",
+      "action_type": "other"
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "rpw_wound_window"
+      ],
+      "status": "good",
+      "text_ar": "الشتاء أأمن وقت لفصل الفسائل وقطع السعف. عالج كل جرح ولا تقطع السعف الأخضر واترك صفين من السعف الجاف لحماية القمة.",
+      "text_en": "Winter is the safest time for offshoot removal and frond cutting. Treat every cut, never cut green fronds, and leave two rows of dry fronds to protect the crown.",
+      "action_type": "prune"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "الوقاية قبل الكشف. تفحص هذه الشجرة الممارسات التي تُدخل السوسة — الأخطاء الـ22 للمزارعين في الوادي الجديد وعوامل الخطر في الأحساء — مع صيد المصائد. خفّض تصحيح هذه الأخطاء الإصابة في قطاع بالخارجة من 1% إلى 0.16%. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير.",
+  "description_en": "Prevention comes before detection. This tree checks the farm practices that let the weevil in — the 22 farmer errors from the New Valley and the Al-Ahsa risk factors — plus trap catches. Fixing these errors cut infestation in an El-Kharga sector from 1% to 0.16%. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة، وطور النخلة في محصولها، وطقس المزرعة، وسجلات استكشاف منتظمة: صيد المصائد وخدمتها، والفحص، والجروح والقطع، وطريقة الري، والجذور المكشوفة، وأضرار القوارض، والمخلفات المتروكة في الحقل.",
+  "readiness_note_en": "Needs the block's growth stage, the palm phase on its crop, the farm's weather, and regular scout records: trap catches and servicing, inspections, wounds and cuts, irrigation method, exposed roots, rodent damage and waste left in the field."
+}

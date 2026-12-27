@@ -1,0 +1,709 @@
+[
+  {
+    "code": "date_palm_medjool_canopy_diagnosis",
+    "id": "01a1d142-9023-7239-b529-3d09f58437fa",
+    "scope": "cell",
+    "name_en": "Date palm Medjool — canopy diagnosis (every cell: standard deviation, location, likely cause)",
+    "name_ar": "نخيل المجدول — تشخيص السعف (كل خلية: الانحراف المعياري، المكان، السبب المرجح)",
+    "description_en": "The one canopy diagnosis tree. It runs on every grid cell and judges the five dimensions — vigour, bare soil, leaf water, NDRE (nitrogen), GNDVI (chlorophyll) — by standard deviation: against the cell's own seasonal history, or, while the cell has none (a new or rezoned grid), against the block's. Where a cell and its block have no history, and to spot steady chronic weakness, it falls back on the index bands for the palm's size. The bands come from the Medjool index workbook v2.0 (written for 3 m imagery); they are Low-confidence estimates, not measured on Medjool, and every band edge is a tree parameter. The tree then says where the problem is — a spot clearly worse than its neighbours, block-wide, or not comparable — and its likely cause, reading the block's water balance and salinity as background. A block-wide problem gives every cell the same findings, and AgriPulse groups those cells under one card, so it reads as one card for the block. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Choices made where the page named a check but not its test, approved by the owner: a saline block is moderately or strongly saline (ECe above 4 dS/m); water balance at or above 0 mm counts as covered; an unexplained decline is named only when the water is known to be covered; salinity as a cause also counts steady, chronic weakness; with palm size unknown, the band backup is switched off. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large.",
+    "description_ar": "شجرة تشخيص السعف الوحيدة. تعمل على كل خلية في الشبكة وتحكم على الأبعاد الخمسة — الحيوية والتربة العارية وماء الأوراق وNDRE (النيتروجين) وGNDVI (الكلوروفيل) — بالانحراف المعياري: مقابل تاريخ الخلية الموسمي، أو، ما دام لا تاريخ لها (شبكة جديدة أو أُعيد تقسيمها)، مقابل تاريخ القطعة. وحين لا يكون للخلية ولا للقطعة تاريخ، ولرصد الضعف المزمن الثابت، تعود إلى نطاقات المؤشرات لحجم النخيل. النطاقات من دليل مؤشرات المجدول الإصدار 2.0 (كُتبت لصور بدقة 3 م)، وهي تقديرات منخفضة الثقة لم تُقس على المجدول، وكل حدّ فيها معامل قابل للتعديل. ثم تقول الشجرة أين المشكلة — بقعة أسوأ بوضوح من جيرانها، أو عامة، أو لا تمكن المقارنة — وسببها المرجح، بقراءة الميزان المائي والملوحة للقطعة كخلفية. والمشكلة التي تعم القطعة تعطي كل الخلايا النتائج نفسها، فيجمعها أجري بلس تحت بطاقة واحدة، فتُقرأ كبطاقة واحدة للقطعة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. اختيارات حيث ذكرت الصفحة الفحص دون طريقته، وافق عليها المالك: القطعة المالحة متوسطة أو شديدة الملوحة (ECe أعلى من 4 ديسي سيمنز/م)؛ اتزان مائي 0 مم فأكثر يُعد مغطًى؛ لا يُسمّى التدهور غير المفسَّر إلا إذا عُرف أن الماء مغطًى؛ الملوحة كسبب تشمل أيضًا الضعف المزمن الثابت؛ عند عدم معرفة حجم النخيل يُعطَّل الاحتياط بالنطاقات. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [],
+    "published_version": 11,
+    "draft_version": 12,
+    "versions": [
+      {
+        "version": 12,
+        "published_at": null,
+        "created_at": "2026-12-24T00:55:08.779793Z",
+        "compiled_hash": "288fffa9341f539dc4a764e4ae5e7f16bf062b27723849a45e183aa59e67e4c5",
+        "notes": "Names Medjool as the crop; NDVI and SAVI floors from measured whole-pixel values."
+      },
+      {
+        "version": 11,
+        "published_at": "2026-11-22T19:28:00.264915Z",
+        "created_at": "2026-11-22T19:27:50.815137Z",
+        "compiled_hash": "733b3bfe0ccef7871634d5829b89277559d4b9bca84346d4c2b08ba3521b921e",
+        "notes": null
+      },
+      {
+        "version": 10,
+        "published_at": null,
+        "created_at": "2026-11-22T19:26:02.319550Z",
+        "compiled_hash": "67017091e12ed5c7a48537106540ce66d5faae3bb13499a8ce82cc8c9ce00f9d",
+        "notes": null
+      },
+      {
+        "version": 9,
+        "published_at": "2026-11-22T19:20:41.320211Z",
+        "created_at": "2026-11-22T19:20:34.379473Z",
+        "compiled_hash": "e0063655588f10427c2866efb68dd295b123ca864551de8b6b6d6ae26f65e89b",
+        "notes": null
+      },
+      {
+        "version": 8,
+        "published_at": null,
+        "created_at": "2026-11-18T09:21:36.665077Z",
+        "compiled_hash": "b5e30c6e28b44d3df9d028158d9f44490ed08cba3cb5d0e48b0fc47f8b3901b3",
+        "notes": "Medjool index bands on: workbook v2.0 values from Medjool_Index_Bands_EN (PRs #913, #915). Draft, not published."
+      },
+      {
+        "version": 7,
+        "published_at": null,
+        "created_at": "2026-11-17T23:33:36.694503Z",
+        "compiled_hash": "dcdc64eaf9e25aaaa820187fd3959a110217f97aa3d3868ef483266ecf40ef51",
+        "notes": null
+      },
+      {
+        "version": 6,
+        "published_at": null,
+        "created_at": "2026-11-14T04:43:31.990997Z",
+        "compiled_hash": "d2d0c80730403b2f35f201c78a9a54a373d916272c1fe32bd31e6481fd9a04f2",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 5,
+        "published_at": null,
+        "created_at": "2026-11-13T21:38:08.886743Z",
+        "compiled_hash": "89076d3c7e8b7257d0ec82ea0e99af8f65e58bc8a50831aec414335302162863",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 4,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:14.447082Z",
+        "compiled_hash": "ca40b143eb085fd1163b25e81fb50f6b82a012e7bbf7753d75f8711035f1ec97",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-11-12T23:54:44.223497Z",
+        "compiled_hash": "c8d647dfbf99a6a8b2ae9b0f459a174a0f989f23f00a928e6fc6b59909f04acd",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-12T20:31:02.995713Z",
+        "compiled_hash": "615e7fb3d6804e9f54b546fead8216ed2110d960270655abfb07feafcb3cc36f",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:02.823281Z",
+        "compiled_hash": "f8edcf31fc77c89e3ca18a01c0339f5f9d3e814cc0b98829a8385380032c8bfc",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_cold",
+    "id": "01a1d142-94e3-7b20-a680-b07dab929dfc",
+    "scope": "block",
+    "name_en": "Date palm Medjool — cold injury",
+    "name_ar": "نخيل المجدول — ضرر البرد",
+    "description_en": "New tree, authored from manual section 10.4 #6 (FAO, High): Medjool is cold-susceptible; leaflet tips yellow and dry at −6 °C, the outer crown dries at −12 °C, and a freshly irrigated plantation stores heat, so irrigate when temperatures approach −5 °C. Weather only; no imagery needed. New tree, not in the trees document: authored from the Organic Medjool Manual, Edition 1.7, section 10.4 #6 (FAO, high confidence).",
+    "description_ar": "شجرة جديدة مؤلفة من الدليل 10.4 #6 (الفاو، عالية): المجدول حساس للبرد؛ تصفرّ أطراف الوريقات وتجف عند −6 °م ويجف السعف الخارجي عند −12 °م، والمزرعة المروية حديثًا تختزن حرارة، لذا يُروى عند اقتراب الحرارة من −5 °م. طقس فقط دون صور. شجرة جديدة غير موجودة في وثيقة الأشجار: أُعدّت من دليل المجدول العضوي، الإصدار 1.7، القسم 10.4 رقم 6 (الفاو، ثقة عالية).",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [
+      "sandy"
+    ],
+    "published_version": 4,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 4,
+        "published_at": "2026-11-19T07:14:42.742115Z",
+        "created_at": "2026-11-19T07:14:35.442017Z",
+        "compiled_hash": "9b24f8738e366fb886a586e774b75b062bfa225cacc7a6ec53e325c8b66782c3",
+        "notes": null
+      },
+      {
+        "version": 3,
+        "published_at": "2026-11-19T07:13:20.524612Z",
+        "created_at": "2026-11-19T07:11:54.887495Z",
+        "compiled_hash": "bcf27d58e83055cecd7f534ed36d452f6b2eb8a0630812c87e7a513ce5aa06cd",
+        "notes": null
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:16.065467Z",
+        "compiled_hash": "0885e5f91f6615a2a6a0ec74be56133713139790bdb7b51fbca564a6813f5f2b",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:04.052526Z",
+        "compiled_hash": "329dda92a06b49734d72fa96df61d2e09c4ad27ab0c87dfbee247b5aab53a0cb",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_crown_diseases",
+    "id": "01a1d142-9706-724c-8c1a-1c4d24929c56",
+    "scope": "block",
+    "name_en": "Date palm Medjool — crown, frond and vascular diseases",
+    "name_ar": "نخيل المجدول — أمراض التاج والسعف والأوعية",
+    "description_en": "Differential for diseases a scout can see on fronds and the crown: black scorch and leaf base rot (both recorded in New Valley), Fusarium wilt and the quarantine Bayoud pattern, Al-Wijam (not in Egypt) and brittle leaf disease. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "تشخيص تفريقي للأمراض التي يراها المستكشف على السعف والتاج: اللفحة السوداء وتعفن قواعد الأوراق (مسجّلان في الوادي الجديد)، وذبول الفيوزاريوم ونمط البيوض الحجري، والوجام (غير موجود في مصر)، ومرض الأوراق الهشة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:12:09.675155Z",
+        "created_at": "2026-11-13T00:58:16.732243Z",
+        "compiled_hash": "c6a3872e9144023110b292648124621db7e8af0210d2ce323abe3b02c894b59b",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:04.602327Z",
+        "compiled_hash": "eef20cdcd538ed419e4e10bb7a7da3811c6005ca1f9ed478af713eeac101e7bf",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_data_readiness",
+    "id": "01a1d142-990f-752a-8e91-f68cedcfcad2",
+    "scope": "block",
+    "name_en": "Date palm Medjool — data readiness",
+    "name_ar": "نخيل المجدول — جاهزية البيانات",
+    "description_en": "Checks the two block records the health trees depend on: palm size and soil salinity class. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large. The size-mismatch check compares the recorded size against the NDVI bands of the Medjool index workbook v2.0 (Low-confidence estimates, tree parameters).",
+    "description_ar": "يفحص سجلي القطعة اللذين تعتمد عليهما أشجار الصحة: حجم النخيل وفئة ملوحة التربة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير. يقارن فحص عدم تطابق الحجم الحجم المسجّل بنطاقات مؤشر الغطاء من دليل مؤشرات المجدول الإصدار 2.0 (تقديرات منخفضة الثقة، ومعاملات قابلة للتعديل).",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 6,
+    "draft_version": 7,
+    "versions": [
+      {
+        "version": 7,
+        "published_at": null,
+        "created_at": "2026-12-24T00:55:08.779793Z",
+        "compiled_hash": "8d69ad7605d725d28bdf67b3fc1a47b9186a8fc4a274228738620bef951acd0a",
+        "notes": "Size check uses the measured whole-pixel NDVI floors."
+      },
+      {
+        "version": 6,
+        "published_at": "2026-12-23T22:12:33.038198Z",
+        "created_at": "2026-11-18T09:21:38.846929Z",
+        "compiled_hash": "2f2dec4ebbcd8441b1e9cb1c5bdb36768af99941d82a2b5f52ec0c6ce39016f1",
+        "notes": "Medjool index bands on: workbook v2.0 values from Medjool_Index_Bands_EN (PRs #913, #915). Draft, not published."
+      },
+      {
+        "version": 5,
+        "published_at": null,
+        "created_at": "2026-11-14T04:43:33.837538Z",
+        "compiled_hash": "89c12506efbe31ffec4d533e25ad6e19b5962b2205d5f6292a3670ef252d9750",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 4,
+        "published_at": null,
+        "created_at": "2026-11-13T21:38:10.588587Z",
+        "compiled_hash": "24db4c04d7d008028711acba71f43eb939d53f728b5b98baa5c417dbf69256cc",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:17.444270Z",
+        "compiled_hash": "c99668f495e72002c61d717ebe75808da7af2fb662b3318e8e41360838eeaf84",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-12T23:54:45.787798Z",
+        "compiled_hash": "c2e6b59c978445ecbda9a13ad244703139247143845543c6638a7511b3dc234b",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:05.123445Z",
+        "compiled_hash": "7f3c24c8643cc3dbe139c3e06b6e7316550324feea43bb30af95315e9f100701",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_dust_mite",
+    "id": "01a1d142-9b3e-70d8-9fce-9db67b235942",
+    "scope": "block",
+    "name_en": "Date palm Medjool — dust mite",
+    "name_ar": "نخيل المجدول — عنكبوت الغبار",
+    "description_en": "The dust mite spins webbing on green fruit in summer. The tree watches the susceptible stages, hot and dry weather, scout reports and weekly scouting. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Choice made where the page named a check but not its test, approved by the owner: a hot, dry spell is a 72-hour forecast maximum at or above hot_c (40 °C) with no rain forecast.",
+    "description_ar": "يغزل عنكبوت الغبار نسيجه على الثمار الخضراء صيفًا. تراقب الشجرة مراحل الحساسية والطقس الحار الجاف وتقارير المستكشف والفحص الأسبوعي. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. اختيار حيث ذكرت الصفحة الفحص دون طريقته، وافق عليه المالك: الموجة الحارة الجافة هي توقع حرارة عظمى خلال 72 ساعة عند hot_c (40 °م) أو أعلى دون أمطار متوقعة.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:12:38.778154Z",
+        "created_at": "2026-11-13T00:58:18.152847Z",
+        "compiled_hash": "2932fcf207a9ef65c31373eed3699a7a1b49e319ff1004bb2bb29351a6a026e5",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:05.682149Z",
+        "compiled_hash": "9cd3b430e4171d0e0b0269a56666c20851563147ee9aef25f7bd2c9b57b0a8e2",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_flower_leaf_fungi",
+    "id": "01a1d142-9d60-7ddd-bdea-709fa3619537",
+    "scope": "block",
+    "name_en": "Date palm Medjool — inflorescence rot (Khamedj) and Graphiola",
+    "name_ar": "نخيل المجدول — تعفن النورات (الخامج) والجرافيولا",
+    "description_en": "Khamedj rots spathes and destroys the bunch; it depends mainly on February–March rain and is worst on heavy, saline, poorly drained soils. Graphiola needs 10–12 hours of leaf wetness, so it is rare in the dry Western Desert. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Choice made where the page named a check but not its test, approved by the owner: heavy or saline soil is clay, clay loam or silty clay, or a moderately or strongly saline block.",
+    "description_ar": "الخامج يعفّن الطلع ويتلف العذق؛ ويعتمد أساسًا على أمطار فبراير–مارس ويشتد في التربة الثقيلة الملحية سيئة الصرف. والجرافيولا تحتاج 10–12 ساعة ابتلال، فهي نادرة في الصحراء الغربية الجافة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. اختيار حيث ذكرت الصفحة الفحص دون طريقته، وافق عليه المالك: التربة الثقيلة أو المالحة هي طينية أو طينية لومية أو طينية سلتية، أو قطعة متوسطة أو شديدة الملوحة.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [
+      "sandy"
+    ],
+    "published_version": 4,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 4,
+        "published_at": "2026-11-19T07:38:53.624341Z",
+        "created_at": "2026-11-19T07:38:49.683390Z",
+        "compiled_hash": "08d971c8c37baf73dc89cbcb5cabcf403d82ad84c922c33b0de253bf1db3312d",
+        "notes": null
+      },
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-11-14T04:43:34.699447Z",
+        "compiled_hash": "9e9f7bc0bc1f5c4d2724876303e1e6513a695e8c67fcf3396950c2efd86c6032",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:18.859681Z",
+        "compiled_hash": "e4ab062ef526af701f026da7e4f6899458ea16d01ef3438231ef92c1cde349ab",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:06.226838Z",
+        "compiled_hash": "5e9c3a38aac5aba1f61986fc1f471c1bed636c6ca2163f9957db5aebf38090d9",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_fruit_weather",
+    "id": "01a1d142-9f6e-76d5-a0f7-08bc85f60866",
+    "scope": "block",
+    "name_en": "Date palm Medjool — rain at pollination and ripening",
+    "name_ar": "نخيل المجدول — المطر عند التلقيح والنضج",
+    "description_en": "Rain is rare in the Western Desert but costly at two moments: just after pollination and on ripening fruit. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "المطر نادر في الصحراء الغربية لكنه مكلف في لحظتين: بعد التلقيح مباشرة وعلى الثمار الناضجة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [
+      "sandy"
+    ],
+    "published_version": 3,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 3,
+        "published_at": "2026-11-19T07:24:56.514676Z",
+        "created_at": "2026-11-19T07:24:47.182620Z",
+        "compiled_hash": "94d58f665afbc01145fbb20f51f0043474cc77d62e52842404785ea33fe07525",
+        "notes": null
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:19.570448Z",
+        "compiled_hash": "b166296fd492deae0853538a9d2bfae1ccd30983a87a8e753f996c3bf8f7b86f",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:06.750835Z",
+        "compiled_hash": "5fcbb85b06ec86914300c875be179765b5b4ef85438784b76a5a914ea658de39",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_heat_units",
+    "id": "01a1d142-a1de-723e-b0d7-89e37b114d30",
+    "scope": "block",
+    "name_en": "Date palm Medjool — heat units (GDD) and ripening on the palm",
+    "name_ar": "نخيل المجدول — الوحدات الحرارية (GDD) والنضج على النخلة",
+    "description_en": "Late in the season, checks whether Medjool fruit has had enough heat to ripen on the palm, and what to do if not. Source: Medjool Decision Trees v2 (original definition).",
+    "description_ar": "في آخر الموسم، تفحص هل نالت ثمار المجدول حرارة كافية لتنضج على النخلة، وماذا يُفعل إن لم تنل. المصدر: أشجار قرار المجدول، الإصدار 2 (التعريف الأصلي).",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [
+      "sandy"
+    ],
+    "published_version": 3,
+    "draft_version": 4,
+    "versions": [
+      {
+        "version": 4,
+        "published_at": null,
+        "created_at": "2026-12-24T00:55:08.779793Z",
+        "compiled_hash": "76faf43f56a80340d3849506560c0c8de7050aab05e362b06d28679e598e1eb7",
+        "notes": "Counts from pollination at base 18 °C against 1,800. Dry-run at Tamar before publishing: the total is still building then."
+      },
+      {
+        "version": 3,
+        "published_at": "2026-11-19T07:49:11.043924Z",
+        "created_at": "2026-11-19T07:49:07.422783Z",
+        "compiled_hash": "fb55db1cd2213e2921b748e3539e11c9db6e3d8773420faa487ce7fd1b561763",
+        "notes": null
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:20.342558Z",
+        "compiled_hash": "0270103b25f2af8c48edb690f375c73e70b7f23c016c30b31e30b2727393b18b",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:07.376552Z",
+        "compiled_hash": "34c057f3cab38ae40871761ef93c3d2abbe3f3b0d12d5ed16b530fb27ae0a515",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_moths",
+    "id": "01a1d142-a467-795c-9a77-9ed82effb155",
+    "scope": "block",
+    "name_en": "Date palm Medjool — lesser date moth and stored-date moths",
+    "name_ar": "نخيل المجدول — دودة البلح الصغرى وفراشات المخازن",
+    "description_en": "Covers the moth that attacks flowers and young fruit, and the moths that attack dates in storage. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "يغطي الفراشة التي تهاجم الأزهار والثمار الصغيرة، والفراشات التي تهاجم التمور في المخازن. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:12:47.837563Z",
+        "created_at": "2026-11-13T00:58:21.239034Z",
+        "compiled_hash": "c9c143ce3f66528495fd0c092702695d9799b35905cf16cb35958027d34c2410",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:08.025694Z",
+        "compiled_hash": "89da46a98b68ee46fec3f5d731ff918480005f9bba52a33661c409c963a7988a",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_operations",
+    "id": "01a1d145-3b3e-751e-a39b-756734a09898",
+    "scope": "block",
+    "name_en": "Date palm Medjool — seasonal operations calendar",
+    "name_ar": "نخيل المجدول — تقويم العمليات الموسمية",
+    "description_en": "Stage-keyed reminders for the manual's routine operations: irrigation regime, winter sanitation and pruning, pollination, thinning, bending, bagging and harvest. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "تذكيرات حسب المرحلة لعمليات الدليل الروتينية: نظام الري، والنظافة والتقليم الشتوي، والتلقيح، والخف، والتدلية، والتكييس، والحصاد. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [
+      "sandy"
+    ],
+    "published_version": 4,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 4,
+        "published_at": "2026-11-19T07:31:28.208299Z",
+        "created_at": "2026-11-19T07:31:23.642214Z",
+        "compiled_hash": "8c10d88a67289a1b94b2ecc8068aa1f1d2d894fb454362a230ce04f30bdf1e31",
+        "notes": null
+      },
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:21.873623Z",
+        "compiled_hash": "f44d44cffb5311821ce4f1c3a844d2c4616c7fb3f543c39d54ec9f883a7a2ad3",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-12T20:31:04.329359Z",
+        "compiled_hash": "8af178cd3a54c0ac413e85372ae33fe800e7a6b46279dde72cebef15ca0e0611",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:38:57.713931Z",
+        "compiled_hash": "5cd7a4369b7369afc02d641cc0fa750189e8861731c06c4ed0fe17e6192862dd",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_rpw_detection",
+    "id": "01a1d142-a805-7934-8fea-026b501f3133",
+    "scope": "block",
+    "name_en": "Date palm Medjool — Red Palm Weevil detection",
+    "name_ar": "نخيل المجدول — كشف سوسة النخيل الحمراء",
+    "description_en": "Finds infested palms. The canopy stays green while larvae destroy the trunk, so satellites see the weevil late. The tree puts scout reports first, then drone signals (crown temperature and the missing seasonal NDRE rise), and uses satellite data only as weak or late hints. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "يجد النخيل المصاب. يبقى السعف أخضر بينما تدمّر اليرقات الجذع، فترى الأقمار السوسة متأخرة. تضع الشجرة تقارير المستكشف أولًا ثم إشارات المسيّرة (حرارة التاج وغياب ارتفاع NDRE الموسمي)، وتستخدم بيانات الأقمار كإشارات ضعيفة أو متأخرة فقط. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [],
+    "published_version": 3,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 3,
+        "published_at": "2026-12-23T22:12:54.873988Z",
+        "created_at": "2026-11-19T07:10:54.674004Z",
+        "compiled_hash": "81b228b71e247e26f46019e95e6791b3231a8dbfea1ecd0b460bee93b841baa0",
+        "notes": null
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:22.591881Z",
+        "compiled_hash": "1a3e3997017731ce518dd2fe0433a4cc30eea7262efcdb5ceb56f001c95ffed7",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:08.952311Z",
+        "compiled_hash": "51afcb0e148316e1f92b726ba74159b56ae5ae6c9e10ded44da95c9d964371f3",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_rpw_risk",
+    "id": "01a1d142-aa29-7aa8-8228-c9fa15f920ef",
+    "scope": "block",
+    "name_en": "Date palm Medjool — Red Palm Weevil risk and prevention",
+    "name_ar": "نخيل المجدول — خطر سوسة النخيل الحمراء والوقاية",
+    "description_en": "Prevention comes before detection. This tree checks the farm practices that let the weevil in — the 22 farmer errors from the New Valley and the Al-Ahsa risk factors — plus trap catches. Fixing these errors cut infestation in an El-Kharga sector from 1% to 0.16%. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large.",
+    "description_ar": "الوقاية قبل الكشف. تفحص هذه الشجرة الممارسات التي تُدخل السوسة — الأخطاء الـ22 للمزارعين في الوادي الجديد وعوامل الخطر في الأحساء — مع صيد المصائد. خفّض تصحيح هذه الأخطاء الإصابة في قطاع بالخارجة من 1% إلى 0.16%. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:13:00.778996Z",
+        "created_at": "2026-11-13T00:58:23.459467Z",
+        "compiled_hash": "1b05844bf3e9d927b7219effaa66b77ce441b1a5289a86442aeba0306301283f",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:09.499105Z",
+        "compiled_hash": "102f395fa1eb5da4e9612efdea66c1710176c9da074b0b598e00afe2d75f99d4",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_sap_feeders",
+    "id": "01a1d142-ac73-766e-8474-44fdaf8c9bd2",
+    "scope": "block",
+    "name_en": "Date palm Medjool — Dubas bug and white scale",
+    "name_ar": "نخيل المجدول — الدوباس والقشرية البيضاء",
+    "description_en": "Two sap-feeding insects that yellow the fronds: white scale (present in Egypt all year) and Dubas bug (a watch item for the Western Desert). Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "حشرتان ماصتان تصفّران السعف: القشرية البيضاء (موجودة في مصر طوال العام) والدوباس (بند مراقبة للصحراء الغربية). المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:13:07.159682Z",
+        "created_at": "2026-11-13T00:58:24.216467Z",
+        "compiled_hash": "948ecf760b797435fea07daf2bf15c0d04ddb6746f430f512ebb867f9a7799fa",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:10.088025Z",
+        "compiled_hash": "d41e591fff93cc6622e4b2f70666fdc82840a215ebc57ec51bc2262d56bec845",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_thermal_water",
+    "id": "01a1d142-aea3-777e-8d25-e0da6f1bfc14",
+    "scope": "block",
+    "name_en": "Date palm Medjool — thermal water status",
+    "name_ar": "نخيل المجدول — الحالة المائية الحرارية",
+    "description_en": "A water-status tree for thermal data from a drone thermal camera. A well-watered palm is cooler than a thirsty one. Neither 10 m nor 3 m satellite imagery has a thermal band, so this tree waits for drone flights. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+    "description_ar": "شجرة حالة مائية لبيانات الكاميرا الحرارية على المسيّرة. النخلة المروية جيدًا أبرد من العطشى. لا تحمل صور الأقمار بدقة 10 م ولا 3 م نطاقًا حراريًا، فتنتظر هذه الشجرة رحلات المسيّرة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [
+      "EG"
+    ],
+    "soil_textures": [],
+    "published_version": 2,
+    "draft_version": 3,
+    "versions": [
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-12-24T00:55:08.779793Z",
+        "compiled_hash": "a1cf095d798b9c9074c8674f23719fc53a1a58146d743e16e122e64a59673221",
+        "notes": "CWSI removed from the irrigation advice."
+      },
+      {
+        "version": 2,
+        "published_at": "2026-12-23T22:13:14.081418Z",
+        "created_at": "2026-11-13T00:58:24.846647Z",
+        "compiled_hash": "343c67bc5e55887c0857978fbb8cbc5d2f6eb1bd89d890ff601b776bcb86ed9a",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:10.646955Z",
+        "compiled_hash": "1140b9e9b2124fc0beec72e777f59aba2ff6d75f91d3f10d9429194af221d6fd",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  },
+  {
+    "code": "date_palm_medjool_young_planting",
+    "id": "01a1d142-b0af-7060-9b62-a223a4bace9e",
+    "scope": "block",
+    "name_en": "Date palm Medjool — new plantings",
+    "name_ar": "نخيل المجدول — الزراعات الجديدة",
+    "description_en": "Care from planting to first fruiting: establishment gaps, first-summer irrigation on sand and monthly weevil checks at the palm base. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large. The establishment-gaps check (BSI above and MSAVI below the seedling band) uses the seedling bands of the Medjool index workbook v2.0 (Low-confidence estimates, tree parameters).",
+    "description_ar": "الرعاية من الزراعة حتى أول إثمار: فجوات التأسيس، وري الصيف الأول على الرمل، وفحص السوسة الشهري عند قاعدة النخلة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير. يستخدم فحص فجوات التأسيس (التربة العارية فوق نطاق الشتلات ومؤشر الحيوية دونه) نطاقات الشتلات من دليل مؤشرات المجدول الإصدار 2.0 (تقديرات منخفضة الثقة، ومعاملات قابلة للتعديل).",
+    "crop_paths": [
+      "date_palm.medjool"
+    ],
+    "country_codes": [],
+    "soil_textures": [],
+    "published_version": 5,
+    "draft_version": null,
+    "versions": [
+      {
+        "version": 5,
+        "published_at": "2026-12-23T22:13:21.617265Z",
+        "created_at": "2026-11-19T06:20:58.563360Z",
+        "compiled_hash": "9b4009f46c143813a1f988507bd6067226ef0d1a7c3343bc764d515b24005278",
+        "notes": null
+      },
+      {
+        "version": 4,
+        "published_at": null,
+        "created_at": "2026-11-18T09:21:39.545658Z",
+        "compiled_hash": "d2336c636752eb6cdd50fc6243e2ef67449a8db4aaeb2941bad5abc4f6ecd706",
+        "notes": "Medjool index bands on: workbook v2.0 values from Medjool_Index_Bands_EN (PRs #913, #915). Draft, not published."
+      },
+      {
+        "version": 3,
+        "published_at": null,
+        "created_at": "2026-11-13T21:38:11.381816Z",
+        "compiled_hash": "ffb20d082297cc37cb17f2cb09cd193a8da09d7ccbfc2f69241645d9ea94a005",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 2,
+        "published_at": null,
+        "created_at": "2026-11-13T00:58:25.554740Z",
+        "compiled_hash": "4a5602c23430776c7ed693bde4fe085b14083ea312d4b0f680cc6de8b2b2093f",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      },
+      {
+        "version": 1,
+        "published_at": null,
+        "created_at": "2026-11-12T19:36:11.172319Z",
+        "compiled_hash": "7e212cda4fa06dcf801d76ff2410d270503bc9f72191bca3bb588f4390663bb3",
+        "notes": "Medjool Decision Trees v2 (D3, D4, D5, D10c, D11 applied). Draft, not published."
+      }
+    ]
+  }
+]

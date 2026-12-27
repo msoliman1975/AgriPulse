@@ -1,0 +1,1046 @@
+{
+  "code": "date_palm_medjool_canopy",
+  "name_en": "Date palm Medjool — canopy and stand",
+  "name_ar": "نخيل المجدول — السعف وعدد النخيل",
+  "description_en": "Is the canopy weaker than it should be, and is the cause the palms or the number of palms? Picks the vigour index for the palm size (MSAVI small, SAVI medium, NDVI large) and compares it with the limit and with the cell's own history. When both say weak, it reads bare ground, leaf water and red-edge to name the cause on one card. New plantings get their own checks: drying soil, failed plants and hot sand.",
+  "description_ar": "هل السعف أضعف مما يجب، وهل السبب النخيل نفسه أم عدده؟ تختار مؤشر الحيوية بحسب حجم النخيل (MSAVI للصغير وSAVI للمتوسط وNDVI للكبير) وتقارنه بالحد وبتاريخ الخلية. وعند ضعف الاثنين تقرأ الأرض العارية وماء الأوراق والحافة الحمراء لتسمّي السبب في بطاقة واحدة. وللزراعات الجديدة فحوص خاصة: جفاف التربة وفشل النباتات والرمل الحار.",
+  "readiness_note_en": "Needs the palm size and phase, and satellite images. Its history check improves once each cell has a season of images.",
+  "readiness_note_ar": "تحتاج حجم النخيل ومرحلته وصورًا فضائية. ويتحسن فحص التاريخ بعد موسم من الصور لكل خلية.",
+  "scope": "cell",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_new",
+  "registers": [
+    "palm_young_soil_dry",
+    "establishment_gaps",
+    "young_irrigation_sandy",
+    "size_missing",
+    "vigour_low",
+    "block_declining",
+    "cover_open",
+    "dry",
+    "nutrient_low"
+  ],
+  "nodes": {
+    "n_new": {
+      "label_en": "Is this a new planting?",
+      "label_ar": "هل هذه زراعة جديدة؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "palm_phase",
+            "key": "value"
+          },
+          "right": "new_planting"
+        }
+      },
+      "on_match": "n_palm_young_soil_dry",
+      "on_miss": "n_size_small"
+    },
+    "n_palm_young_soil_dry": {
+      "label_en": "Did a scout see soil shrinking away from the plants?",
+      "label_ar": "هل رأى المستكشف التربة تنفصل عن النباتات؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_soil_pulled_away",
+                "key": "value_boolean"
+              },
+              "right": true
+            },
+            {
+              "op": "le",
+              "left": {
+                "source": "signals",
+                "code": "date_soil_pulled_away",
+                "key": "days_since_latest"
+              },
+              "right": 14
+            }
+          ]
+        }
+      },
+      "on_match": "r_palm_young_soil_dry",
+      "on_miss": "n_establishment_gaps"
+    },
+    "r_palm_young_soil_dry": {
+      "label_en": "Soil shrinking from new plants",
+      "label_ar": "التربة تنفصل عن النباتات الجديدة",
+      "register": {
+        "code": "palm_young_soil_dry",
+        "severity": "critical"
+      },
+      "next": "n_establishment_gaps"
+    },
+    "n_establishment_gaps": {
+      "label_en": "Do scouts report no new growth, or does the ground read barer and less green than a new planting should?",
+      "label_ar": "هل أبلغ المستكشفون بعدم وجود نمو جديد، أم أن الأرض أكثر عريًا وأقل خضرة من الزراعة الجديدة؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "signals",
+                    "code": "date_new_growth_seen",
+                    "key": "value_boolean"
+                  },
+                  "right": false
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "signals",
+                    "code": "date_new_growth_seen",
+                    "key": "days_since_latest"
+                  },
+                  "right": 30
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "bsi",
+                    "key": "mean"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "small_bsi_ceiling"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "indices",
+                    "index_code": "msavi",
+                    "key": "mean"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "small_msavi_floor"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_establishment_gaps",
+      "on_miss": "n_young_irrigation_sandy"
+    },
+    "r_establishment_gaps": {
+      "label_en": "New plants may be failing",
+      "label_ar": "قد تكون النباتات الجديدة فاشلة",
+      "register": {
+        "code": "establishment_gaps",
+        "severity": "warning"
+      },
+      "next": "n_young_irrigation_sandy"
+    },
+    "n_young_irrigation_sandy": {
+      "label_en": "Is it sandy soil with 40 °C or more forecast?",
+      "label_ar": "هل التربة رملية ويُتوقع 40 °م أو أكثر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "soil_texture"
+              },
+              "values": [
+                "sandy",
+                "sandy_loam"
+              ]
+            },
+            {
+              "op": "ge",
+              "left": {
+                "source": "weather",
+                "scope": "forecast_72h",
+                "field": "air_temp_c_max"
+              },
+              "right": {
+                "source": "params",
+                "name": "hot_c"
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_young_irrigation_sandy",
+      "on_miss": "n_stop"
+    },
+    "r_young_irrigation_sandy": {
+      "label_en": "New palms on hot sand",
+      "label_ar": "نخيل جديد على رمل حار",
+      "register": {
+        "code": "young_irrigation_sandy",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_size_small": {
+      "label_en": "Are the palms recorded as small?",
+      "label_ar": "هل النخيل مسجّل بحجم صغير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "small"
+        }
+      },
+      "on_match": "n_limits_small",
+      "on_miss": "n_size_medium"
+    },
+    "n_limits_small": {
+      "label_en": "Load the limits for small palms",
+      "label_ar": "حمّل حدود النخيل بحجم صغير",
+      "set": {
+        "vigour_now": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "mean"
+        },
+        "vigour_cell_z": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_z"
+        },
+        "vigour_samples": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "cell_baseline_samples"
+        },
+        "vigour_block_z": {
+          "source": "indices",
+          "index_code": "msavi",
+          "key": "baseline_deviation"
+        },
+        "vigour_floor": {
+          "source": "params",
+          "name": "small_msavi_floor"
+        },
+        "bsi_ceiling": {
+          "source": "params",
+          "name": "small_bsi_ceiling"
+        },
+        "ndmi_floor": {
+          "source": "params",
+          "name": "small_ndmi_floor"
+        },
+        "ndre_floor": {
+          "source": "params",
+          "name": "small_ndre_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "n_size_medium": {
+      "label_en": "Are the palms recorded as medium?",
+      "label_ar": "هل النخيل مسجّل بحجم متوسط؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "medium"
+        }
+      },
+      "on_match": "n_limits_medium",
+      "on_miss": "n_size_large"
+    },
+    "n_limits_medium": {
+      "label_en": "Load the limits for medium palms",
+      "label_ar": "حمّل حدود النخيل بحجم متوسط",
+      "set": {
+        "vigour_now": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "mean"
+        },
+        "vigour_cell_z": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_z"
+        },
+        "vigour_samples": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "cell_baseline_samples"
+        },
+        "vigour_block_z": {
+          "source": "indices",
+          "index_code": "savi",
+          "key": "baseline_deviation"
+        },
+        "vigour_floor": {
+          "source": "params",
+          "name": "medium_savi_floor"
+        },
+        "bsi_ceiling": {
+          "source": "params",
+          "name": "medium_bsi_ceiling"
+        },
+        "ndmi_floor": {
+          "source": "params",
+          "name": "medium_ndmi_floor"
+        },
+        "ndre_floor": {
+          "source": "params",
+          "name": "medium_ndre_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "n_size_large": {
+      "label_en": "Are the palms recorded as large?",
+      "label_ar": "هل النخيل مسجّل بحجم كبير؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "crop_attribute",
+            "code": "tree_size_class",
+            "key": "value"
+          },
+          "right": "large"
+        }
+      },
+      "on_match": "n_limits_large",
+      "on_miss": "r_size_missing"
+    },
+    "n_limits_large": {
+      "label_en": "Load the limits for large palms",
+      "label_ar": "حمّل حدود النخيل بحجم كبير",
+      "set": {
+        "vigour_now": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "mean"
+        },
+        "vigour_cell_z": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_z"
+        },
+        "vigour_samples": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "cell_baseline_samples"
+        },
+        "vigour_block_z": {
+          "source": "indices",
+          "index_code": "ndvi",
+          "key": "baseline_deviation"
+        },
+        "vigour_floor": {
+          "source": "params",
+          "name": "large_ndvi_floor"
+        },
+        "bsi_ceiling": {
+          "source": "params",
+          "name": "large_bsi_ceiling"
+        },
+        "ndmi_floor": {
+          "source": "params",
+          "name": "large_ndmi_floor"
+        },
+        "ndre_floor": {
+          "source": "params",
+          "name": "large_ndre_floor"
+        }
+      },
+      "next": "n_vigour"
+    },
+    "r_size_missing": {
+      "label_en": "Palm size not recorded",
+      "label_ar": "حجم النخيل غير مسجّل",
+      "register": {
+        "code": "size_missing",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_vigour": {
+      "label_en": "Is the canopy below the limit for this palm size?",
+      "label_ar": "هل السعف دون الحد لهذا الحجم؟",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "source": "vars",
+            "name": "vigour_now"
+          },
+          "right": {
+            "source": "vars",
+            "name": "vigour_floor"
+          }
+        }
+      },
+      "on_match": "r_vigour",
+      "on_miss": "n_decline"
+    },
+    "r_vigour": {
+      "label_en": "Canopy weak",
+      "label_ar": "السعف ضعيف",
+      "register": {
+        "code": "vigour_low",
+        "severity": "warning"
+      },
+      "next": "n_decline"
+    },
+    "n_decline": {
+      "label_en": "Is the canopy below its own normal for this time of year?",
+      "label_ar": "هل السعف دون معتاده في هذا الوقت من السنة؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "vars",
+                    "name": "vigour_samples"
+                  },
+                  "right": 3
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vigour_cell_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "vigour_drop_z"
+                  }
+                }
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "not": {
+                    "op": "ge",
+                    "left": {
+                      "source": "vars",
+                      "name": "vigour_samples"
+                    },
+                    "right": 3
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "vars",
+                    "name": "vigour_block_z"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "vigour_drop_z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_decline",
+      "on_miss": "n_open"
+    },
+    "r_decline": {
+      "label_en": "Below its own history",
+      "label_ar": "دون تاريخه",
+      "register": {
+        "code": "block_declining",
+        "severity": "warning"
+      },
+      "next": "n_open"
+    },
+    "n_open": {
+      "label_en": "Is more bare ground showing than this palm size should have?",
+      "label_ar": "هل الأرض العارية أكثر مما يناسب هذا الحجم؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "indices",
+            "index_code": "bsi",
+            "key": "mean"
+          },
+          "right": {
+            "source": "vars",
+            "name": "bsi_ceiling"
+          }
+        }
+      },
+      "on_match": "r_open",
+      "on_miss": "n_both"
+    },
+    "r_open": {
+      "label_en": "More bare ground",
+      "label_ar": "أرض عارية أكثر",
+      "register": {
+        "code": "cover_open",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_both": {
+      "label_en": "Is the canopy weak against both the limit and its history?",
+      "label_ar": "هل السعف ضعيف مقابل الحد والتاريخ معًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "vigour_low"
+              },
+              "right": true
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "findings",
+                "code": "block_declining"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "n_cause_water",
+      "on_miss": "n_stop"
+    },
+    "n_cause_water": {
+      "label_en": "Is leaf water also low?",
+      "label_ar": "هل ماء الأوراق منخفض أيضًا؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndmi",
+                "key": "mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "ndmi_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "cell_baseline_samples"
+                      },
+                      "right": 3
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "cell_z"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "cause_z"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "indices",
+                          "index_code": "ndmi",
+                          "key": "cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndmi",
+                        "key": "baseline_deviation"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "cause_z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_dry",
+      "on_miss": "n_cause_feed"
+    },
+    "r_dry": {
+      "label_en": "Leaf water low",
+      "label_ar": "ماء الأوراق منخفض",
+      "register": {
+        "code": "dry",
+        "severity": "warning"
+      },
+      "next": "n_cause_feed"
+    },
+    "n_cause_feed": {
+      "label_en": "Is red-edge (NDRE) also low?",
+      "label_ar": "هل الحافة الحمراء (NDRE) منخفضة أيضًا؟",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "le",
+              "left": {
+                "source": "indices",
+                "index_code": "ndre",
+                "key": "mean"
+              },
+              "right": {
+                "source": "vars",
+                "name": "ndre_floor"
+              }
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "op": "ge",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "cell_baseline_samples"
+                      },
+                      "right": 3
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "cell_z"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "cause_z"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "not": {
+                        "op": "ge",
+                        "left": {
+                          "source": "indices",
+                          "index_code": "ndre",
+                          "key": "cell_baseline_samples"
+                        },
+                        "right": 3
+                      }
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "indices",
+                        "index_code": "ndre",
+                        "key": "baseline_deviation"
+                      },
+                      "right": {
+                        "source": "params",
+                        "name": "cause_z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_feed",
+      "on_miss": "n_stop"
+    },
+    "r_feed": {
+      "label_en": "Leaf nitrogen low",
+      "label_ar": "نيتروجين الأوراق منخفض",
+      "register": {
+        "code": "nutrient_low",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "small_msavi_floor": {
+      "type": "number",
+      "default": 0.065,
+      "min": -1,
+      "max": 1,
+      "description": "MSAVI limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد MSAVI لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_savi_floor": {
+      "type": "number",
+      "default": 0.065,
+      "min": -1,
+      "max": 1,
+      "description": "SAVI limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد SAVI لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_ndvi_floor": {
+      "type": "number",
+      "default": 0.085,
+      "min": -1,
+      "max": 1,
+      "description": "NDVI limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDVI لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "small_bsi_ceiling": {
+      "type": "number",
+      "default": 0.235,
+      "min": -1,
+      "max": 1,
+      "description": "BSI limit for small palms. Measured: about the highest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد BSI لنخيل صغير. مقيس: نحو أعلى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_bsi_ceiling": {
+      "type": "number",
+      "default": 0.22,
+      "min": -1,
+      "max": 1,
+      "description": "BSI limit for medium palms. Measured: about the highest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد BSI لنخيل متوسط. مقيس: نحو أعلى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_bsi_ceiling": {
+      "type": "number",
+      "default": 0.225,
+      "min": -1,
+      "max": 1,
+      "description": "BSI limit for large palms. Measured: about the highest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد BSI لنخيل كبير. مقيس: نحو أعلى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "small_ndmi_floor": {
+      "type": "number",
+      "default": -0.155,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_ndmi_floor": {
+      "type": "number",
+      "default": -0.175,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_ndmi_floor": {
+      "type": "number",
+      "default": -0.14,
+      "min": -1,
+      "max": 1,
+      "description": "NDMI limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDMI لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "small_ndre_floor": {
+      "type": "number",
+      "default": 0.012,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for small palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل صغير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "medium_ndre_floor": {
+      "type": "number",
+      "default": 0.011,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for medium palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل متوسط. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "large_ndre_floor": {
+      "type": "number",
+      "default": 0.021,
+      "min": -1,
+      "max": 1,
+      "description": "NDRE limit for large palms. Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm.",
+      "description_ar": "حد NDRE لنخيل كبير. مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+    },
+    "vigour_drop_z": {
+      "type": "number",
+      "default": -1,
+      "min": -5,
+      "max": 0,
+      "description": "Standard deviations below the cell's own normal for this time of year. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية دون المعتاد للخلية في هذا الوقت من السنة. مقترح."
+    },
+    "cause_z": {
+      "type": "number",
+      "default": -1,
+      "min": -5,
+      "max": 0,
+      "description": "Standard deviations below the cell's own normal for this time of year. Proposed.",
+      "description_ar": "عدد الانحرافات المعيارية دون المعتاد للخلية في هذا الوقت من السنة. مقترح."
+    },
+    "hot_c": {
+      "type": "number",
+      "default": 40,
+      "min": 25,
+      "max": 55,
+      "description": "Forecast maximum at which new palms on sand need daily water, °C. Proposed.",
+      "description_ar": "العظمى المتوقعة التي يحتاج عندها النخيل الجديد على الرمل ريًا يوميًا، °م. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "young_01",
+      "codes": [
+        "palm_young_soil_dry"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "The soil has dried and pulled away from new plants. Water lightly and often so it stays moist, and keep water off the heart.",
+      "text_ar": "جفّت التربة وانفصلت عن النباتات الجديدة. اروِ ريًا خفيفًا متكررًا لتبقى رطبة، وأبعد الماء عن القلب."
+    },
+    {
+      "code": "young_02",
+      "codes": [
+        "establishment_gaps"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "New plants may be failing here. Count the dead ones and plan replanting.",
+      "text_ar": "قد تكون النباتات الجديدة فاشلة هنا. عُدّ الميت منها وخطّط لإعادة الزراعة."
+    },
+    {
+      "code": "young_03",
+      "codes": [
+        "young_irrigation_sandy"
+      ],
+      "status": "issue",
+      "action_type": "irrigate",
+      "text_en": "New palms on sandy soil face hot weather. Water every day in the first summer, and keep water off the heart.",
+      "text_ar": "نخيل جديد على تربة رملية يواجه طقسًا حارًا. اروِ يوميًا في الصيف الأول وأبعد الماء عن القلب."
+    },
+    {
+      "code": "young_04",
+      "codes": [
+        "establishment_gaps",
+        "palm_young_soil_dry"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "The soil has dried and pulled away from new plants. Water lightly and often so it stays moist, and keep water off the heart. New plants may be failing here. Count the dead ones and plan replanting.",
+      "text_ar": "جفّت التربة وانفصلت عن النباتات الجديدة. اروِ ريًا خفيفًا متكررًا لتبقى رطبة، وأبعد الماء عن القلب. قد تكون النباتات الجديدة فاشلة هنا. عُدّ الميت منها وخطّط لإعادة الزراعة."
+    },
+    {
+      "code": "young_05",
+      "codes": [
+        "palm_young_soil_dry",
+        "young_irrigation_sandy"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "The soil has dried and pulled away from new plants. Water lightly and often so it stays moist, and keep water off the heart. New palms on sandy soil face hot weather. Water every day in the first summer, and keep water off the heart.",
+      "text_ar": "جفّت التربة وانفصلت عن النباتات الجديدة. اروِ ريًا خفيفًا متكررًا لتبقى رطبة، وأبعد الماء عن القلب. نخيل جديد على تربة رملية يواجه طقسًا حارًا. اروِ يوميًا في الصيف الأول وأبعد الماء عن القلب."
+    },
+    {
+      "code": "young_06",
+      "codes": [
+        "establishment_gaps",
+        "young_irrigation_sandy"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "New plants may be failing here. Count the dead ones and plan replanting. New palms on sandy soil face hot weather. Water every day in the first summer, and keep water off the heart.",
+      "text_ar": "قد تكون النباتات الجديدة فاشلة هنا. عُدّ الميت منها وخطّط لإعادة الزراعة. نخيل جديد على تربة رملية يواجه طقسًا حارًا. اروِ يوميًا في الصيف الأول وأبعد الماء عن القلب."
+    },
+    {
+      "code": "young_07",
+      "codes": [
+        "establishment_gaps",
+        "palm_young_soil_dry",
+        "young_irrigation_sandy"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "The soil has dried and pulled away from new plants. Water lightly and often so it stays moist, and keep water off the heart. New plants may be failing here. Count the dead ones and plan replanting. New palms on sandy soil face hot weather. Water every day in the first summer, and keep water off the heart.",
+      "text_ar": "جفّت التربة وانفصلت عن النباتات الجديدة. اروِ ريًا خفيفًا متكررًا لتبقى رطبة، وأبعد الماء عن القلب. قد تكون النباتات الجديدة فاشلة هنا. عُدّ الميت منها وخطّط لإعادة الزراعة. نخيل جديد على تربة رملية يواجه طقسًا حارًا. اروِ يوميًا في الصيف الأول وأبعد الماء عن القلب."
+    },
+    {
+      "code": "canopy_missing_palms",
+      "codes": [
+        "block_declining",
+        "cover_open",
+        "vigour_low"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "The canopy is weak and more bare ground is showing. That points to missing or dead palms. Walk the rows and count the gaps. Check the crowns for red palm weevil on the same visit.",
+      "text_ar": "السعف ضعيف وظهرت أرض عارية أكثر. هذا يشير إلى نخيل مفقود أو ميت. امشِ بين الصفوف وعُدّ الفجوات. افحص القمم للسوسة الحمراء في الزيارة نفسها."
+    },
+    {
+      "code": "canopy_cause_water",
+      "codes": [
+        "block_declining",
+        "dry",
+        "vigour_low"
+      ],
+      "status": "alert",
+      "action_type": "irrigate",
+      "text_en": "The canopy is weak and leaf water is low. Water shortage is the likely cause. Irrigate and check the line.",
+      "text_ar": "السعف ضعيف وماء الأوراق منخفض. نقص المياه هو السبب المرجّح. اروِ وافحص الخط."
+    },
+    {
+      "code": "canopy_cause_feed",
+      "codes": [
+        "block_declining",
+        "nutrient_low",
+        "vigour_low"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "The canopy is weak and leaf nitrogen reads low. Hunger is the likely cause. Confirm with a leaf test, then feed with an input your certificate permits.",
+      "text_ar": "السعف ضعيف ونيتروجين الأوراق منخفض. نقص التغذية هو السبب المرجّح. أكّد بتحليل أوراق ثم سمّد بمدخل تسمح به شهادتك."
+    },
+    {
+      "code": "canopy_cause_both",
+      "codes": [
+        "block_declining",
+        "dry",
+        "nutrient_low",
+        "vigour_low"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "The canopy is weak, and both leaf water and leaf nitrogen are low. The images cannot separate the two. Check the water first, because dry palms cannot take up food. Check the crowns for red palm weevil on the same visit.",
+      "text_ar": "السعف ضعيف وماء الأوراق ونيتروجينها منخفضان. لا تستطيع الصور الفصل بينهما. افحص المياه أولًا لأن النخيل العطشان لا يمتص الغذاء. افحص القمم للسوسة الحمراء في الزيارة نفسها."
+    },
+    {
+      "code": "canopy_no_cause",
+      "codes": [
+        "block_declining",
+        "vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The canopy is weak and below its own history, with no clear cause in the images. Scout this spot. Check the crowns for red palm weevil on the same visit.",
+      "text_ar": "السعف ضعيف ودون تاريخه، ولا سبب واضح في الصور. افحص هذه البقعة. افحص القمم للسوسة الحمراء في الزيارة نفسها."
+    },
+    {
+      "code": "canopy_limit_only",
+      "codes": [
+        "vigour_low"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The canopy is thin for this palm size but normal for this spot. It may be a young or widely spaced area rather than a new problem. Check it once.",
+      "text_ar": "السعف خفيف بالنسبة إلى هذا الحجم لكنه معتاد لهذه البقعة. قد تكون منطقة صغيرة العمر أو متباعدة لا مشكلة جديدة. افحصها مرة."
+    },
+    {
+      "code": "canopy_weak_and_open",
+      "codes": [
+        "cover_open",
+        "vigour_low"
+      ],
+      "status": "alert",
+      "action_type": "scout",
+      "text_en": "The canopy is thin and more bare ground is showing than expected. Count the missing palms and plan replanting.",
+      "text_ar": "السعف خفيف والأرض العارية أكثر من المتوقع. عُدّ النخيل المفقود وخطّط لإعادة الزراعة."
+    },
+    {
+      "code": "canopy_declining_only",
+      "codes": [
+        "block_declining"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The canopy is weaker than normal here for this time of year, but still within its limit. Watch it, and scout if it falls again.",
+      "text_ar": "السعف أضعف من معتاده هنا في هذا الوقت من السنة لكنه ما زال ضمن حده. راقبه، وافحصه إن هبط مرة أخرى."
+    },
+    {
+      "code": "canopy_declining_open",
+      "codes": [
+        "block_declining",
+        "cover_open"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "The canopy is weaker than normal and more bare ground is showing. Check whether palms have been lost.",
+      "text_ar": "السعف أضعف من المعتاد وظهرت أرض عارية أكثر. تحقّق مما إذا كان نخيل قد فُقد."
+    },
+    {
+      "code": "canopy_open_only",
+      "codes": [
+        "cover_open"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "More bare ground is showing than expected while the canopy reads normal. Check for missing palms rather than sick ones.",
+      "text_ar": "الأرض العارية أكثر من المتوقع بينما السعف طبيعي. ابحث عن نخيل مفقود لا مريض."
+    },
+    {
+      "code": "canopy_size_missing",
+      "codes": [
+        "size_missing"
+      ],
+      "status": "na",
+      "action_type": "no_action",
+      "text_en": "No palm size is recorded for this block, so the canopy could not be checked. Set the tree size on the crop assignment.",
+      "text_ar": "لا يوجد حجم نخيل مسجّل لهذه القطعة، فلم يمكن فحص السعف. اضبط حجم الشجرة على تخصيص المحصول."
+    }
+  ]
+}

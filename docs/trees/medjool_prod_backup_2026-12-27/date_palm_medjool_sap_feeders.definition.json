@@ -1,0 +1,233 @@
+{
+  "code": "date_palm_medjool_sap_feeders",
+  "root": "n_spring",
+  "nodes": {
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "n_warm": {
+      "on_miss": "n_scale_seen",
+      "label_ar": "هل المتوسط اليومي فوق حد تطور الدوباس (نحو 13 °م)؟",
+      "label_en": "Is the daily mean above the Dubas development threshold (about 13 °C)?",
+      "on_match": "n_honeydew",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "field": "temp_mean_c",
+            "scope": "derived_today",
+            "source": "weather"
+          },
+          "right": {
+            "name": "dubas_base_c",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_chlor": {
+      "on_miss": "n_stop",
+      "label_ar": "هل توجد خلية خضرة الحافة الحمراء (NDRE) فيها أدنى كثيرًا من القطعة؟",
+      "label_en": "Is there a cell where red-edge greenness (NDRE) is well below the block?",
+      "on_match": "r_chlor",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "worst_z",
+            "source": "grid",
+            "index_code": "ndre"
+          },
+          "right": {
+            "name": "chlorosis_z",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_chlor": {
+      "next": "n_stop",
+      "label_ar": "بقعة خضرة حافة حمراء منخفضة",
+      "label_en": "Low red-edge greenness patch",
+      "register": {
+        "code": "chlorosis_patch",
+        "severity": "info"
+      }
+    },
+    "r_dubas": {
+      "next": "n_scale_seen",
+      "label_ar": "ندوة الدوباس ظاهرة",
+      "label_en": "Dubas bug honeydew seen",
+      "register": {
+        "code": "dubas_seen",
+        "severity": "warning"
+      }
+    },
+    "r_scale": {
+      "next": "n_chlor",
+      "label_ar": "القشرية البيضاء فوق حد التدخل",
+      "label_en": "White scale above action level",
+      "register": {
+        "code": "scale_high",
+        "severity": "warning"
+      }
+    },
+    "n_spring": {
+      "on_miss": "n_scale_seen",
+      "label_ar": "هل هو الربيع (مرحلة التلقيح، حين يفقس بيض الدوباس في فبراير–مارس)؟",
+      "label_en": "Is it spring (pollination stage, when Dubas eggs hatch in February–March)?",
+      "on_match": "n_warm",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "pollination"
+          ]
+        }
+      }
+    },
+    "n_honeydew": {
+      "on_miss": "r_dubas_watch",
+      "label_ar": "هل رأى المستكشف قطرات ندوة عسلية أو سعفًا مسودًّا؟",
+      "label_en": "Has a scout seen honeydew drops or sooty fronds?",
+      "on_match": "r_dubas",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_honeydew_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_scale_seen": {
+      "on_miss": "n_chlor",
+      "label_ar": "هل عدد القشرية البيضاء لكل وريقة عند حد التدخل أو أعلى؟",
+      "label_en": "Is the white-scale count per leaflet at or above the action level?",
+      "on_match": "r_scale",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "key": "value_numeric",
+            "code": "date_scale_per_leaflet",
+            "source": "signals"
+          },
+          "right": {
+            "name": "scale_high",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_dubas_watch": {
+      "next": "n_scale_seen",
+      "label_ar": "نافذة فقس الدوباس",
+      "label_en": "Dubas hatching window",
+      "register": {
+        "code": "dubas_window",
+        "severity": "info"
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — الدوباس والقشرية البيضاء",
+  "name_en": "Date palm Medjool — Dubas bug and white scale",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "dubas_seen",
+    "dubas_window",
+    "scale_high",
+    "chlorosis_patch"
+  ],
+  "parameters": {
+    "scale_high": {
+      "max": 2000.0,
+      "min": 0.0,
+      "type": "number",
+      "default": 10.0
+    },
+    "chlorosis_z": {
+      "max": 6.0,
+      "min": 0.0,
+      "type": "number",
+      "default": 2.0
+    },
+    "dubas_base_c": {
+      "max": 25.0,
+      "min": 5.0,
+      "type": "number",
+      "default": 13.0
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "dubas_seen"
+      ],
+      "status": "issue",
+      "text_ar": "الندوة العسلية تشير إلى الدوباس الذي لم يُسجَّل في مزارع الصحراء الغربية المشمولة. أكّد الحشرة وأبلغ جهة وقاية النبات إن تأكدت.",
+      "text_en": "Honeydew points to Dubas bug, which has not been reported from the Western Desert farms covered by the manual. Confirm the insect, and report it to the plant-protection authority if confirmed.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "chlorosis_patch",
+        "dubas_seen"
+      ],
+      "status": "alert",
+      "text_ar": "الندوة ظاهرة وبقعة حافة حمراء منخفضة في الصور. العفن الأسود يقلل البناء الضوئي؛ أكّد الدوباس وحدّد النخيل المصاب.",
+      "text_en": "Honeydew is seen and a low red-edge patch appears in the imagery. Sooty mould reduces photosynthesis; confirm Dubas and map the affected palms.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "scale_high"
+      ],
+      "status": "issue",
+      "text_ar": "القشرية البيضاء فوق حد التدخل. لها في مصر أربعة أجيال سنويًا بذُرى في أوائل سبتمبر وديسمبر ويناير ويونيو؛ وطفيلها Peteropetrix aegyptica مفيد فاختر معاملة لا تضره.",
+      "text_en": "White scale is above the action level. In Egypt it has four generations a year with peaks in early September, December, January and June; its parasitoid Peteropetrix aegyptica helps, so choose a treatment that spares it.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "chlorosis_patch",
+        "scale_high"
+      ],
+      "status": "alert",
+      "text_ar": "قشرية بيضاء شديدة وبقعة حافة حمراء منخفضة: الوريقات تصفرّ. عالج النخيل المصاب وقلّم السعف المسن شديد الإصابة.",
+      "text_en": "Heavy white scale and a low red-edge patch: leaflets are yellowing. Treat the affected palms and prune heavily infested old fronds.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "chlorosis_patch"
+      ],
+      "status": "issue",
+      "text_ar": "بقعة خضرة حافة حمراء منخفضة. افحص الوريقات للقشرية وندوة الدوباس ونقص العناصر والتخطيط الأصفر للوجام.",
+      "text_en": "A patch of low red-edge greenness. Check leaflets for scale, Dubas honeydew, nutrient deficiency and the yellow streaking of Al-Wijam.",
+      "action_type": "scout"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "حشرتان ماصتان تصفّران السعف: القشرية البيضاء (موجودة في مصر طوال العام) والدوباس (بند مراقبة للصحراء الغربية). المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+  "description_en": "Two sap-feeding insects that yellow the fronds: white scale (present in Egypt all year) and Dubas bug (a watch item for the Western Desert). Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة، وطقس المزرعة، وسجلات الاستكشاف لعدد الحشرات القشرية على الوريقة والندوة العسلية، وشبكة مؤشر النيتروجين.",
+  "readiness_note_en": "Needs the block's growth stage, the farm's weather, scout records of scale per leaflet and honeydew, and the NDRE grid."
+}

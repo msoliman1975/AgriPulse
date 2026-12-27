@@ -1,0 +1,197 @@
+{
+  "code": "date_palm_medjool_thermal_water",
+  "root": "n_smi",
+  "nodes": {
+    "n_et": {
+      "on_miss": "n_stop",
+      "label_ar": "هل الري غير مسجّل في الميزان المائي؟",
+      "label_en": "Is irrigation missing from the water-balance log?",
+      "on_match": "r_unlogged",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "field": "irrigation_logged",
+            "source": "water_balance"
+          },
+          "right": false
+        }
+      }
+    },
+    "n_smi": {
+      "on_miss": "n_lst_trend",
+      "label_ar": "هل مؤشر رطوبة التربة (SMI) دون 0.60؟",
+      "label_en": "Is the soil moisture index (SMI) below 0.60?",
+      "on_match": "r_smi",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "key": "mean",
+            "source": "indices",
+            "index_code": "smi"
+          },
+          "right": {
+            "name": "smi_floor",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_smi": {
+      "next": "n_lst_trend",
+      "label_ar": "التربة أجف من الحافة الرطبة (SMI منخفض)",
+      "label_en": "Soil drier than the wet edge (SMI low)",
+      "register": {
+        "code": "soil_dry_thermal",
+        "severity": "warning"
+      }
+    },
+    "n_heat": {
+      "on_miss": "n_et",
+      "label_ar": "هل يُتوقّع موجة حارة (عظمى ≥ 45 °م) خلال 72 ساعة؟",
+      "label_en": "Is a hot spell (maximum ≥ 45 °C) forecast for the next 72 hours?",
+      "on_match": "r_heat",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "air_temp_c_max",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "heat_c",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_heat": {
+      "next": "n_et",
+      "label_ar": "ارتفاع حرارة السطح وموجة حارة قادمة",
+      "label_en": "Surface warming with a hot spell ahead",
+      "register": {
+        "code": "heat_ahead",
+        "severity": "info"
+      }
+    },
+    "r_unlogged": {
+      "next": "n_stop",
+      "label_ar": "الري غير مسجّل — لا يُوثق بالميزان المائي",
+      "label_en": "Irrigation not logged — water balance cannot be trusted",
+      "register": {
+        "code": "irrigation_not_logged",
+        "severity": "info"
+      }
+    },
+    "n_lst_trend": {
+      "on_miss": "n_et",
+      "label_ar": "هل حرارة سطح الأرض في اتجاه صاعد؟",
+      "label_en": "Is land-surface temperature trending up?",
+      "on_match": "n_heat",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "trend_direction",
+            "source": "indices",
+            "index_code": "lst"
+          },
+          "right": "rising"
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — الحالة المائية الحرارية",
+  "name_en": "Date palm Medjool — thermal water status",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "soil_dry_thermal",
+    "heat_ahead",
+    "irrigation_not_logged"
+  ],
+  "parameters": {
+    "heat_c": {
+      "max": 55.0,
+      "min": 30.0,
+      "type": "number",
+      "default": 45.0
+    },
+    "smi_floor": {
+      "max": 1.0,
+      "min": 0.0,
+      "type": "number",
+      "default": 0.6
+    }
+  },
+  "combinations": [
+    {
+      "code": "r004",
+      "codes": [
+        "irrigation_not_logged",
+        "soil_dry_thermal"
+      ],
+      "status": "issue",
+      "text_ar": "التربة تبدو جافة والري غير مسجّل. سجّل الري ليؤكد الميزان المائي العجز أو ينفيه.",
+      "text_en": "The soil reads dry and irrigation has not been logged. Log the irrigation so the water balance can confirm or rule out a deficit.",
+      "action_type": "other"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "soil_dry_thermal"
+      ],
+      "status": "issue",
+      "text_ar": "التربة أجف من الحافة الرطبة. تأكد أن الرية القادمة تصل إلى القطعة كاملة.",
+      "text_en": "The soil is drier than the wet edge. Check that the next irrigation reaches this block in full.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r009",
+      "codes": [
+        "irrigation_not_logged"
+      ],
+      "status": "good",
+      "text_ar": "الري غير مسجّل لهذه القطعة، فلا يستطيع ميزانها المائي إظهار عجز حقيقي. سجّل كل رية في أجري بلس.",
+      "text_en": "Irrigation is not logged for this block, so its water balance cannot show a real deficit. Log each irrigation in AgriPulse.",
+      "action_type": "other"
+    },
+    {
+      "code": "r010",
+      "codes": [
+        "heat_ahead",
+        "soil_dry_thermal"
+      ],
+      "status": "alert",
+      "text_ar": "تربة جافة وموجة حارة قادمة. افحص التربة باليد، واروِ قبل الحر إذا كانت جافة.",
+      "text_en": "Dry soil and a hot spell coming. Check the soil by hand, and irrigate before the heat if it is dry.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r011",
+      "codes": [
+        "heat_ahead",
+        "irrigation_not_logged",
+        "soil_dry_thermal"
+      ],
+      "status": "alert",
+      "text_ar": "تربة جافة وموجة حارة قادمة. افحص التربة باليد، واروِ قبل الحر إذا كانت جافة، وسجّل الري.",
+      "text_en": "Dry soil and a hot spell coming. Check the soil by hand, irrigate before the heat if it is dry, and log the irrigation.",
+      "action_type": "irrigate"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "تقرأ مؤشر رطوبة التربة (SMI)، واتجاه حرارة سطح الأرض، وتوقعات الحر، وسجل الري. ولا تستخدم CWSI: فقد قرأ هذا المؤشر حده الأقصى في كل القطع تقريبًا، فلا يميز نخلة عطشى من نخلة مروية.",
+  "description_en": "Reads the soil moisture index (SMI), the land-surface temperature trend, the heat forecast and the irrigation log. It does not use CWSI: that index read at its ceiling on nearly every block, so it cannot tell a thirsty palm from a watered one.",
+  "readiness_note_ar": "تحتاج إلى صور الحرارة والرطوبة الفضائية، والميزان المائي للمزرعة، وطقسها.",
+  "readiness_note_en": "Needs thermal and moisture imagery (LST, SMI), the farm's water balance and its weather."
+}

@@ -1,0 +1,933 @@
+{
+  "code": "date_palm_medjool_pest_disease",
+  "name_en": "Date palm Medjool — pest and disease",
+  "name_ar": "نخيل المجدول — الآفات والأمراض",
+  "description_en": "Which pest or disease needs attention now? Each stage has its own threat: spathe rot and lesser date moth at pollination and fruit set, dust mite on green fruit. Risky weather or a missed treatment means check or prevent; a scout's sighting means treat. Frond pests are checked all year. Mango reads computed weather risk scores here; none exists for palm, so this tree reads the forecast and scout reports. Red palm weevil has its own tree.",
+  "description_ar": "أي آفة أو مرض يحتاج الانتباه الآن؟ لكل مرحلة خطرها: تعفن الطلع ودودة البلح الصغرى عند التلقيح والعقد، وحلم الغبار على الثمار الخضراء. الطقس الخطر أو المعاملة الفائتة يعنيان الفحص أو الوقاية، ومشاهدة المستكشف تعني العلاج. وتُفحص آفات السعف طوال العام. تقرأ شجرة المانجو درجات خطر محسوبة من الطقس ولا يوجد مثلها للنخيل، لذا تقرأ هذه الشجرة التوقعات وتقارير الاستكشاف. ولسوسة النخيل الحمراء شجرة خاصة.",
+  "readiness_note_en": "Needs the growth stage, the farm's weather, and weekly bunch scouting.",
+  "readiness_note_ar": "تحتاج مرحلة النمو وطقس المزرعة والفحص الأسبوعي للعذوق.",
+  "scope": "block",
+  "crop_path": "date_palm.medjool",
+  "country_codes": [
+    "EG"
+  ],
+  "root": "n_khamedj_seen",
+  "registers": [
+    "khamedj_seen",
+    "khamedj_wet_season",
+    "ldm_damage",
+    "ldm_bt_window",
+    "mite_webbing",
+    "mite_weather",
+    "scale_high",
+    "dubas_seen",
+    "graphiola_seen"
+  ],
+  "nodes": {
+    "n_khamedj_seen": {
+      "label_en": "Has a scout seen rotted spathes?",
+      "label_ar": "هل رأى المستكشف طلعًا متعفنًا؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pollination"
+              ]
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_spathe_rot_seen",
+                "key": "value_boolean"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_khamedj_seen",
+      "on_miss": "n_khamedj_wet_season"
+    },
+    "r_khamedj_seen": {
+      "label_en": "Rotted spathes seen (Khamedj)",
+      "label_ar": "طلع متعفن (خامج)",
+      "register": {
+        "code": "khamedj_seen",
+        "severity": "critical"
+      },
+      "next": "n_ldm_damage"
+    },
+    "n_khamedj_wet_season": {
+      "label_en": "Has it rained 10 mm in 30 days, or is rain forecast?",
+      "label_ar": "هل هطل 10 مم خلال 30 يومًا أو يُتوقع مطر؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pollination"
+              ]
+            },
+            {
+              "any_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "weather",
+                    "scope": "derived_today",
+                    "field": "precip_mm_30d"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "wet_30d_mm"
+                  }
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "weather",
+                    "scope": "forecast_72h",
+                    "field": "precipitation_mm_total"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "rain_ahead_mm"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_khamedj_wet_season",
+      "on_miss": "n_ldm_damage"
+    },
+    "r_khamedj_wet_season": {
+      "label_en": "Wet weather at spathe emergence",
+      "label_ar": "طقس رطب عند خروج الطلع",
+      "register": {
+        "code": "khamedj_wet_season",
+        "severity": "warning"
+      },
+      "next": "n_ldm_damage"
+    },
+    "n_ldm_damage": {
+      "label_en": "Has a scout seen hollow or dropped young fruit?",
+      "label_ar": "هل رأى المستكشف ثمارًا صغيرة مجوّفة أو متساقطة؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pollination",
+                "fruit_set"
+              ]
+            },
+            {
+              "op": "eq",
+              "left": {
+                "source": "signals",
+                "code": "date_hollow_fruit_seen",
+                "key": "value_boolean"
+              },
+              "right": true
+            }
+          ]
+        }
+      },
+      "on_match": "r_ldm_damage",
+      "on_miss": "n_ldm_bt_window"
+    },
+    "r_ldm_damage": {
+      "label_en": "Lesser date moth damage",
+      "label_ar": "ضرر دودة البلح الصغرى",
+      "register": {
+        "code": "ldm_damage",
+        "severity": "critical"
+      },
+      "next": "n_mite_webbing"
+    },
+    "n_ldm_bt_window": {
+      "label_en": "Is Bt not yet recorded this season?",
+      "label_ar": "هل لم يُسجّل Bt هذا الموسم؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "pollination",
+                "fruit_set"
+              ]
+            },
+            {
+              "not": {
+                "op": "eq",
+                "left": {
+                  "source": "signals",
+                  "code": "date_bt_applied",
+                  "key": "value_boolean"
+                },
+                "right": true
+              }
+            }
+          ]
+        }
+      },
+      "on_match": "r_ldm_bt_window",
+      "on_miss": "n_mite_webbing"
+    },
+    "r_ldm_bt_window": {
+      "label_en": "Bt due against lesser date moth",
+      "label_ar": "رش Bt مستحق ضد دودة البلح الصغرى",
+      "register": {
+        "code": "ldm_bt_window",
+        "severity": "warning"
+      },
+      "next": "n_mite_webbing"
+    },
+    "n_mite_webbing": {
+      "label_en": "Has a scout seen dust mite or webbing on bunches?",
+      "label_ar": "هل رأى المستكشف حلم الغبار أو نسيجه على العذوق؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "kimri",
+                "khalal"
+              ]
+            },
+            {
+              "any_of": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "source": "signals",
+                    "code": "date_mite_webbing_seen",
+                    "key": "value_boolean"
+                  },
+                  "right": true
+                },
+                {
+                  "all_of": [
+                    {
+                      "op": "eq",
+                      "left": {
+                        "source": "signals",
+                        "code": "date_dust_mite_found",
+                        "key": "value_boolean"
+                      },
+                      "right": true
+                    },
+                    {
+                      "op": "le",
+                      "left": {
+                        "source": "signals",
+                        "code": "date_dust_mite_found",
+                        "key": "days_since_latest"
+                      },
+                      "right": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_mite_webbing",
+      "on_miss": "n_mite_weather"
+    },
+    "r_mite_webbing": {
+      "label_en": "Dust mite on bunches",
+      "label_ar": "حلم الغبار على العذوق",
+      "register": {
+        "code": "mite_webbing",
+        "severity": "critical"
+      },
+      "next": "n_scale_high"
+    },
+    "n_mite_weather": {
+      "label_en": "Is a hot, dry spell forecast (40 °C, no rain)?",
+      "label_ar": "هل يُتوقع طقس حار جاف (40 °م بلا مطر)؟",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "in",
+              "left": {
+                "source": "block",
+                "field": "growth_stage"
+              },
+              "values": [
+                "kimri",
+                "khalal"
+              ]
+            },
+            {
+              "all_of": [
+                {
+                  "op": "ge",
+                  "left": {
+                    "source": "weather",
+                    "scope": "forecast_72h",
+                    "field": "air_temp_c_max"
+                  },
+                  "right": {
+                    "source": "params",
+                    "name": "hot_c"
+                  }
+                },
+                {
+                  "op": "le",
+                  "left": {
+                    "source": "weather",
+                    "scope": "forecast_72h",
+                    "field": "precipitation_mm_total"
+                  },
+                  "right": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_match": "r_mite_weather",
+      "on_miss": "n_scale_high"
+    },
+    "r_mite_weather": {
+      "label_en": "Dust mite weather",
+      "label_ar": "طقس مناسب لحلم الغبار",
+      "register": {
+        "code": "mite_weather",
+        "severity": "warning"
+      },
+      "next": "n_scale_high"
+    },
+    "n_scale_high": {
+      "label_en": "Is the white scale count at the action level?",
+      "label_ar": "هل عدد القشرية البيضاء عند حد التدخل؟",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "source": "signals",
+            "code": "date_scale_per_leaflet",
+            "key": "value_numeric"
+          },
+          "right": {
+            "source": "params",
+            "name": "scale_high"
+          }
+        }
+      },
+      "on_match": "r_scale_high",
+      "on_miss": "n_dubas_seen"
+    },
+    "r_scale_high": {
+      "label_en": "White scale high",
+      "label_ar": "القشرية البيضاء مرتفعة",
+      "register": {
+        "code": "scale_high",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_dubas_seen": {
+      "label_en": "Has a scout seen honeydew or sooty fronds?",
+      "label_ar": "هل رأى المستكشف ندوة عسلية أو سعفًا مسودًّا؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_honeydew_seen",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_dubas_seen",
+      "on_miss": "n_graphiola_seen"
+    },
+    "r_dubas_seen": {
+      "label_en": "Honeydew on fronds",
+      "label_ar": "ندوة عسلية على السعف",
+      "register": {
+        "code": "dubas_seen",
+        "severity": "warning"
+      },
+      "next": "n_stop"
+    },
+    "n_graphiola_seen": {
+      "label_en": "Has a scout seen black Graphiola spots on old fronds?",
+      "label_ar": "هل رأى المستكشف بقع الجرافيولا السوداء على السعف المسن؟",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "source": "signals",
+            "code": "date_graphiola_spots_seen",
+            "key": "value_boolean"
+          },
+          "right": true
+        }
+      },
+      "on_match": "r_graphiola_seen",
+      "on_miss": "n_stop"
+    },
+    "r_graphiola_seen": {
+      "label_en": "Graphiola on old fronds",
+      "label_ar": "جرافيولا على السعف المسن",
+      "register": {
+        "code": "graphiola_seen",
+        "severity": "info"
+      },
+      "next": "n_stop"
+    },
+    "n_stop": {
+      "label_en": "End of the walk",
+      "label_ar": "نهاية المسار",
+      "stop": true
+    }
+  },
+  "parameters": {
+    "wet_30d_mm": {
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "max": 200,
+      "description": "Rain over 30 days that counts as a wet spathe season, mm. Proposed.",
+      "description_ar": "مطر 30 يومًا الذي يُعد موسم طلع رطبًا، مم. مقترح."
+    },
+    "rain_ahead_mm": {
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 50,
+      "description": "Rain forecast in 72 hours that wets the spathes, mm. Proposed.",
+      "description_ar": "المطر المتوقع خلال 72 ساعة الذي يبلل الطلع، مم. مقترح."
+    },
+    "hot_c": {
+      "type": "number",
+      "default": 40,
+      "min": 25,
+      "max": 55,
+      "description": "Forecast maximum that favours dust mite, °C. Proposed.",
+      "description_ar": "العظمى المتوقعة التي تناسب حلم الغبار، °م. مقترح."
+    },
+    "scale_high": {
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "max": 1000,
+      "description": "White scale insects per leaflet at which to act. Proposed.",
+      "description_ar": "عدد حشرات القشرية البيضاء لكل وريقة الذي يستدعي التدخل. مقترح."
+    }
+  },
+  "combinations": [
+    {
+      "code": "pest_01",
+      "codes": [
+        "khamedj_seen"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك."
+    },
+    {
+      "code": "pest_02",
+      "codes": [
+        "khamedj_wet_season"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه."
+    },
+    {
+      "code": "pest_03",
+      "codes": [
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt."
+    },
+    {
+      "code": "pest_04",
+      "codes": [
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later.",
+      "text_ar": "قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين."
+    },
+    {
+      "code": "pest_05",
+      "codes": [
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Dust mite is on the bunches and can take 30 to 100% of the crop. Treat the affected bunches now: sulphur dust is the usual organic option, if your certificate permits it.",
+      "text_ar": "حلم الغبار على العذوق وقد يلتهم 30 إلى 100% من المحصول. عالج العذوق المصابة الآن: تعفير الكبريت هو الخيار العضوي المعتاد إن سمحت به شهادتك."
+    },
+    {
+      "code": "pest_06",
+      "codes": [
+        "mite_weather"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Hot, dry weather while the fruit is green favours dust mite. Check the bunches for webbing and dust this week.",
+      "text_ar": "الطقس الحار الجاف والثمار خضراء يناسب حلم الغبار. افحص العذوق هذا الأسبوع بحثًا عن النسيج والغبار."
+    },
+    {
+      "code": "pest_07",
+      "codes": [
+        "scale_high"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_08",
+      "codes": [
+        "dubas_seen"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_09",
+      "codes": [
+        "graphiola_seen"
+      ],
+      "status": "issue",
+      "action_type": "prune",
+      "text_en": "Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_10",
+      "codes": [
+        "khamedj_seen",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt."
+    },
+    {
+      "code": "pest_11",
+      "codes": [
+        "khamedj_seen",
+        "ldm_bt_window"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين."
+    },
+    {
+      "code": "pest_12",
+      "codes": [
+        "khamedj_seen",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_13",
+      "codes": [
+        "dubas_seen",
+        "khamedj_seen"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_14",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_seen"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_15",
+      "codes": [
+        "khamedj_wet_season",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Wet weather at spathe emergence brings spathe rot. Check spathes as they open.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه."
+    },
+    {
+      "code": "pest_16",
+      "codes": [
+        "khamedj_wet_season",
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين."
+    },
+    {
+      "code": "pest_17",
+      "codes": [
+        "khamedj_wet_season",
+        "scale_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_18",
+      "codes": [
+        "dubas_seen",
+        "khamedj_wet_season"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_19",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_wet_season"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_20",
+      "codes": [
+        "ldm_damage",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_21",
+      "codes": [
+        "dubas_seen",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_22",
+      "codes": [
+        "graphiola_seen",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_23",
+      "codes": [
+        "ldm_bt_window",
+        "scale_high"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_24",
+      "codes": [
+        "dubas_seen",
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_25",
+      "codes": [
+        "graphiola_seen",
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "treat",
+      "text_en": "Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_26",
+      "codes": [
+        "mite_webbing",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Dust mite is on the bunches and can take 30 to 100% of the crop. Treat the affected bunches now: sulphur dust is the usual organic option, if your certificate permits it. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "حلم الغبار على العذوق وقد يلتهم 30 إلى 100% من المحصول. عالج العذوق المصابة الآن: تعفير الكبريت هو الخيار العضوي المعتاد إن سمحت به شهادتك. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_27",
+      "codes": [
+        "dubas_seen",
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Dust mite is on the bunches and can take 30 to 100% of the crop. Treat the affected bunches now: sulphur dust is the usual organic option, if your certificate permits it. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "حلم الغبار على العذوق وقد يلتهم 30 إلى 100% من المحصول. عالج العذوق المصابة الآن: تعفير الكبريت هو الخيار العضوي المعتاد إن سمحت به شهادتك. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_28",
+      "codes": [
+        "graphiola_seen",
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Dust mite is on the bunches and can take 30 to 100% of the crop. Treat the affected bunches now: sulphur dust is the usual organic option, if your certificate permits it. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "حلم الغبار على العذوق وقد يلتهم 30 إلى 100% من المحصول. عالج العذوق المصابة الآن: تعفير الكبريت هو الخيار العضوي المعتاد إن سمحت به شهادتك. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_29",
+      "codes": [
+        "mite_weather",
+        "scale_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Hot, dry weather while the fruit is green favours dust mite. Check the bunches for webbing and dust this week. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "الطقس الحار الجاف والثمار خضراء يناسب حلم الغبار. افحص العذوق هذا الأسبوع بحثًا عن النسيج والغبار. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_30",
+      "codes": [
+        "dubas_seen",
+        "mite_weather"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Hot, dry weather while the fruit is green favours dust mite. Check the bunches for webbing and dust this week. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الطقس الحار الجاف والثمار خضراء يناسب حلم الغبار. افحص العذوق هذا الأسبوع بحثًا عن النسيج والغبار. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_31",
+      "codes": [
+        "graphiola_seen",
+        "mite_weather"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Hot, dry weather while the fruit is green favours dust mite. Check the bunches for webbing and dust this week. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الطقس الحار الجاف والثمار خضراء يناسب حلم الغبار. افحص العذوق هذا الأسبوع بحثًا عن النسيج والغبار. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_32",
+      "codes": [
+        "khamedj_seen",
+        "ldm_damage",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_33",
+      "codes": [
+        "dubas_seen",
+        "khamedj_seen",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_34",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_seen",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_35",
+      "codes": [
+        "khamedj_seen",
+        "ldm_bt_window",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_36",
+      "codes": [
+        "dubas_seen",
+        "khamedj_seen",
+        "ldm_bt_window"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_37",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_seen",
+        "ldm_bt_window"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Rotted spathes were seen. Cut them out and burn them, do not use pollen from those palms, and treat with an option your certificate permits. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "شوهد طلع متعفن. اقطعه واحرقه ولا تستخدم لقاح هذا النخيل وعالج بخيار تسمح به شهادتك. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_38",
+      "codes": [
+        "khamedj_wet_season",
+        "ldm_damage",
+        "scale_high"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Wet weather at spathe emergence brings spathe rot. Check spathes as they open. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_39",
+      "codes": [
+        "dubas_seen",
+        "khamedj_wet_season",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_40",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_wet_season",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "action_type": "treat",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat the affected bunches with Bt. Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt. الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    },
+    {
+      "code": "pest_41",
+      "codes": [
+        "khamedj_wet_season",
+        "ldm_bt_window",
+        "scale_high"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. White scale is at the action level. Prune the worst old fronds and choose a treatment that spares its natural enemies.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. القشرية البيضاء عند حد التدخل. قلّم أشد السعف المسن إصابة واختر معاملة لا تضر أعداءها الطبيعية."
+    },
+    {
+      "code": "pest_42",
+      "codes": [
+        "dubas_seen",
+        "khamedj_wet_season",
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Honeydew on the fronds points to Dubas bug. Confirm the insect, and report it to plant protection if it is confirmed.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الندوة العسلية على السعف تشير إلى الدوباس. أكّد الحشرة وأبلغ وقاية النبات إن تأكدت."
+    },
+    {
+      "code": "pest_43",
+      "codes": [
+        "graphiola_seen",
+        "khamedj_wet_season",
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "action_type": "scout",
+      "text_en": "Wet weather at spathe emergence brings spathe rot. Check spathes as they open. Lesser date moth can take more than half the young fruit. Apply Bt at pollination and again two weeks later. Graphiola is on the old fronds. Prune the worst ones, but not on palms that also lack potassium.",
+      "text_ar": "الطقس الرطب عند خروج الطلع يجلب تعفن الطلع. افحص الطلع عند تفتحه. قد تلتهم دودة البلح الصغرى أكثر من نصف الثمار الصغيرة. طبّق Bt عند التلقيح ثم بعد أسبوعين. الجرافيولا على السعف المسن. قلّم الأشد إصابة، لكن ليس على النخيل الذي ينقصه البوتاسيوم أيضًا."
+    }
+  ]
+}

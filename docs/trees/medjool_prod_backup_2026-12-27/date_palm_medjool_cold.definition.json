@@ -1,0 +1,193 @@
+{
+  "code": "date_palm_medjool_cold",
+  "root": "n_crown",
+  "nodes": {
+    "n_leaf": {
+      "on_miss": "n_ahead",
+      "label_ar": "هل انخفضت الصغرى أمس إلى −6 °م أو أقل؟",
+      "label_en": "Did yesterday's minimum fall to −6 °C or below?",
+      "on_match": "r_leaf",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "field": "temp_min_c",
+            "scope": "derived_yesterday",
+            "source": "weather"
+          },
+          "right": {
+            "name": "leaf_damage_c",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_leaf": {
+      "next": "n_ahead",
+      "label_ar": "أطراف الوريقات اصفرّت غالبًا من البرد",
+      "label_en": "Leaflet tips likely yellowed by cold",
+      "register": {
+        "code": "cold_leaf_damage",
+        "severity": "warning"
+      }
+    },
+    "n_ahead": {
+      "on_miss": "n_stop",
+      "label_ar": "هل يُتوقع أن تقترب الصغرى من −5 °م خلال 72 ساعة؟",
+      "label_en": "Is a minimum near −5 °C forecast in the next 72 hours?",
+      "on_match": "r_ahead",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "field": "air_temp_c_min",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "cold_irrigate_c",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_crown": {
+      "on_miss": "n_leaf",
+      "label_ar": "هل انخفضت الصغرى أمس إلى −12 °م أو أقل؟",
+      "label_en": "Did yesterday's minimum fall to −12 °C or below?",
+      "on_match": "r_crown",
+      "condition": {
+        "tree": {
+          "op": "le",
+          "left": {
+            "field": "temp_min_c",
+            "scope": "derived_yesterday",
+            "source": "weather"
+          },
+          "right": {
+            "name": "crown_damage_c",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_ahead": {
+      "next": "n_stop",
+      "label_ar": "اروِ قبل البرد",
+      "label_en": "Irrigate ahead of the cold",
+      "register": {
+        "code": "cold_irrigate_ahead",
+        "severity": "warning"
+      }
+    },
+    "r_crown": {
+      "next": "n_ahead",
+      "label_ar": "السعف الخارجي جف غالبًا من البرد",
+      "label_en": "Outer crown likely dried by cold",
+      "register": {
+        "code": "cold_crown_damage",
+        "severity": "critical"
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — ضرر البرد",
+  "name_en": "Date palm Medjool — cold injury",
+  "registers": [
+    "cold_crown_damage",
+    "cold_leaf_damage",
+    "cold_irrigate_ahead"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {
+    "leaf_damage_c": {
+      "max": 0,
+      "min": -20,
+      "type": "number",
+      "default": -6,
+      "description": "Minimum at which leaflet tips yellow and dry (manual 10.4 #6)"
+    },
+    "crown_damage_c": {
+      "max": 0,
+      "min": -20,
+      "type": "number",
+      "default": -12,
+      "description": "Minimum at which the outer crown dries (manual 10.4 #6)"
+    },
+    "cold_irrigate_c": {
+      "max": 5,
+      "min": -15,
+      "type": "number",
+      "default": -5,
+      "description": "Forecast minimum at which to irrigate ahead of cold (manual 10.4 #6)"
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "cold_irrigate_ahead"
+      ],
+      "status": "issue",
+      "text_ar": "يُتوقع أن تقترب الصغرى من −5 °م خلال 72 ساعة. المجدول حساس للبرد والمزرعة المروية حديثًا تختزن حرارة، لذا اروِ القطعة قبل وصول البرد.",
+      "text_en": "A minimum near −5 °C is forecast in the next 72 hours. Medjool is cold-susceptible and a plantation that has just been irrigated stores heat: irrigate the block before the cold arrives.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "cold_leaf_damage"
+      ],
+      "status": "issue",
+      "text_ar": "انخفضت الصغرى أمس إلى −6 °م أو أقل. عند −6 °م تصفرّ أطراف وريقات المجدول وتجف. افحص النخيل بحثًا عن ضرر البرد.",
+      "text_en": "Yesterday's minimum fell to −6 °C or below. At −6 °C Medjool leaflet tips yellow and dry. Inspect the palms for cold damage.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "cold_crown_damage"
+      ],
+      "status": "alert",
+      "text_ar": "انخفضت الصغرى أمس إلى −12 °م أو أقل. عند −12 °م يجف السعف الخارجي للمجدول. افحص كل النخيل بحثًا عن ضرر البرد.",
+      "text_en": "Yesterday's minimum fell to −12 °C or below. At −12 °C the outer crown of Medjool dries. Inspect every palm for cold damage.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "cold_irrigate_ahead",
+        "cold_leaf_damage"
+      ],
+      "status": "alert",
+      "text_ar": "انخفضت الصغرى أمس إلى −6 °م أو أقل. عند −6 °م تصفرّ أطراف وريقات المجدول وتجف. افحص النخيل بحثًا عن ضرر البرد. والمزيد من البرد قادم. المجدول حساس للبرد والمزرعة المروية حديثًا تختزن حرارة، لذا اروِ القطعة قبل وصول البرد.",
+      "text_en": "Yesterday's minimum fell to −6 °C or below. At −6 °C Medjool leaflet tips yellow and dry. Inspect the palms for cold damage. More cold is coming. Medjool is cold-susceptible and a plantation that has just been irrigated stores heat: irrigate the block before the cold arrives.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "cold_crown_damage",
+        "cold_irrigate_ahead"
+      ],
+      "status": "alert",
+      "text_ar": "انخفضت الصغرى أمس إلى −12 °م أو أقل. عند −12 °م يجف السعف الخارجي للمجدول. افحص كل النخيل بحثًا عن ضرر البرد. والمزيد من البرد قادم. المجدول حساس للبرد والمزرعة المروية حديثًا تختزن حرارة، لذا اروِ القطعة قبل وصول البرد.",
+      "text_en": "Yesterday's minimum fell to −12 °C or below. At −12 °C the outer crown of Medjool dries. Inspect every palm for cold damage. More cold is coming. Medjool is cold-susceptible and a plantation that has just been irrigated stores heat: irrigate the block before the cold arrives.",
+      "action_type": "irrigate"
+    }
+  ],
+  "soil_textures": [
+    "sandy"
+  ],
+  "description_ar": "شجرة جديدة مؤلفة من الدليل 10.4 #6 (الفاو، عالية): المجدول حساس للبرد؛ تصفرّ أطراف الوريقات وتجف عند −6 °م ويجف السعف الخارجي عند −12 °م، والمزرعة المروية حديثًا تختزن حرارة، لذا يُروى عند اقتراب الحرارة من −5 °م. طقس فقط دون صور. شجرة جديدة غير موجودة في وثيقة الأشجار: أُعدّت من دليل المجدول العضوي، الإصدار 1.7، القسم 10.4 رقم 6 (الفاو، ثقة عالية).",
+  "description_en": "New tree, authored from manual section 10.4 #6 (FAO, High): Medjool is cold-susceptible; leaflet tips yellow and dry at −6 °C, the outer crown dries at −12 °C, and a freshly irrigated plantation stores heat, so irrigate when temperatures approach −5 °C. Weather only; no imagery needed. New tree, not in the trees document: authored from the Organic Medjool Manual, Edition 1.7, section 10.4 #6 (FAO, high confidence).",
+  "readiness_note_ar": "تحتاج إلى اشتراك الطقس للمزرعة فقط، ولا يلزم ضبط شيء في القطعة.",
+  "readiness_note_en": "Needs the farm's weather subscription. Nothing else is set on the block."
+}

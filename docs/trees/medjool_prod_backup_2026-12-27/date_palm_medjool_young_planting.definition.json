@@ -1,0 +1,244 @@
+{
+  "code": "date_palm_medjool_young_planting",
+  "root": "n_small",
+  "nodes": {
+    "n_bsi": {
+      "on_miss": "n_sandy",
+      "label_ar": "هل التربة العارية (BSI) فوق نطاق الشتلات؟",
+      "label_en": "Is bare ground (BSI) above the seedling band?",
+      "on_match": "n_msavi",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "key": "mean",
+            "source": "indices",
+            "index_code": "bsi"
+          },
+          "right": {
+            "name": "small_bsi_ceiling",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_rpw": {
+      "on_miss": "n_stop",
+      "label_ar": "هل مر أكثر من شهر منذ فحص قواعد النخيل الصغير للسوسة؟",
+      "label_en": "Has it been more than a month since young palms were inspected for RPW at the base?",
+      "on_match": "r_rpw",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "key": "days_since_latest",
+            "code": "date_rpw_inspection_done",
+            "source": "signals"
+          },
+          "right": {
+            "name": "inspect_days",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_rpw": {
+      "next": "n_stop",
+      "label_ar": "النخيل الصغير: فحص القاعدة للسوسة مستحق",
+      "label_en": "Young palms: RPW base inspection due",
+      "register": {
+        "code": "young_rpw_check_due",
+        "severity": "warning"
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_gaps": {
+      "next": "n_sandy",
+      "label_ar": "فجوات في التأسيس — فسائل فاشلة محتملة",
+      "label_en": "Establishment gaps — failed offshoots likely",
+      "register": {
+        "code": "establishment_gaps",
+        "severity": "warning"
+      }
+    },
+    "n_msavi": {
+      "on_miss": "n_sandy",
+      "label_ar": "هل MSAVI أيضًا دون نطاق الشتلات؟",
+      "label_en": "Is MSAVI also below the seedling band?",
+      "on_match": "r_gaps",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "key": "mean",
+            "source": "indices",
+            "index_code": "msavi"
+          },
+          "right": {
+            "name": "small_msavi_floor",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_sandy": {
+      "on_miss": "n_rpw",
+      "label_ar": "هل التربة رملية أو رملية طميية؟",
+      "label_en": "Is the soil sandy or sandy loam?",
+      "on_match": "n_summer",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "soil_texture",
+            "source": "block"
+          },
+          "values": [
+            "sandy",
+            "sandy_loam"
+          ]
+        }
+      }
+    },
+    "n_small": {
+      "on_miss": "n_stop",
+      "label_ar": "هل هذه قطعة شتلات؟",
+      "label_en": "Is this a seedling block?",
+      "on_match": "n_bsi",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "key": "value",
+            "code": "palm_phase",
+            "source": "crop_attribute"
+          },
+          "values": [
+            "new_planting"
+          ]
+        }
+      }
+    },
+    "r_sandy": {
+      "next": "n_rpw",
+      "label_ar": "نخيل صغير على رمل في طقس حار — ري يومي",
+      "label_en": "Young palms on sand in hot weather — daily irrigation",
+      "register": {
+        "code": "young_irrigation_sandy",
+        "severity": "info"
+      }
+    },
+    "n_summer": {
+      "on_miss": "n_rpw",
+      "label_ar": "هل يُتوقّع طقس حار؟",
+      "label_en": "Is hot weather forecast?",
+      "on_match": "r_sandy",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "air_temp_c_max",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "hot_c",
+            "source": "params"
+          }
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — الزراعات الجديدة",
+  "name_en": "Date palm Medjool — new plantings",
+  "registers": [
+    "establishment_gaps",
+    "young_irrigation_sandy",
+    "young_rpw_check_due"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {
+    "hot_c": {
+      "max": 55,
+      "min": 25,
+      "type": "number",
+      "default": 40
+    },
+    "inspect_days": {
+      "max": 120,
+      "min": 7,
+      "type": "number",
+      "default": 30
+    },
+    "small_bsi_ceiling": {
+      "max": 3,
+      "min": -2,
+      "type": "number",
+      "default": 0.3,
+      "description": "BSI ceiling for a small Medjool palm: a reading above it is outside the band. Medjool index workbook v2.0 (3 m PlanetScope), inferential band, Low confidence.",
+      "description_ar": "الحد الأعلى لمؤشر BSI لنخيل المجدول الصغير: القراءة فوقه خارج النطاق. دليل مؤشرات المجدول الإصدار 2.0 (صور 3 م)، نطاق استدلالي منخفض الثقة."
+    },
+    "small_msavi_floor": {
+      "max": 3,
+      "min": -2,
+      "type": "number",
+      "default": 0.05,
+      "description": "MSAVI floor for a small Medjool palm: a reading below it is outside the band. Medjool index workbook v2.0 (3 m PlanetScope), inferential band, Low confidence.",
+      "description_ar": "الحد الأدنى لمؤشر MSAVI لنخيل المجدول الصغير: القراءة دونه خارج النطاق. دليل مؤشرات المجدول الإصدار 2.0 (صور 3 م)، نطاق استدلالي منخفض الثقة."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "establishment_gaps"
+      ],
+      "status": "issue",
+      "text_ar": "التربة العارية عالية والخضرة منخفضة لقطعة شتلات. عُدّ الفسائل أو النباتات الفاشلة واستبدلها.",
+      "text_en": "Bare ground is high and greenness low for a seedling block. Count failed offshoots or plantlets and replace them.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "young_irrigation_sandy"
+      ],
+      "status": "issue",
+      "text_ar": "نخيل صغير على تربة رملية جدًا في طقس حار. اروِ يوميًا في الصيف الأول وأبعد الماء عن القلب.",
+      "text_en": "Young palms on very sandy soil in hot weather. Irrigate daily in the first summer and keep water off the heart.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "establishment_gaps",
+        "young_irrigation_sandy"
+      ],
+      "status": "alert",
+      "text_ar": "الشتلات تفشل على رمل حار. تأكّد أن كل نبات يصله الماء يوميًا ثم استبدل الميت.",
+      "text_en": "Seedlings are failing on hot sand. Check that every plant gets water daily, then replace the dead ones.",
+      "action_type": "irrigate"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "young_rpw_check_due"
+      ],
+      "status": "issue",
+      "text_ar": "النخيل الصغير الهدف الرئيسي للسوسة، وفي النخيل الأصغر من خمس سنوات تظهر الأعراض ضمن متر من الأرض. افحص القواعد هذا الأسبوع.",
+      "text_en": "Young palms are the weevil's main target and on palms under five years symptoms appear within 1 m of the ground. Inspect the bases this week.",
+      "action_type": "scout"
+    }
+  ],
+  "description_ar": "الرعاية من الزراعة حتى أول إثمار: فجوات التأسيس، وري الصيف الأول على الرمل، وفحص السوسة الشهري عند قاعدة النخلة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير. يستخدم فحص فجوات التأسيس (التربة العارية فوق نطاق الشتلات ومؤشر الحيوية دونه) نطاقات الشتلات من دليل مؤشرات المجدول الإصدار 2.0 (تقديرات منخفضة الثقة، ومعاملات قابلة للتعديل).",
+  "description_en": "Care from planting to first fruiting: establishment gaps, first-summer irrigation on sand and monthly weevil checks at the palm base. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large. The establishment-gaps check (BSI above and MSAVI below the seedling band) uses the seedling bands of the Medjool index workbook v2.0 (Low-confidence estimates, tree parameters).",
+  "readiness_note_ar": "تحتاج إلى طور النخلة في محصول القطعة وقوام التربة، وطقس المزرعة، وصور مؤشري الغطاء والتربة العارية، وسجلات الاستكشاف لفحص السوسة.",
+  "readiness_note_en": "Needs the palm phase on the block's crop and its soil texture, the farm's weather, MSAVI and BSI imagery, and scout records of weevil inspections."
+}

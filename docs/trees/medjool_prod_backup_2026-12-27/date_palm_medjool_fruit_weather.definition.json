@@ -1,0 +1,198 @@
+{
+  "code": "date_palm_medjool_fruit_weather",
+  "root": "n_poll",
+  "nodes": {
+    "n_poll": {
+      "on_miss": "n_ripe",
+      "label_ar": "هل القطعة في التلقيح؟",
+      "label_en": "Is the block at pollination?",
+      "on_match": "n_poll_rain",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "pollination"
+          ]
+        }
+      }
+    },
+    "n_ripe": {
+      "on_miss": "n_stop",
+      "label_ar": "هل الثمار في الخلال أو الرطب أو التمر؟",
+      "label_en": "Is the fruit at Khalal, Rutab or Tamar?",
+      "on_match": "n_ripe_rain",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "khalal",
+            "rutab",
+            "tamar"
+          ]
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "n_bagged": {
+      "on_miss": "r_unbagged",
+      "label_ar": "هل العذوق مكيّسة؟",
+      "label_en": "Are the bunches bagged?",
+      "on_match": "n_stop",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_bunches_bagged",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_unbagged": {
+      "next": "n_stop",
+      "label_ar": "العذوق غير مكيّسة",
+      "label_en": "Bunches not bagged",
+      "register": {
+        "code": "bunches_unbagged",
+        "severity": "info"
+      }
+    },
+    "n_poll_rain": {
+      "on_miss": "n_stop",
+      "label_ar": "هل يُتوقّع مطر خلال 24 ساعة؟",
+      "label_en": "Is rain forecast in the next 24 hours?",
+      "on_match": "r_poll_rain",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "precipitation_mm_total",
+            "scope": "forecast_24h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "poll_rain_mm",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_ripe_rain": {
+      "on_miss": "n_stop",
+      "label_ar": "هل يُتوقّع مطر خلال 72 ساعة؟",
+      "label_en": "Is rain forecast in the next 72 hours?",
+      "on_match": "r_ripe_rain",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "precipitation_mm_total",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "ripe_rain_mm",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_poll_rain": {
+      "next": "n_stop",
+      "label_ar": "مطر خلال 24 ساعة من التلقيح",
+      "label_en": "Rain within 24 hours of pollination",
+      "register": {
+        "code": "pollination_rain",
+        "severity": "warning"
+      }
+    },
+    "r_ripe_rain": {
+      "next": "n_bagged",
+      "label_ar": "مطر متوقع على الثمار الناضجة",
+      "label_en": "Rain forecast on ripening fruit",
+      "register": {
+        "code": "ripening_rain",
+        "severity": "warning"
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — المطر عند التلقيح والنضج",
+  "name_en": "Date palm Medjool — rain at pollination and ripening",
+  "registers": [
+    "pollination_rain",
+    "ripening_rain",
+    "bunches_unbagged"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {
+    "poll_rain_mm": {
+      "max": 100,
+      "min": 0,
+      "type": "number",
+      "default": 2
+    },
+    "ripe_rain_mm": {
+      "max": 200,
+      "min": 0,
+      "type": "number",
+      "default": 5
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "pollination_rain"
+      ],
+      "status": "issue",
+      "text_ar": "يُتوقّع مطر خلال 24 ساعة. المطر بعد التلقيح يغسل اللقاح؛ أجّل التلقيح أو كرّره بعد المطر.",
+      "text_en": "Rain is forecast within 24 hours. Rain soon after pollination washes pollen off; delay pollination or repeat it after the rain.",
+      "action_type": "other"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "ripening_rain"
+      ],
+      "status": "issue",
+      "text_ar": "يُتوقّع مطر على الثمار الناضجة. المطر في الرطب/التمر يسبب التخمّر والتساقط؛ اجنِ الناضج قبل وصوله.",
+      "text_en": "Rain is forecast on ripening fruit. Rain at Rutab/Tamar causes souring and fruit fall; pick ripe fruit before it arrives.",
+      "action_type": "harvest_window"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "bunches_unbagged",
+        "ripening_rain"
+      ],
+      "status": "alert",
+      "text_ar": "مطر قادم والعذوق غير مكيّسة. كيّس العذوق المتبقية واجنِ الناضج قبل المطر.",
+      "text_en": "Rain is coming and the bunches are not bagged. Bag remaining bunches and pick ripe fruit ahead of the rain.",
+      "action_type": "harvest_window"
+    }
+  ],
+  "soil_textures": [
+    "sandy"
+  ],
+  "description_ar": "المطر نادر في الصحراء الغربية لكنه مكلف في لحظتين: بعد التلقيح مباشرة وعلى الثمار الناضجة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+  "description_en": "Rain is rare in the Western Desert but costly at two moments: just after pollination and on ripening fruit. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة، وطقس المزرعة، وسجل استكشاف يبيّن تكييس السباطات.",
+  "readiness_note_en": "Needs the block's growth stage, the farm's weather, and a scout record of whether the bunches are bagged."
+}
