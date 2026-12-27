@@ -1,7 +1,7 @@
 # Medjool trees rebuilt on the mango pattern (drafts)
 
 Eight trees that replace the 15 archived `date_palm_medjool_*` trees. Nothing
-here is in production or published. Built by `scripts/build_medjool_v3_trees.py`;
+here is published: migration 0121 loads them as drafts. Built by `scripts/build_medjool_v3_trees.py`;
 edit the script, not the JSON.
 
 | Tree | Mango twin | Asks | Looks at |
@@ -41,11 +41,11 @@ edit the script, not the JSON.
   alert. The limits came from this same data, so this shows they are quiet, not
   that they catch real problems. History, weather and scouting were not part of
   the replay.
-- `findings.json` holds four new findings that must exist before the trees load.
+- `findings.json` holds four new findings. Migration 0121 loads them with the trees.
 
 ## Going live
 
-1. Load the four findings and eight drafts.
+1. Deploy migration 0121, which loads the eight drafts.
 2. Review and dry-run in the designer; the owner publishes.
 3. At the same time, uncheck Medjool on `mango_water`, `mango_canopy_and_stand`
    and `mango_nutrition`. The trees stay, for mango.

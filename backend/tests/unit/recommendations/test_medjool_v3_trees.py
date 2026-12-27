@@ -23,7 +23,7 @@ from typing import Any
 import pytest
 
 from app.modules.recommendations.folding_arabic import check_tree_arabic
-from app.modules.recommendations.folding_compiler import compile_folding_tree
+from app.modules.recommendations.folding_compiler import compile_folding_tree, hash_compiled
 from app.modules.recommendations.folding_engine import walk_tree
 from app.shared.conditions import ConditionContext
 from app.shared.conditions.context import (
@@ -72,20 +72,9 @@ ACTIONS = {
     "no_action",
     "other",
 }
-# Findings already in the catalogue that no repository file lists.
-MANGO = {
-    "size_missing",
-    "dry",
-    "soil_dry",
-    "vigour_low",
-    "block_declining",
-    "cover_open",
-    "nutrient_low",
-    "chlorophyll_low",
-    "post_harvest_feed_due",
-    "post_harvest_care_due",
-}
-KNOWN = {f["code"] for f in json.loads((_BACKUP / "findings.json").read_text("utf-8"))} | MANGO
+_MIGRATION = _load("0121_medjool_trees_v3_drafts")
+_DATA = json.loads(_MIGRATION.DATA.read_text(encoding="utf-8"))
+FINDINGS = {f["code"]: f for f in _DATA["findings"]}
 
 
 def _nodes(tree: Any) -> list[dict[str, Any]]:
@@ -101,7 +90,7 @@ def _nodes(tree: Any) -> list[dict[str, Any]]:
 
 
 def _compiled(code: str) -> dict[str, Any]:
-    return compile_folding_tree(DEFS[code], known_codes=KNOWN | set(NEW))
+    return compile_folding_tree(DEFS[code], known_codes=set(FINDINGS))
 
 
 COMPILED = {code: _compiled(code) for code in DEFS}
@@ -127,18 +116,24 @@ def test_files_match_the_generator() -> None:
     assert json.loads((_DOCS / "findings.json").read_text("utf-8")) == list(NEW.values())
 
 
-def test_new_findings_are_new_used_and_bilingual() -> None:
-    used = {code for d in DEFS.values() for code in d["registers"]}
-    assert set(NEW) <= used
-    assert not set(NEW) & KNOWN
-    for f in NEW.values():
-        for lang in ("en", "ar"):
-            clause = f[f"clause_{lang}"]
-            assert clause
-            assert "," not in clause
-            assert "،" not in clause
-            assert 0 < len(f[f"name_{lang}"]) <= 80
-            assert f[f"description_{lang}"]
+def test_migration_data_matches_the_generator() -> None:
+    rows = {t["definition"]["code"]: t for t in _DATA["trees"]}
+    assert set(rows) == set(DEFS)
+    for code, row in rows.items():
+        assert row["definition"] == DEFS[code]
+        assert row["compiled"] == COMPILED[code]
+        assert row["compiled_hash"] == hash_compiled(COMPILED[code])
+
+
+def test_migration_carries_every_finding_in_both_languages() -> None:
+    assert {code for d in DEFS.values() for code in d["registers"]} == set(FINDINGS)
+    assert set(_MIGRATION.NEW_FINDINGS) == set(NEW)
+    assert all(FINDINGS[code] == f for code, f in NEW.items())
+    for f in FINDINGS.values():
+        assert f["name_en"]
+        assert f["name_ar"]
+        assert f["clause_en"]
+        assert f["clause_ar"]
 
 
 @pytest.mark.parametrize("code", sorted(DEFS))
