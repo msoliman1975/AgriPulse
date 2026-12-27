@@ -1,0 +1,256 @@
+{
+  "code": "date_palm_medjool_operations",
+  "root": "n_0",
+  "nodes": {
+    "n_0": {
+      "on_miss": "n_1",
+      "label_ar": "هل القطعة في مرحلة الشتاء / ما قبل التزهير؟",
+      "label_en": "Is the block in dormancy?",
+      "on_match": "r_0",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "dormancy"
+          ]
+        }
+      }
+    },
+    "n_1": {
+      "on_miss": "n_2",
+      "label_ar": "هل القطعة في مرحلة الشتاء / ما قبل التزهير؟",
+      "label_en": "Is the block in dormancy?",
+      "on_match": "r_1",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "dormancy"
+          ]
+        }
+      }
+    },
+    "n_2": {
+      "on_miss": "n_3",
+      "label_ar": "هل القطعة في مرحلة خروج الطلع والتلقيح؟",
+      "label_en": "Is the block in pollination?",
+      "on_match": "r_2",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "pollination"
+          ]
+        }
+      }
+    },
+    "n_3": {
+      "on_miss": "n_4",
+      "label_ar": "هل القطعة في مرحلة نهاية التلقيح / الحبابوك؟",
+      "label_en": "Is the block in fruit_set?",
+      "on_match": "r_3",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "fruit_set"
+          ]
+        }
+      }
+    },
+    "n_4": {
+      "on_miss": "n_5",
+      "label_ar": "هل القطعة في مرحلة الكمري (نمو الثمار)؟",
+      "label_en": "Is the block in kimri?",
+      "on_match": "r_4",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "kimri"
+          ]
+        }
+      }
+    },
+    "n_5": {
+      "on_miss": "n_6",
+      "label_ar": "هل القطعة في مرحلة الكمري (نمو الثمار)، الخلال (تغيّر اللون)، الرطب (النضج)، التمر (اكتمال النضج)؟",
+      "label_en": "Is the block in kimri, khalal, rutab, tamar?",
+      "on_match": "r_5",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "kimri",
+            "khalal",
+            "rutab",
+            "tamar"
+          ]
+        }
+      }
+    },
+    "n_6": {
+      "on_miss": "n_7",
+      "label_ar": "هل القطعة في مرحلة الخلال (تغيّر اللون)؟",
+      "label_en": "Is the block in khalal?",
+      "on_match": "r_6",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "khalal"
+          ]
+        }
+      }
+    },
+    "n_7": {
+      "on_miss": "n_stop",
+      "label_ar": "هل القطعة في مرحلة الرطب (النضج)، التمر (اكتمال النضج)؟",
+      "label_en": "Is the block in rutab, tamar?",
+      "on_match": "r_7",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "rutab",
+            "tamar"
+          ]
+        }
+      }
+    },
+    "r_0": {
+      "next": "n_1",
+      "label_ar": "ري الشتاء: خفّض ولا تقطع — نحو مرة أسبوعيًا.",
+      "label_en": "Winter irrigation: reduce, do not stop — about once a week.",
+      "register": {
+        "code": "regime_winter",
+        "severity": "info"
+      }
+    },
+    "r_1": {
+      "next": "n_2",
+      "label_ar": "نظّف قواعد السعف وآباط الأوراق والمخلفات؛ قلّم وافصل الفسائل الآن وعالج كل جرح.",
+      "label_en": "Clean frond bases, leaf axils and debris; prune and remove offshoots now and treat every cut.",
+      "register": {
+        "code": "sanitation_due",
+        "severity": "info"
+      }
+    },
+    "r_2": {
+      "next": "n_3",
+      "label_ar": "افحص النخيل المؤنث يوميًا؛ لقّح خلال 2–4 أيام من تفتح الطلعة وكرّر بعد 3–4 أيام.",
+      "label_en": "Inspect female palms daily; pollinate within 2–4 days of spathe opening and repeat 3–4 days later.",
+      "register": {
+        "code": "pollination_due",
+        "severity": "warning"
+      }
+    },
+    "r_3": {
+      "next": "n_4",
+      "label_ar": "خفّ كل عذق يدويًا بعد 3–4 أسابيع من تلقيحه: نحو 30 شمراخًا و10 ثمار للشمراخ.",
+      "label_en": "Hand-thin each bunch 3–4 weeks after pollination: about 30 strands per bunch, 10 fruits per strand.",
+      "register": {
+        "code": "thinning_due",
+        "severity": "warning"
+      }
+    },
+    "r_4": {
+      "next": "n_5",
+      "label_ar": "دلِّ واربط كل عذق عند اكتمال استطالة عرجونه وهو ما زال مرنًا.",
+      "label_en": "Bend and tie each bunch once its stalk is fully extended but still flexible.",
+      "register": {
+        "code": "bending_due",
+        "severity": "info"
+      }
+    },
+    "r_5": {
+      "next": "n_6",
+      "label_ar": "ري الصيف والثمار: نحو مرتين أسبوعيًا مع رطوبة تربة ثابتة لتجنّب تشقق الثمار.",
+      "label_en": "Summer and fruit irrigation: about twice a week, with steady soil moisture to avoid fruit cracking.",
+      "register": {
+        "code": "regime_summer",
+        "severity": "info"
+      }
+    },
+    "r_6": {
+      "next": "n_7",
+      "label_ar": "كيّس العذوق في بداية الخلال بأكياس مفتوحة تُترك حتى الحصاد.",
+      "label_en": "Bag bunches at the start of Khalal with open-ended bags, left on until harvest.",
+      "register": {
+        "code": "bagging_due",
+        "severity": "warning"
+      }
+    },
+    "r_7": {
+      "next": "n_stop",
+      "label_ar": "اجنِ الثمار الطرية الناضجة فرديًا على 2–3 دفعات يفصل بينها أسبوع إلى أسبوعين.",
+      "label_en": "Pick soft ripe fruit individually in 2–3 passes, 1–2 weeks apart.",
+      "register": {
+        "code": "harvest_due",
+        "severity": "warning"
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — تقويم العمليات الموسمية",
+  "name_en": "Date palm Medjool — seasonal operations calendar",
+  "registers": [
+    "regime_winter",
+    "sanitation_due",
+    "pollination_due",
+    "thinning_due",
+    "bending_due",
+    "regime_summer",
+    "bagging_due",
+    "harvest_due"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {},
+  "combinations": [],
+  "soil_textures": [
+    "sandy"
+  ],
+  "description_ar": "تذكيرات حسب المرحلة لعمليات الدليل الروتينية: نظام الري، والنظافة والتقليم الشتوي، والتلقيح، والخف، والتدلية، والتكييس، والحصاد. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+  "description_en": "Stage-keyed reminders for the manual's routine operations: irrigation regime, winter sanitation and pruning, pollination, thinning, bending, bagging and harvest. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+  "readiness_note_ar": "تحتاج فقط إلى مرحلة النمو للقطعة، وتضبطها مهمة تقويم الزراعة اليومية. تبقى صامتة حتى تعمل تلك المهمة.",
+  "readiness_note_en": "Needs only the block's growth stage, which the daily planting-calendar job sets. It stays silent until that job has run."
+}

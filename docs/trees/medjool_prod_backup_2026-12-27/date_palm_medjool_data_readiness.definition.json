@@ -1,0 +1,248 @@
+{
+  "code": "date_palm_medjool_data_readiness",
+  "root": "n_has_size",
+  "nodes": {
+    "n_sal": {
+      "on_miss": "r_no_sal",
+      "label_ar": "هل فئة ملوحة التربة مسجّلة؟",
+      "label_en": "Is the soil salinity class recorded?",
+      "on_match": "n_stop",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "salinity_class",
+            "source": "block"
+          },
+          "values": [
+            "non_saline",
+            "slightly_saline",
+            "moderately_saline",
+            "strongly_saline",
+            "very_strongly_saline"
+          ]
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "n_large": {
+      "on_miss": "n_small",
+      "label_ar": "مسجّلة كبيرة؟",
+      "label_en": "Recorded as large?",
+      "on_match": "n_large_ndvi",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "key": "value",
+            "code": "palm_phase",
+            "source": "crop_attribute"
+          },
+          "values": [
+            "bearing"
+          ]
+        }
+      }
+    },
+    "n_small": {
+      "on_miss": "n_sal",
+      "label_ar": "مسجّلة صغيرة؟",
+      "label_en": "Recorded as small?",
+      "on_match": "n_small_ndvi",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "key": "value",
+            "code": "palm_phase",
+            "source": "crop_attribute"
+          },
+          "values": [
+            "new_planting"
+          ]
+        }
+      }
+    },
+    "r_no_sal": {
+      "next": "n_stop",
+      "label_ar": "فئة ملوحة التربة غير مسجّلة",
+      "label_en": "Soil salinity class not recorded",
+      "register": {
+        "code": "salinity_missing",
+        "severity": "info"
+      }
+    },
+    "r_missing": {
+      "next": "n_sal",
+      "label_ar": "حجم النخيل غير مسجّل",
+      "label_en": "Palm size not recorded",
+      "register": {
+        "code": "palm_size_missing",
+        "severity": "warning"
+      }
+    },
+    "n_has_size": {
+      "on_miss": "r_missing",
+      "label_ar": "هل حجم النخيل مسجّل؟",
+      "label_en": "Is palm size recorded?",
+      "on_match": "n_large",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "key": "value",
+            "code": "palm_phase",
+            "source": "crop_attribute"
+          },
+          "values": [
+            "new_planting",
+            "juvenile",
+            "onset_of_fruiting",
+            "bearing"
+          ]
+        }
+      }
+    },
+    "r_mismatch": {
+      "next": "n_sal",
+      "label_ar": "الحجم المسجّل لا يطابق NDVI",
+      "label_en": "Recorded size disagrees with NDVI",
+      "register": {
+        "code": "palm_size_mismatch",
+        "severity": "info"
+      }
+    },
+    "n_large_ndvi": {
+      "on_miss": "n_sal",
+      "label_ar": "هل NDVI دون نطاق المتوسطة حتى؟",
+      "label_en": "Does NDVI read below even the medium band?",
+      "on_match": "r_mismatch",
+      "condition": {
+        "tree": {
+          "op": "lt",
+          "left": {
+            "key": "mean",
+            "source": "indices",
+            "index_code": "ndvi"
+          },
+          "right": {
+            "name": "medium_ndvi_floor",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_small_ndvi": {
+      "on_miss": "n_sal",
+      "label_ar": "هل NDVI عند نطاق الكبيرة؟",
+      "label_en": "Does NDVI read at the large band?",
+      "on_match": "r_mismatch",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "key": "mean",
+            "source": "indices",
+            "index_code": "ndvi"
+          },
+          "right": {
+            "name": "large_ndvi_floor",
+            "source": "params"
+          }
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — جاهزية البيانات",
+  "name_en": "Date palm Medjool — data readiness",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "palm_size_missing",
+    "palm_size_mismatch",
+    "salinity_missing"
+  ],
+  "parameters": {
+    "large_ndvi_floor": {
+      "max": 3.0,
+      "min": -2.0,
+      "type": "number",
+      "default": 0.5,
+      "description": "NDVI floor for a large Medjool palm: a reading below it is outside the band. Medjool index workbook v2.0 (3 m PlanetScope), inferential band, Low confidence.",
+      "description_ar": "الحد الأدنى لمؤشر NDVI لنخيل المجدول الكبير: القراءة دونه خارج النطاق. دليل مؤشرات المجدول الإصدار 2.0 (صور 3 م)، نطاق استدلالي منخفض الثقة."
+    },
+    "medium_ndvi_floor": {
+      "max": 3.0,
+      "min": -2.0,
+      "type": "number",
+      "default": 0.3,
+      "description": "NDVI floor for a medium Medjool palm: a reading below it is outside the band. Medjool index workbook v2.0 (3 m PlanetScope), inferential band, Low confidence.",
+      "description_ar": "الحد الأدنى لمؤشر NDVI لنخيل المجدول المتوسط: القراءة دونه خارج النطاق. دليل مؤشرات المجدول الإصدار 2.0 (صور 3 م)، نطاق استدلالي منخفض الثقة."
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "palm_size_missing"
+      ],
+      "status": "issue",
+      "text_ar": "سجّل فئة حجم النخيل على محصول القطعة؛ تستخدمها شجرة السعف لقياس قطع الشتلات بـ MSAVI، وتحتاجها شجرة الزراعات الجديدة.",
+      "text_en": "Record the palm size class on the block's crop; the canopy tree uses it to judge seedling blocks on MSAVI, and the young-planting tree needs it.",
+      "action_type": "other"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "salinity_missing",
+        "palm_size_missing"
+      ],
+      "status": "issue",
+      "text_ar": "سجّل حجم النخيل وفئة ملوحة التربة (ECe معملي) لهذه القطعة.",
+      "text_en": "Record palm size and a laboratory soil salinity (ECe) class for this block.",
+      "action_type": "other"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "salinity_missing"
+      ],
+      "status": "issue",
+      "text_ar": "سجّل فئة ملوحة التربة من تحليل ECe معملي؛ يفقد النخيل محصوله فوق 4 ديسي سيمنز/م.",
+      "text_en": "Record the soil salinity class from a laboratory ECe test; date palm loses yield above 4 dS/m.",
+      "action_type": "other"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "palm_size_mismatch"
+      ],
+      "status": "issue",
+      "text_ar": "الحجم المسجّل لا يطابق ما تقرؤه الصور. راجع السجل؛ فالنخلة الكبيرة التي تُقرأ صغيرة قد تكون مريضة.",
+      "text_en": "The recorded size disagrees with what the imagery reads. Check the record; a large palm reading as small may also be a sick palm.",
+      "action_type": "other"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "salinity_missing",
+        "palm_size_mismatch"
+      ],
+      "status": "issue",
+      "text_ar": "راجع سجل الحجم وأضف فئة ملوحة التربة لهذه القطعة.",
+      "text_en": "Check the size record and add a soil salinity class for this block.",
+      "action_type": "other"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "يفحص سجلي القطعة اللذين تعتمد عليهما أشجار الصحة: حجم النخيل وفئة ملوحة التربة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. يُقرأ حجم النخيل من طور النخلة في القطعة: زراعة جديدة = صغير، يافع وبداية الإثمار = متوسط، مثمر = كبير. يقارن فحص عدم تطابق الحجم الحجم المسجّل بنطاقات مؤشر الغطاء من دليل مؤشرات المجدول الإصدار 2.0 (تقديرات منخفضة الثقة، ومعاملات قابلة للتعديل).",
+  "description_en": "Checks the two block records the health trees depend on: palm size and soil salinity class. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Palm size is read from the block's palm phase: new planting = small, juvenile and onset of fruiting = medium, bearing = large. The size-mismatch check compares the recorded size against the NDVI bands of the Medjool index workbook v2.0 (Low-confidence estimates, tree parameters).",
+  "readiness_note_ar": "تفحص القطعة نفسها: فئة الملوحة، وطور النخلة في محصولها، ووصول صور مؤشر الغطاء. هي الشجرة التي تخبرك بما ينقص الأشجار الأخرى.",
+  "readiness_note_en": "Checks the block itself: its salinity class, the palm phase on its crop, and whether NDVI imagery has arrived. It is the tree that tells you what the others lack."
+}

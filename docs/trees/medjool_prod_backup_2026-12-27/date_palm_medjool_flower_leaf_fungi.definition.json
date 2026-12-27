@@ -1,0 +1,333 @@
+{
+  "code": "date_palm_medjool_flower_leaf_fungi",
+  "root": "n_poll",
+  "nodes": {
+    "n_rot": {
+      "on_miss": "n_graph",
+      "label_ar": "هل رأى المستكشف طلعًا متعفنًا؟",
+      "label_en": "Has a scout seen rotted spathes?",
+      "on_match": "r_rot",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_spathe_rot_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_rot": {
+      "next": "n_graph",
+      "label_ar": "طلع متعفن",
+      "label_en": "Rotted spathes seen",
+      "register": {
+        "code": "khamedj_seen",
+        "severity": "critical"
+      }
+    },
+    "n_poll": {
+      "on_miss": "n_graph",
+      "label_ar": "هل القطعة عند خروج الطلع / التلقيح؟",
+      "label_en": "Is the block at spathe emergence / pollination?",
+      "on_match": "n_rain",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "pollination"
+          ]
+        }
+      }
+    },
+    "n_rain": {
+      "on_miss": "n_rain_fc",
+      "label_ar": "هل هطل 10 مم أو أكثر خلال 30 يومًا (أمطار فبراير–مارس تحرّك الخامج)؟",
+      "label_en": "Has it rained 10 mm or more in the last 30 days (February–March rain drives Khamedj)?",
+      "on_match": "r_rain",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "precip_mm_30d",
+            "scope": "derived_today",
+            "source": "weather"
+          },
+          "right": {
+            "name": "khamedj_rain_30d",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "n_soil": {
+      "on_miss": "n_rot",
+      "label_ar": "هل التربة ثقيلة أو ملحية (حيث يشتد الخامج)؟",
+      "label_en": "Is the soil heavy or saline (where Khamedj is most severe)?",
+      "on_match": "r_soil",
+      "condition": {
+        "tree": {
+          "any_of": [
+            {
+              "op": "in",
+              "left": {
+                "field": "soil_texture",
+                "source": "block"
+              },
+              "values": [
+                "clay",
+                "clay_loam",
+                "silty_clay"
+              ]
+            },
+            {
+              "op": "in",
+              "left": {
+                "field": "salinity_class",
+                "source": "block"
+              },
+              "values": [
+                "moderately_saline",
+                "strongly_saline",
+                "very_strongly_saline"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_rain": {
+      "next": "n_soil",
+      "label_ar": "أواخر شتاء / ربيع ممطر عند خروج الطلع",
+      "label_en": "Wet late winter / spring at spathe emergence",
+      "register": {
+        "code": "khamedj_wet_season",
+        "severity": "warning"
+      }
+    },
+    "r_soil": {
+      "ui": {
+        "x": 152,
+        "y": 1032
+      },
+      "next": "n_rot",
+      "label_ar": "تربة ثقيلة أو ملحية — خطر خامج أعلى",
+      "label_en": "Heavy or saline soil — higher Khamedj risk",
+      "register": {
+        "code": "khamedj_soil_risk",
+        "severity": "info"
+      }
+    },
+    "n_graph": {
+      "on_miss": "n_stop",
+      "label_ar": "هل تُرى بثرات الجرافيولا السوداء على أقدم السعف؟",
+      "label_en": "Are black Graphiola sori seen on the oldest fronds?",
+      "on_match": "r_graph",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_graphiola_spots_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_graph": {
+      "next": "n_graph_wet",
+      "label_ar": "جرافيولا على السعف المسن",
+      "label_en": "Graphiola on old fronds",
+      "register": {
+        "code": "graphiola_seen",
+        "severity": "info"
+      }
+    },
+    "n_rain_fc": {
+      "on_miss": "n_rot",
+      "label_ar": "هل يُتوقّع مطر خلال 72 ساعة؟",
+      "label_en": "Is rain forecast in the next 72 hours?",
+      "on_match": "r_rain_fc",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "precipitation_mm_total",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "khamedj_rain_fc",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_rain_fc": {
+      "next": "n_soil",
+      "label_ar": "مطر متوقع عند خروج الطلع",
+      "label_en": "Rain forecast at spathe emergence",
+      "register": {
+        "code": "khamedj_rain_ahead",
+        "severity": "info"
+      }
+    },
+    "n_graph_wet": {
+      "on_miss": "n_stop",
+      "label_ar": "هل فترة مبللة محتملة (الابتلال الطويل ينشر الجرافيولا)؟",
+      "label_en": "Is a wet spell likely (long leaf wetness lets Graphiola spread)?",
+      "on_match": "r_graph_wet",
+      "condition": {
+        "tree": {
+          "op": "ge",
+          "left": {
+            "field": "precipitation_probability_pct_max",
+            "scope": "forecast_72h",
+            "source": "weather"
+          },
+          "right": {
+            "name": "graph_rain_prob",
+            "source": "params"
+          }
+        }
+      }
+    },
+    "r_graph_wet": {
+      "next": "n_stop",
+      "label_ar": "فترة مبللة قادمة والجرافيولا موجودة",
+      "label_en": "Wet spell ahead with Graphiola present",
+      "register": {
+        "code": "graphiola_spread_risk",
+        "severity": "warning"
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — تعفن النورات (الخامج) والجرافيولا",
+  "name_en": "Date palm Medjool — inflorescence rot (Khamedj) and Graphiola",
+  "registers": [
+    "khamedj_wet_season",
+    "khamedj_rain_ahead",
+    "khamedj_soil_risk",
+    "khamedj_seen",
+    "graphiola_seen",
+    "graphiola_spread_risk"
+  ],
+  "crop_paths": [
+    "date_palm.medjool"
+  ],
+  "parameters": {
+    "graph_rain_prob": {
+      "max": 100,
+      "min": 0,
+      "type": "number",
+      "default": 60
+    },
+    "khamedj_rain_fc": {
+      "max": 100,
+      "min": 0,
+      "type": "number",
+      "default": 2
+    },
+    "khamedj_rain_30d": {
+      "max": 200,
+      "min": 0,
+      "type": "number",
+      "default": 10
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "khamedj_soil_risk",
+        "khamedj_wet_season"
+      ],
+      "status": "alert",
+      "text_ar": "أواخر شتاء ممطر على تربة ثقيلة أو ملحية هو الوسط الرئيسي للخامج. كثّف فحص الطلع الخارج وأزل المتعفن واحرقه.",
+      "text_en": "A wet late winter on heavy or saline soil is the main Khamedj setting. Inspect emerging spathes more often and remove and burn any rotted ones.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "khamedj_wet_season"
+      ],
+      "status": "issue",
+      "text_ar": "أواخر الشتاء ممطرة عند خروج الطلع. افحص الطلع عند خروجه لتعفن النورات.",
+      "text_en": "Late winter has been wet at spathe emergence. Inspect spathes as they emerge for inflorescence rot.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "khamedj_seen"
+      ],
+      "status": "alert",
+      "text_ar": "طلع متعفن موجود. أزله واحرقه ولا تستخدم لقاح النخيل المصاب، وعالج بخيار مسموح عضويًا.",
+      "text_en": "Rotted spathes are present. Remove and burn them, do not use pollen from affected palms, and treat with an option permitted under your organic certificate.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "khamedj_rain_ahead",
+        "khamedj_seen"
+      ],
+      "status": "alert",
+      "text_ar": "طلع متعفن موجود ومطر قادم. أزل المصاب قبل المطر واحمِ الطلع الخارج.",
+      "text_en": "Rotted spathes are present and rain is coming. Remove infected spathes before the rain and protect emerging ones.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "khamedj_rain_ahead"
+      ],
+      "status": "issue",
+      "text_ar": "يُتوقّع مطر عند خروج الطلع. افحص الطلع المتفتح بعد المطر.",
+      "text_en": "Rain is forecast at spathe emergence. Check opening spathes after the rain.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "graphiola_seen"
+      ],
+      "status": "issue",
+      "text_ar": "الجرافيولا على أقدم السعف. قلّم السعف المسن شديد الإصابة، لكن ليس على النخيل الذي يُظهر نقص البوتاسيوم أيضًا.",
+      "text_en": "Graphiola is on the oldest fronds. Prune heavily infected old fronds, but not on palms that also show potassium deficiency.",
+      "action_type": "prune"
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "graphiola_seen",
+        "graphiola_spread_risk"
+      ],
+      "status": "issue",
+      "text_ar": "الجرافيولا على أقدم السعف وفترة مبللة محتملة تساعد على انتشارها. قلّم السعف المسن شديد الإصابة قبل المطر، لكن ليس على النخيل الذي يُظهر نقص البوتاسيوم أيضًا.",
+      "text_en": "Graphiola is on the oldest fronds and a wet spell is likely, which lets it spread. Prune heavily infected old fronds before the rain, but not on palms that also show potassium deficiency.",
+      "action_type": "prune"
+    }
+  ],
+  "soil_textures": [
+    "sandy"
+  ],
+  "description_ar": "الخامج يعفّن الطلع ويتلف العذق؛ ويعتمد أساسًا على أمطار فبراير–مارس ويشتد في التربة الثقيلة الملحية سيئة الصرف. والجرافيولا تحتاج 10–12 ساعة ابتلال، فهي نادرة في الصحراء الغربية الجافة. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. اختيار حيث ذكرت الصفحة الفحص دون طريقته، وافق عليه المالك: التربة الثقيلة أو المالحة هي طينية أو طينية لومية أو طينية سلتية، أو قطعة متوسطة أو شديدة الملوحة.",
+  "description_en": "Khamedj rots spathes and destroys the bunch; it depends mainly on February–March rain and is worst on heavy, saline, poorly drained soils. Graphiola needs 10–12 hours of leaf wetness, so it is rare in the dry Western Desert. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Choice made where the page named a check but not its test, approved by the owner: heavy or saline soil is clay, clay loam or silty clay, or a moderately or strongly saline block.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو وفئة الملوحة وقوام التربة في القطعة، وطقس المزرعة، وسجلات الاستكشاف لعفن الطلع وتبقع الأوراق.",
+  "readiness_note_en": "Needs the block's growth stage, salinity class and soil texture, the farm's weather, and scout records of spathe rot and leaf spots."
+}

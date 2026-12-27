@@ -1,0 +1,206 @@
+{
+  "code": "date_palm_medjool_moths",
+  "root": "n_poll",
+  "nodes": {
+    "r_bt": {
+      "next": "n_hollow",
+      "label_ar": "نافذة Bt: عند التلقيح وبعده بأسبوعين",
+      "label_en": "Bt window: at pollination and two weeks later",
+      "register": {
+        "code": "ldm_bt_window",
+        "severity": "warning"
+      }
+    },
+    "n_poll": {
+      "on_miss": "n_hollow",
+      "label_ar": "هل القطعة في التلقيح أو العقد؟",
+      "label_en": "Is the block at pollination or fruit set?",
+      "on_match": "n_bt_done",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "pollination",
+            "fruit_set"
+          ]
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "n_store": {
+      "on_miss": "n_stop",
+      "label_ar": "هل توجد تمور في المخزن؟",
+      "label_en": "Are dates in storage?",
+      "on_match": "r_store",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_dates_in_storage",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "r_store": {
+      "next": "n_stop",
+      "label_ar": "تمور مخزّنة — راقب فراشات المخازن",
+      "label_en": "Stored dates — watch for Ephestia moths",
+      "register": {
+        "code": "store_moth_watch",
+        "severity": "info"
+      }
+    },
+    "n_hollow": {
+      "on_miss": "n_winter",
+      "label_ar": "هل رأى المستكشف ثمارًا صغيرة متساقطة أو مجوّفة؟",
+      "label_en": "Has a scout seen dropped or hollow young fruit?",
+      "on_match": "r_hollow",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_hollow_fruit_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_winter": {
+      "on_miss": "n_store",
+      "label_ar": "هل هو الشتاء (السكون)؟",
+      "label_en": "Is it winter (dormancy)?",
+      "on_match": "r_winter",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "dormancy"
+          ]
+        }
+      }
+    },
+    "r_hollow": {
+      "next": "n_winter",
+      "label_ar": "ضرر دودة البلح الصغرى على الثمار الصغيرة",
+      "label_en": "Lesser date moth damage on young fruit",
+      "register": {
+        "code": "ldm_damage",
+        "severity": "critical"
+      }
+    },
+    "r_winter": {
+      "next": "n_store",
+      "label_ar": "أزل اليرقات الشتوية من قواعد السعف",
+      "label_en": "Remove overwintering larvae from frond bases",
+      "register": {
+        "code": "ldm_overwinter_cleanup",
+        "severity": "info"
+      }
+    },
+    "n_bt_done": {
+      "on_miss": "r_bt",
+      "label_ar": "هل طُبّق Bt عند التلقيح؟",
+      "label_en": "Has Bt been applied at pollination?",
+      "on_match": "n_hollow",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_bt_applied",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — دودة البلح الصغرى وفراشات المخازن",
+  "name_en": "Date palm Medjool — lesser date moth and stored-date moths",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "ldm_bt_window",
+    "ldm_damage",
+    "ldm_overwinter_cleanup",
+    "store_moth_watch"
+  ],
+  "parameters": {},
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "ldm_bt_window"
+      ],
+      "status": "issue",
+      "text_ar": "يرقات دودة البلح الصغرى تتغذى على الأزهار والثمار الصغيرة (قد تتجاوز الخسائر 50%). طبّق Bt (مسموح عضويًا) عند التلقيح ثم بعد أسبوعين.",
+      "text_en": "Lesser date moth larvae feed on flowers and young fruit (losses can exceed 50%). Apply Bt (permitted in organic production) at pollination and again two weeks later.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "ldm_bt_window",
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "text_ar": "ثمار صغيرة مجوّفة ظاهرة ولم يُطبّق Bt. طبّقه الآن وكرّر بعد أسبوعين.",
+      "text_en": "Hollow young fruit are already seen and Bt has not been applied. Apply Bt now and repeat after two weeks.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "ldm_damage"
+      ],
+      "status": "alert",
+      "text_ar": "الثمار الصغيرة المجوّفة أو المتساقطة تشير إلى دودة البلح الصغرى. عالج العذوق المصابة بـ Bt.",
+      "text_en": "Hollow or dropped young fruit point to the lesser date moth. Treat affected bunches with Bt.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "ldm_overwinter_cleanup"
+      ],
+      "status": "good",
+      "text_ar": "نظّف قواعد السعف وآباط الأوراق في الشتاء حيث تقضي يرقات الحميرة الشتاء.",
+      "text_en": "Clean frond bases and leaf axils in winter, where lesser date moth larvae overwinter.",
+      "action_type": "prune"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "store_moth_watch"
+      ],
+      "status": "issue",
+      "text_ar": "التمور المخزّنة تجذب فراشات المخازن (4–10 أجيال سنويًا عند 18–34 °م)؛ ولا يوجد صنف مصري منيع. افحص التمور المخزّنة واستخدم معاملة تخزين مسموحة.",
+      "text_en": "Stored dates attract Ephestia moths (4–10 generations a year at 18–34 °C); no Egyptian variety is immune. Inspect stored fruit and use a storage treatment permitted under your certificate.",
+      "action_type": "scout"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "يغطي الفراشة التي تهاجم الأزهار والثمار الصغيرة، والفراشات التي تهاجم التمور في المخازن. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا.",
+  "description_en": "Covers the moth that attacks flowers and young fruit, and the moths that attack dates in storage. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة وسجلات الاستكشاف: الثمار المجوفة، والتمور المخزنة، وآخر رش حيوي.",
+  "readiness_note_en": "Needs the block's growth stage and scout records: hollow fruit seen, dates in storage, and the last biological spray."
+}

@@ -1,0 +1,234 @@
+{
+  "code": "date_palm_medjool_dust_mite",
+  "root": "n_stage",
+  "nodes": {
+    "n_hot": {
+      "on_miss": "n_scout_due",
+      "label_ar": "هل يُتوقّع طقس حار جاف خلال 72 ساعة؟",
+      "label_en": "Is a hot, dry spell forecast for the next 72 hours?",
+      "on_match": "r_hot",
+      "condition": {
+        "tree": {
+          "all_of": [
+            {
+              "op": "ge",
+              "left": {
+                "field": "air_temp_c_max",
+                "scope": "forecast_72h",
+                "source": "weather"
+              },
+              "right": {
+                "name": "hot_c",
+                "source": "params"
+              }
+            },
+            {
+              "op": "le",
+              "left": {
+                "field": "precipitation_mm_total",
+                "scope": "forecast_72h",
+                "source": "weather"
+              },
+              "right": 0
+            }
+          ]
+        }
+      }
+    },
+    "r_hot": {
+      "next": "n_scout_due",
+      "label_ar": "طقس حار جاف في مرحلة الحساسية للعنكبوت",
+      "label_en": "Hot, dry spell at the mite-susceptible stage",
+      "register": {
+        "code": "mite_weather",
+        "severity": "warning"
+      }
+    },
+    "n_seen": {
+      "on_miss": "n_hot",
+      "label_ar": "هل رأى المستكشف نسيجًا وغبارًا على العذوق؟",
+      "label_en": "Has a scout seen webbing and dust on bunches?",
+      "on_match": "r_seen",
+      "condition": {
+        "tree": {
+          "op": "eq",
+          "left": {
+            "key": "value_boolean",
+            "code": "date_mite_webbing_seen",
+            "source": "signals"
+          },
+          "right": true
+        }
+      }
+    },
+    "n_stop": {
+      "stop": true,
+      "label_ar": "نهاية المسار",
+      "label_en": "End of the walk"
+    },
+    "r_seen": {
+      "next": "n_hot",
+      "label_ar": "نسيج عنكبوت الغبار على العذوق",
+      "label_en": "Dust mite webbing on bunches",
+      "register": {
+        "code": "mite_webbing",
+        "severity": "critical"
+      }
+    },
+    "n_stage": {
+      "on_miss": "n_stop",
+      "label_ar": "هل الثمار في الكمري أو الخلال (ثمار خضراء، يوليو–أغسطس)؟",
+      "label_en": "Is the fruit at Kimri or Khalal (green fruit, July–August)?",
+      "on_match": "n_seen",
+      "condition": {
+        "tree": {
+          "op": "in",
+          "left": {
+            "field": "growth_stage",
+            "source": "block"
+          },
+          "values": [
+            "kimri",
+            "khalal"
+          ]
+        }
+      }
+    },
+    "r_scout": {
+      "next": "n_stop",
+      "label_ar": "الفحص الأسبوعي للعذوق مستحق",
+      "label_en": "Weekly bunch scouting due",
+      "register": {
+        "code": "mite_scouting_due",
+        "severity": "info"
+      }
+    },
+    "n_scout_due": {
+      "on_miss": "n_stop",
+      "label_ar": "هل مرّ أكثر من 7 أيام منذ فحص العذوق؟",
+      "label_en": "Has it been more than 7 days since bunches were scouted?",
+      "on_match": "r_scout",
+      "condition": {
+        "tree": {
+          "op": "gt",
+          "left": {
+            "key": "days_since_latest",
+            "code": "date_bunches_scouted",
+            "source": "signals"
+          },
+          "right": {
+            "name": "scout_days",
+            "source": "params"
+          }
+        }
+      }
+    }
+  },
+  "scope": "block",
+  "name_ar": "نخيل المجدول — عنكبوت الغبار",
+  "name_en": "Date palm Medjool — dust mite",
+  "crop_path": "date_palm.medjool",
+  "registers": [
+    "mite_webbing",
+    "mite_weather",
+    "mite_scouting_due"
+  ],
+  "parameters": {
+    "hot_c": {
+      "max": 55.0,
+      "min": 25.0,
+      "type": "number",
+      "default": 40.0
+    },
+    "scout_days": {
+      "max": 30.0,
+      "min": 1.0,
+      "type": "number",
+      "default": 7
+    }
+  },
+  "combinations": [
+    {
+      "code": "r001",
+      "codes": [
+        "mite_weather",
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "text_ar": "النسيج على العذوق وطقس حار جاف قادم وقت غياب المفترسات المحلية عن الثمار. عالج العذوق الآن بخيار مسموح عضويًا (تعفير الكبريت خيار الفاو).",
+      "text_en": "Webbing is on the bunches and hot, dry weather is coming, when native predatory mites are absent from the fruit. Treat bunches now with an option permitted under your organic certificate (sulphur dusting is the FAO option).",
+      "action_type": "treat"
+    },
+    {
+      "code": "r002",
+      "codes": [
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "text_ar": "نسيج عنكبوت الغبار على العذوق. قد تصل الخسائر 30–100% إن لم يُكافح مبكرًا. عالج العذوق المصابة بخيار مسموح.",
+      "text_en": "Dust mite webbing is on the bunches. Losses can reach 30–100% if not controlled early. Treat the affected bunches with a permitted option.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r003",
+      "codes": [
+        "mite_weather"
+      ],
+      "status": "issue",
+      "text_ar": "يُتوقّع طقس حار جاف والثمار خضراء. تبدأ إصابة الثمار بين الأسبوع الأول والثالث من يوليو؛ افحص العذوق هذا الأسبوع.",
+      "text_en": "Hot, dry weather is forecast while the fruit is green. Fruit infestation starts in the first to third week of July; inspect bunches this week.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r004",
+      "codes": [
+        "mite_scouting_due",
+        "mite_weather"
+      ],
+      "status": "issue",
+      "text_ar": "طقس حار جاف قادم ولم تُفحص العذوق منذ أكثر من أسبوع. افحص العذوق الآن بحثًا عن النسيج والغبار.",
+      "text_en": "Hot, dry weather is coming and bunches have not been scouted for over a week. Scout bunches for webbing and dust now.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r005",
+      "codes": [
+        "mite_scouting_due"
+      ],
+      "status": "good",
+      "text_ar": "الفحص الأسبوعي للعذوق مستحق والثمار خضراء. افحص العذوق بحثًا عن النسيج والغبار.",
+      "text_en": "Weekly bunch scouting is due while the fruit is green. Check bunches for webbing and dust.",
+      "action_type": "scout"
+    },
+    {
+      "code": "r006",
+      "codes": [
+        "mite_scouting_due",
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "text_ar": "نسيج عنكبوت الغبار على العذوق. قد تصل الخسارة إلى 30–100% إن لم يُكافح مبكرًا. عالج العذوق المصابة بخيار مسموح وافحص الباقي هذا الأسبوع.",
+      "text_en": "Dust mite webbing is on the bunches. Losses can reach 30–100% if not controlled early. Treat the affected bunches with a permitted option and scout the rest this week.",
+      "action_type": "treat"
+    },
+    {
+      "code": "r007",
+      "codes": [
+        "mite_scouting_due",
+        "mite_weather",
+        "mite_webbing"
+      ],
+      "status": "alert",
+      "text_ar": "النسيج على العذوق وطقس حار جاف قادم. عالج العذوق الآن بخيار مسموح وافحص كل القطع هذا الأسبوع.",
+      "text_en": "Webbing is on the bunches and hot, dry weather is coming. Treat bunches now with a permitted option and scout every block this week.",
+      "action_type": "treat"
+    }
+  ],
+  "country_codes": [
+    "EG"
+  ],
+  "description_ar": "يغزل عنكبوت الغبار نسيجه على الثمار الخضراء صيفًا. تراقب الشجرة مراحل الحساسية والطقس الحار الجاف وتقارير المستكشف والفحص الأسبوعي. المصدر: أشجار قرار المجدول، الإصدار 2، أُعيد بناؤها من الصفحة المنشورة؛ يطابقها هيكل الشجرة ونتائجها ومعاملاتها ونصوص بطاقاتها تمامًا. اختيار حيث ذكرت الصفحة الفحص دون طريقته، وافق عليه المالك: الموجة الحارة الجافة هي توقع حرارة عظمى خلال 72 ساعة عند hot_c (40 °م) أو أعلى دون أمطار متوقعة.",
+  "description_en": "The dust mite spins webbing on green fruit in summer. The tree watches the susceptible stages, hot and dry weather, scout reports and weekly scouting. Source: Medjool Decision Trees v2, rebuilt from the published page; the tree's structure, findings, parameters and card texts match it exactly. Choice made where the page named a check but not its test, approved by the owner: a hot, dry spell is a 72-hour forecast maximum at or above hot_c (40 °C) with no rain forecast.",
+  "readiness_note_ar": "تحتاج إلى مرحلة النمو للقطعة (تُحدَّث يومياً من تقويم الزراعة)، وطقس المزرعة، وسجلات الاستكشاف للسباطات المفحوصة ونسيج العنكبوت.",
+  "readiness_note_en": "Needs the block's growth stage (set daily from the planting calendar), the farm's weather, and scout records of bunches scouted and mite webbing."
+}
