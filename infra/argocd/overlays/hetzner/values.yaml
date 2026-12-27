@@ -4570,7 +4570,15 @@ global:
       #   four olive drafts.
       #   Rollback: api to e62355c. The drafts stay; downgrade public to
       #   0119 to remove them.
-      tag: "96f0af1"
+      # 75bdcfe = #959, public migration 0121 only: eight Medjool decision
+      #   trees on the mango pattern as unpublished DRAFTS, and four new
+      #   findings. No app code; workers and frontend unchanged. The engine
+      #   runs published versions only, so no recommendation changes.
+      #   Watch: the migration job finishes; the Beta designer lists the
+      #   eight date_palm_medjool drafts, none published.
+      #   Rollback: api to 96f0af1. The drafts stay; downgrade public to
+      #   0120 to remove them.
+      tag: "75bdcfe"
     workers:
       tag: "8bfe412"
     # 9e6753e = #674, frontend only. Four fixes to the authoring scopes added
