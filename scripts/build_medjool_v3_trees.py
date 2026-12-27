@@ -318,9 +318,7 @@ def chain(checks: tuple[Check, ...], end: str = "n_stop") -> dict[str, Node]:
             after += 1
         done = "n_stop" if c.last else (ids[after] if after < len(ids) else end)
         when = every(stage(*c.stages), c.when) if c.stages else c.when
-        nodes[ids[i]] = ask(
-            c.ask, when, f"r_{c.code}", ids[i + 1] if i + 1 < len(ids) else end
-        )
+        nodes[ids[i]] = ask(c.ask, when, f"r_{c.code}", ids[i + 1] if i + 1 < len(ids) else end)
         nodes[f"r_{c.code}"] = reg(c.label, c.code, c.severity, done)
     return nodes
 
@@ -352,9 +350,7 @@ def tree(
         "country_codes": ["EG"],
         "root": root,
         "registers": list(
-            dict.fromkeys(
-                n["register"]["code"] for n in nodes.values() if "register" in n
-            )
+            dict.fromkeys(n["register"]["code"] for n in nodes.values() if "register" in n)
         ),
         "nodes": {**nodes, "n_stop": STOP},
         "parameters": {
@@ -377,25 +373,19 @@ BEARING_ASK: Text = ("Do these palms carry fruit?", "هل هذا النخيل م
 NEW = attr("palm_phase", "eq", "new_planting")
 NEW_ASK: Text = ("Is this a new planting?", "هل هذه زراعة جديدة؟")
 
-_MEASURED_EN = "Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm."
-_MEASURED_AR = (
-    "مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+_MEASURED_EN = (
+    "Measured: about the lowest 2% of block readings on 13 Medjool blocks at 10 m, one farm."
 )
-_HIGH_EN = "Measured: about the highest 2% of block readings on 13 Medjool blocks at 10 m, one farm."
-_HIGH_AR = (
-    "مقيس: نحو أعلى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+_MEASURED_AR = "مقيس: نحو أدنى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
+_HIGH_EN = (
+    "Measured: about the highest 2% of block readings on 13 Medjool blocks at 10 m, one farm."
 )
+_HIGH_AR = "مقيس: نحو أعلى 2% من قراءات القطع في 13 قطعة مجدول بدقة 10 م في مزرعة واحدة."
 
 
-def limits(
-    kind: str, values: tuple[float, float, float], idx: Any = None
-) -> dict[str, Param]:
+def limits(kind: str, values: tuple[float, float, float], idx: Any = None) -> dict[str, Param]:
     """One limit per palm size. ``kind`` is e.g. ndmi_floor or bsi_ceiling."""
-    en, ar = (
-        (_HIGH_EN, _HIGH_AR)
-        if kind.endswith("ceiling")
-        else (_MEASURED_EN, _MEASURED_AR)
-    )
+    en, ar = (_HIGH_EN, _HIGH_AR) if kind.endswith("ceiling") else (_MEASURED_EN, _MEASURED_AR)
     out: dict[str, Param] = {}
     for (size, size_ar), value in zip(SIZES, values, strict=True):
         index = idx[size] if idx else kind.split("_")[0]
@@ -679,9 +669,7 @@ def water() -> dict[str, Any]:
             "r_dry",
             "n_soil_water",
         ),
-        "r_dry": reg(
-            ("Leaf water low", "ماء الأوراق منخفض"), "dry", "warning", "n_soil_water"
-        ),
+        "r_dry": reg(("Leaf water low", "ماء الأوراق منخفض"), "dry", "warning", "n_soil_water"),
         "n_soil_water": ask(
             (
                 "Is soil moisture (SMI) below the limit?",
@@ -712,9 +700,7 @@ def water() -> dict[str, Any]:
             "r_heat",
             "n_stop",
         ),
-        "r_heat": reg(
-            ("Hot spell ahead", "موجة حارة قادمة"), "heat_ahead", "info", "n_stop"
-        ),
+        "r_heat": reg(("Hot spell ahead", "موجة حارة قادمة"), "heat_ahead", "info", "n_stop"),
     }
     rules = [
         *rules_for(cold, "cold"),
@@ -978,9 +964,7 @@ def canopy() -> dict[str, Any]:
             "r_vigour",
             "n_decline",
         ),
-        "r_vigour": reg(
-            ("Canopy weak", "السعف ضعيف"), "vigour_low", "warning", "n_decline"
-        ),
+        "r_vigour": reg(("Canopy weak", "السعف ضعيف"), "vigour_low", "warning", "n_decline"),
         "n_decline": ask(
             (
                 "Is the canopy below its own normal for this time of year?",
@@ -1010,9 +994,7 @@ def canopy() -> dict[str, Any]:
             "r_open",
             "n_both",
         ),
-        "r_open": reg(
-            ("More bare ground", "أرض عارية أكثر"), "cover_open", "warning", "n_stop"
-        ),
+        "r_open": reg(("More bare ground", "أرض عارية أكثر"), "cover_open", "warning", "n_stop"),
         "n_both": ask(
             (
                 "Is the canopy weak against both the limit and its history?",
@@ -1028,9 +1010,7 @@ def canopy() -> dict[str, Any]:
             "r_dry",
             "n_cause_feed",
         ),
-        "r_dry": reg(
-            ("Leaf water low", "ماء الأوراق منخفض"), "dry", "warning", "n_cause_feed"
-        ),
+        "r_dry": reg(("Leaf water low", "ماء الأوراق منخفض"), "dry", "warning", "n_cause_feed"),
         "n_cause_feed": ask(
             ("Is red-edge (NDRE) also low?", "هل الحافة الحمراء (NDRE) منخفضة أيضًا؟"),
             low("ndre", V("ndre_floor"), "cause_z"),
@@ -1106,8 +1086,7 @@ def canopy() -> dict[str, Any]:
             (
                 "The canopy is weak and below its own history, with no clear cause in the "
                 "images. Scout this spot. " + look[0],
-                "السعف ضعيف ودون تاريخه، ولا سبب واضح في الصور. افحص هذه البقعة. "
-                + look[1],
+                "السعف ضعيف ودون تاريخه، ولا سبب واضح في الصور. افحص هذه البقعة. " + look[1],
             ),
         ),
         _rule(
@@ -1415,9 +1394,7 @@ def pest_disease() -> dict[str, Any]:
             ),
             either(
                 weather("derived_today", "precip_mm_30d", "ge", P("wet_30d_mm")),
-                weather(
-                    "forecast_72h", "precipitation_mm_total", "ge", P("rain_ahead_mm")
-                ),
+                weather("forecast_72h", "precipitation_mm_total", "ge", P("rain_ahead_mm")),
             ),
             ("Wet weather at spathe emergence", "طقس رطب عند خروج الطلع"),
             (
@@ -1648,9 +1625,7 @@ def bunch_program() -> dict[str, Any]:
         Check(
             "pollination_rain",
             ("Is rain forecast in the next 24 hours?", "هل يُتوقع مطر خلال 24 ساعة؟"),
-            weather(
-                "forecast_24h", "precipitation_mm_total", "ge", P("pollination_rain_mm")
-            ),
+            weather("forecast_24h", "precipitation_mm_total", "ge", P("pollination_rain_mm")),
             ("Rain at pollination", "مطر عند التلقيح"),
             (
                 "Rain is forecast within 24 hours and washes pollen off. Wait until it passes, "
@@ -1777,9 +1752,7 @@ def harvest() -> dict[str, Any]:
         Check(
             "ripening_rain",
             ("Is rain forecast on ripening fruit?", "هل يُتوقع مطر على الثمار الناضجة؟"),
-            weather(
-                "forecast_72h", "precipitation_mm_total", "ge", P("ripening_rain_mm")
-            ),
+            weather("forecast_72h", "precipitation_mm_total", "ge", P("ripening_rain_mm")),
             ("Rain on ripening fruit", "مطر على الثمار الناضجة"),
             (
                 "Rain is forecast on ripening fruit and causes souring and fruit fall. Pick "
@@ -1797,9 +1770,7 @@ def harvest() -> dict[str, Any]:
                 "Do scouts still see firm Khalal fruit at harvest time?",
                 "هل ما زال المستكشفون يرون ثمار خلال صلبة وقت الحصاد؟",
             ),
-            every(
-                sig("date_ripening_stage", "eq", "khalal", "value_categorical"), recent
-            ),
+            every(sig("date_ripening_stage", "eq", "khalal", "value_categorical"), recent),
             ("Fruit still at Khalal", "الثمار ما زالت خلالًا"),
             (
                 "It is harvest time but the fruit is still firm. " + off_palm[0],
@@ -1815,9 +1786,7 @@ def harvest() -> dict[str, Any]:
                 "Has the season been too cool to ripen Medjool (heat units short)?",
                 "هل كان الموسم أبرد مما يلزم لنضج المجدول (وحدات حرارية ناقصة)؟",
             ),
-            cmp(
-                {"source": "heat_units", "key": "total"}, "lt", P("medjool_heat_units")
-            ),
+            cmp({"source": "heat_units", "key": "total"}, "lt", P("medjool_heat_units")),
             ("Heat units short for ripening", "الوحدات الحرارية أقل من اللازم للنضج"),
             (
                 "The season has given less heat than Medjool usually needs, so ripening will be "
@@ -1996,9 +1965,7 @@ def weevil() -> dict[str, Any]:
             every(
                 seen("date_offshoot_or_frond_cut"),
                 no(seen("date_wounds_treated")),
-                no(
-                    weather("derived_today", "temp_mean_c", "le", P("egg_laying_min_c"))
-                ),
+                no(weather("derived_today", "temp_mean_c", "le", P("egg_laying_min_c"))),
             ),
             ("Untreated fresh cuts", "جروح حديثة غير معالجة"),
             (
@@ -2053,9 +2020,7 @@ def weevil() -> dict[str, Any]:
                 "Is the catch per trap at the action level?",
                 "هل صيد المصيدة عند حد التدخل؟",
             ),
-            sig(
-                "date_rpw_trap_catch_value", "ge", P("trap_catch_high"), "value_numeric"
-            ),
+            sig("date_rpw_trap_catch_value", "ge", P("trap_catch_high"), "value_numeric"),
             ("Trap catch at the action level", "صيد المصائد عند حد التدخل"),
             (
                 "Traps are catching weevils. Inspect the palms near those traps this week, and "
@@ -2129,9 +2094,7 @@ def weevil() -> dict[str, Any]:
                 "Has it been more than 15 days since the traps were serviced?",
                 "هل مر أكثر من 15 يومًا منذ خدمة المصائد؟",
             ),
-            sig(
-                "date_trap_serviced", "gt", P("trap_service_days"), "days_since_latest"
-            ),
+            sig("date_trap_serviced", "gt", P("trap_service_days"), "days_since_latest"),
             ("Trap service due", "خدمة المصائد مستحقة"),
             (
                 "The weevil traps need new bait and water. Record the catch when you service them.",
@@ -2227,9 +2190,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for d in trees():
         path = OUT / f"{d['code']}.definition.json"
-        path.write_text(
-            json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        path.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(
             f"{d['code']}: {len(d['nodes'])} nodes, {len(d['registers'])} findings,"
             f" {len(d['combinations'])} cards"

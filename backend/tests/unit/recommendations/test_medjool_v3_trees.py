@@ -50,18 +50,14 @@ def _load(name: str, folder: Path = _VERSIONS) -> ModuleType:
 
 
 BUILDER = _load("build_medjool_v3_trees", _REPO / "scripts")
-DEFS: dict[str, dict[str, Any]] = {
-    d["code"]: d for d in json.loads(json.dumps(BUILDER.trees()))
-}
+DEFS: dict[str, dict[str, Any]] = {d["code"]: d for d in json.loads(json.dumps(BUILDER.trees()))}
 NEW = {f["code"]: f for f in BUILDER.NEW_FINDINGS}
 SIGNALS = {
     d[0]: d
     for name in ("0098_medjool_scouting_signals", "0103_medjool_v2_signals")
     for d in _load(name).DEFINITIONS
 }
-STAGES = [
-    s["code"] for s in _load("0097_medjool_organic_catalogue").MEDJOOL_STAGES["stages"]
-]
+STAGES = [s["code"] for s in _load("0097_medjool_organic_catalogue").MEDJOOL_STAGES["stages"]]
 ATTRIBUTES = {
     "tree_size_class": {"small", "medium", "large"},
     "palm_phase": {"new_planting", "juvenile", "onset_of_fruiting", "bearing"},
@@ -89,9 +85,7 @@ MANGO = {
     "post_harvest_feed_due",
     "post_harvest_care_due",
 }
-KNOWN = {
-    f["code"] for f in json.loads((_BACKUP / "findings.json").read_text("utf-8"))
-} | MANGO
+KNOWN = {f["code"] for f in json.loads((_BACKUP / "findings.json").read_text("utf-8"))} | MANGO
 
 
 def _nodes(tree: Any) -> list[dict[str, Any]]:
@@ -116,11 +110,7 @@ COMPILED = {code: _compiled(code) for code in DEFS}
 def test_eight_trees_for_medjool_only() -> None:
     assert len(DEFS) == 8
     assert {d["crop_path"] for d in DEFS.values()} == {"date_palm.medjool"}
-    cells = {
-        c.removeprefix("date_palm_medjool_")
-        for c, d in DEFS.items()
-        if d["scope"] == "cell"
-    }
+    cells = {c.removeprefix("date_palm_medjool_") for c, d in DEFS.items() if d["scope"] == "cell"}
     # The same three as mango look inside the block.
     assert cells == {"water", "canopy", "feeding"}
 
@@ -132,14 +122,9 @@ def test_codes_do_not_reuse_an_archived_tree() -> None:
 
 
 def test_files_match_the_generator() -> None:
-    on_disk = {
-        p.name: json.loads(p.read_text("utf-8"))
-        for p in _DOCS.glob("*.definition.json")
-    }
+    on_disk = {p.name: json.loads(p.read_text("utf-8")) for p in _DOCS.glob("*.definition.json")}
     assert on_disk == {f"{code}.definition.json": d for code, d in DEFS.items()}
-    assert json.loads((_DOCS / "findings.json").read_text("utf-8")) == list(
-        NEW.values()
-    )
+    assert json.loads((_DOCS / "findings.json").read_text("utf-8")) == list(NEW.values())
 
 
 def test_new_findings_are_new_used_and_bilingual() -> None:
@@ -223,9 +208,7 @@ def _signal(code: str, value: Any = None, days: float | None = 1) -> SignalEntry
     )
 
 
-def _index(
-    mean: float, z: float | None = None, samples: int | None = None
-) -> IndicesEntry:
+def _index(mean: float, z: float | None = None, samples: int | None = None) -> IndicesEntry:
     return IndicesEntry(
         time=datetime.now(UTC),
         mean=_d(mean),
@@ -346,9 +329,7 @@ def test_ripeness_seen_by_a_scout_moves_the_picking_card() -> None:
     def ripe(value: str) -> dict[str, SignalEntry]:
         return {"date_ripening_stage": _signal("date_ripening_stage", value)}
 
-    assert _walk("harvest_post_harvest", _ctx("rutab", signals=ripe("rutab"))) == {
-        "harvest_due"
-    }
+    assert _walk("harvest_post_harvest", _ctx("rutab", signals=ripe("rutab"))) == {"harvest_due"}
     assert _walk("harvest_post_harvest", _ctx("harvest", signals=ripe("khalal"))) == {
         "fruit_still_khalal"
     }
@@ -420,20 +401,14 @@ def _random_context(rng: random.Random) -> ConditionContext:
     ctx = _ctx(
         None if gap() else rng.choice(STAGES),
         None if gap() else rng.choice(["small", "medium", "large"]),
-        (
-            None
-            if gap()
-            else rng.choice(["new_planting", "juvenile", "bearing", "bearing"])
-        ),
+        (None if gap() else rng.choice(["new_planting", "juvenile", "bearing", "bearing"])),
         signals,
         indices=indices,
         weather=None if gap() else weather,
         grid=(
             {}
             if gap()
-            else {
-                "ndvi": GridAnomalyEntry(worst_z=_d(rng.uniform(0, 5)), flagged_count=1)
-            }
+            else {"ndvi": GridAnomalyEntry(worst_z=_d(rng.uniform(0, 5)), flagged_count=1)}
         ),
         heat_units={} if gap() else {"total": _d(rng.uniform(1000, 2600))},
     )
